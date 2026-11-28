@@ -1,4 +1,4 @@
-# AUTO-GENERATED FILE — Regenerate with: make gen
+# AUTO-GENERATED FILE — Regenerate with: make check
 """LDIF Domain Models - Unified Model Aggregation Layer.
 
 Facade that groups all LDIF model classes for the ``FlextLdifModels``
