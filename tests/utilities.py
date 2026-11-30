@@ -1,4 +1,4 @@
-# AUTO-GENERATED FILE — Regenerate with: make gen
+# AUTO-GENERATED FILE — Regenerate with: make check
 """Test utilities facade with shared helper re-exports.
 
 The focused helper mixins live in ``tests.utilities_ldap``,
