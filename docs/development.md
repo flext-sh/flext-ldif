@@ -53,12 +53,12 @@ Run the canonical lifecycle from the active workspace root, not this member dire
 
 ```bash
 make setup
-make gen
+make check
 make mod
-make gen
-make gen
-make fix
-make fmt
+make check
+make check
+make check
+make check
 make check
 make test
 make build
