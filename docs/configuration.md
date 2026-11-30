@@ -53,36 +53,38 @@ FLEXT-LDIF provides flexible configuration management through multiple layers:
 
 Core configuration class with validation:
 
-from **future** import annotations
-from flext_ldif import m, p, u
+```python
+from __future__ import annotations
+
+from flext_ldif import m, u
+
 
 class Config(m.BaseModel):
-"""LDIF processing configuration with Pydantic validation."""
+    """LDIF processing configuration with Pydantic validation."""
 
-```text
-max_entries: int | None = u.Field(
-    None,
-    description="Maximum number of entries to process (None = unlimited)",
-    ge=1,
-)
+    max_entries: int | None = u.Field(
+        None,
+        description="Maximum number of entries to process (None = unlimited)",
+        ge=1,
+    )
 
-strict_validation: bool = u.Field(
-    False, description="Enable strict RFC 2849 validation"
-)
+    strict_validation: bool = u.Field(
+        False, description="Enable strict RFC 2849 validation"
+    )
 
-ignore_unknown_attributes: bool = u.Field(
-    True, description="Ignore attributes not in standard LDAP schema"
-)
+    ignore_unknown_attributes: bool = u.Field(
+        True, description="Ignore attributes not in standard LDAP schema"
+    )
 
-encoding: str = u.Field("utf-8", description="Character encoding for LDIF files")
+    encoding: str = u.Field("utf-8", description="Character encoding for LDIF files")
 
-line_separator: str = u.Field("\\n", description="Line separator for LDIF output")
+    line_separator: str = u.Field("\\n", description="Line separator for LDIF output")
 
-buffer_size: int = u.Field(
-    8192, description="Buffer size for file operations", ge=1024
-)
+    buffer_size: int = u.Field(
+        8192, description="Buffer size for file operations", ge=1024
+    )
 
-log_level: str = u.Field("INFO", description="Logging level for LDIF operations")
+    log_level: str = u.Field("INFO", description="Logging level for LDIF operations")
 ```
 
 ### Configuration Usage
@@ -143,15 +145,6 @@ export FLEXT_LDIF_LOG_LEVEL=DEBUG
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from flext_ldif import FlextLdifSettings, ldif
 
 # The settings read FLEXT_LDIF_* variables natively; nested fields use the
@@ -166,182 +159,211 @@ api = ldif(settings=settings)
 
 Optimized for development and testing:
 
-from **future** import annotations
+```python
+from __future__ import annotations
+
 from flext_ldif import FlextLdifModels, ldif
 
-def create_development_config() -> FlextLdifModels.Config:
-"""Create configuration optimized for development."""
-return FlextLdifModels.Config(
-max_entries=10000, # Limit for faster testing
-strict_validation=True, # Catch issues early
-ignore_unknown_attributes=False, # Strict validation
-log_level="DEBUG", # Verbose logging
-)
 
-## Development API instance
+def create_development_config() -> FlextLdifModels.Config:
+    """Create configuration optimized for development."""
+    return FlextLdifModels.Config(
+        max_entries=10000,  # Limit for faster testing
+        strict_validation=True,  # Catch issues early
+        ignore_unknown_attributes=False,  # Strict validation
+        log_level="DEBUG",  # Verbose logging
+    )
+
+
+# Development API instance
 
 dev_api = ldif(settings=create_development_config())
+```
 
 ### Production Configuration
 
 Optimized for production environments:
 
-from **future** import annotations
+```python
+from __future__ import annotations
+
 from flext_ldif import FlextLdifModels, ldif
 
-def create_production_config() -> FlextLdifModels.Config:
-"""Create configuration optimized for production."""
-return FlextLdifModels.Config(
-max_entries=None, # No artificial limits
-strict_validation=False, # More permissive for real-world data
-ignore_unknown_attributes=True, # Handle varied schemas
-encoding="utf-8",
-buffer_size=16384, # Larger buffer for performance
-log_level="INFO", # Standard logging
-)
 
-## Production API instance
+def create_production_config() -> FlextLdifModels.Config:
+    """Create configuration optimized for production."""
+    return FlextLdifModels.Config(
+        max_entries=None,  # No artificial limits
+        strict_validation=False,  # More permissive for real-world data
+        ignore_unknown_attributes=True,  # Handle varied schemas
+        encoding="utf-8",
+        buffer_size=16384,  # Larger buffer for performance
+        log_level="INFO",  # Standard logging
+    )
+
+
+# Production API instance
 
 prod_api = ldif(settings=create_production_config())
+```
 
 ### Migration Configuration
 
 Optimized for large-scale LDAP migrations:
 
-from **future** import annotations
+```python
+from __future__ import annotations
+
 from flext_ldif import FlextLdifModels, ldif
 
-def create_migration_config() -> FlextLdifModels.Config:
-"""Create configuration optimized for enterprise migrations."""
-return FlextLdifModels.Config(
-max_entries=None, # Handle large exports
-strict_validation=False, # Accommodate legacy data
-ignore_unknown_attributes=True, # Handle custom schemas
-encoding="utf-8",
-buffer_size=32768, # Maximum performance
-log_level="INFO",
-)
 
-## Migration API instance
+def create_migration_config() -> FlextLdifModels.Config:
+    """Create configuration optimized for enterprise migrations."""
+    return FlextLdifModels.Config(
+        max_entries=None,  # Handle large exports
+        strict_validation=False,  # Accommodate legacy data
+        ignore_unknown_attributes=True,  # Handle custom schemas
+        encoding="utf-8",
+        buffer_size=32768,  # Maximum performance
+        log_level="INFO",
+    )
+
+
+# Migration API instance
 
 migration_api = ldif(settings=create_migration_config())
+```
 
 ### Advanced Configuration
 
 #### Configuration Validation
 
-from **future** import annotations
+```python
+from __future__ import annotations
 
 from flext_ldif import FlextLdifModels, c, ldif, p, r, u
 
-def validate_configuration(config_dict: dict) -> p.Result[FlextLdifModels.Config]:
-"""Validate configuration with detailed error handling."""
-try:
-settings = FlextLdifModels.Config(**config_dict)
-return r[FlextLdifModels.Config].ok(settings)
-except c.ValidationError as e:
-error_details = "; ".join([
-f"{err['loc'][0]}: {err['msg']}" for err in e.errors()
-])
-return r[FlextLdifModels.Config].fail(
-f"Configuration validation failed: {error_details}"
-)
 
-## Validate configuration before use
+def validate_configuration(
+    config_dict: dict[str, object],
+) -> p.Result[FlextLdifModels.Config]:
+    """Validate configuration with detailed error handling."""
+    try:
+        settings = FlextLdifModels.Config(**config_dict)
+        return r[FlextLdifModels.Config].ok(settings)
+    except c.ValidationError as e:
+        error_details = "; ".join(
+            f"{err['loc'][0]}: {err['msg']}" for err in e.errors()
+        )
+        return r[FlextLdifModels.Config].fail(
+            f"Configuration validation failed: {error_details}"
+        )
+
+
+# Validate configuration before use
 
 config_data = {
-"max_entries": "invalid", # Should be int or None
-"strict_validation": True,
-"encoding": "utf-8",
+    "max_entries": "invalid",  # Should be int or None
+    "strict_validation": True,
+    "encoding": "utf-8",
 }
 
 validation_result = validate_configuration(config_data)
 if validation_result.success:
-settings = validation_result.unwrap()
-api = ldif(settings=settings)
+    settings = validation_result.unwrap()
+    api = ldif(settings=settings)
 else:
-u.Cli.print(f"Configuration error: {validation_result.error}")
+    u.Cli.print(f"Configuration error: {validation_result.error}")
+```
 
 ### Configuration Inheritance
 
-from **future** import annotations
+```python
+from __future__ import annotations
+
 from flext_ldif import FlextLdifModels
 
-def create_inherited_config(
-base_config: FlextLdifModels.Config, overrides: dict
-) -> FlextLdifModels.Config:
-"""Create new configuration inheriting from base with overrides."""
-base_dict = base_config.model_dump()
-base_dict.update(overrides)
-return FlextLdifModels.Config(**base_dict)
 
-## Base configuration
+def create_inherited_config(
+    base_config: FlextLdifModels.Config, overrides: dict[str, object]
+) -> FlextLdifModels.Config:
+    """Create new configuration inheriting from base with overrides."""
+    base_dict = base_config.model_dump()
+    base_dict.update(overrides)
+    return FlextLdifModels.Config(**base_dict)
+
+
+# Base configuration
 
 base_config = FlextLdifModels.Config(
-max_entries=50000, strict_validation=True, encoding="utf-8"
+    max_entries=50000, strict_validation=True, encoding="utf-8"
 )
 
-## Specialized configuration for specific use case
+# Specialized configuration for specific use case
 
 specialized_config = create_inherited_config(
-base_config,
-{
-"max_entries": 100000, # Override for larger files
-"log_level": "DEBUG", # Add debugging
-},
+    base_config,
+    {
+        "max_entries": 100000,  # Override for larger files
+        "log_level": "DEBUG",  # Add debugging
+    },
 )
+```
 
 ### Configuration Profiles
 
-from **future** import annotations
+```python
+from __future__ import annotations
+
 from flext_ldif import FlextLdifModels, ldif
 
+
 class ConfigurationProfiles:
-"""Predefined configuration profiles for common use cases."""
+    """Predefined configuration profiles for common use cases."""
 
-```text
-@staticmethod
-def minimal() -> FlextLdifModels.Config:
-    """Minimal configuration for basic LDIF processing."""
-    return FlextLdifModels.Config(
-        max_entries=1000, strict_validation=False, ignore_unknown_attributes=True
-    )
+    @staticmethod
+    def minimal() -> FlextLdifModels.Config:
+        """Minimal configuration for basic LDIF processing."""
+        return FlextLdifModels.Config(
+            max_entries=1000, strict_validation=False, ignore_unknown_attributes=True
+        )
 
-@staticmethod
-def standard() -> FlextLdifModels.Config:
-    """Standard configuration for general use."""
-    return FlextLdifModels.Config(
-        max_entries=50000,
-        strict_validation=True,
-        ignore_unknown_attributes=True,
-        buffer_size=8192,
-    )
+    @staticmethod
+    def standard() -> FlextLdifModels.Config:
+        """Standard configuration for general use."""
+        return FlextLdifModels.Config(
+            max_entries=50000,
+            strict_validation=True,
+            ignore_unknown_attributes=True,
+            buffer_size=8192,
+        )
 
-@staticmethod
-def enterprise() -> FlextLdifModels.Config:
-    """Enterprise configuration for large-scale processing."""
-    return FlextLdifModels.Config(
-        max_entries=None,
-        strict_validation=False,
-        ignore_unknown_attributes=True,
-        buffer_size=32768,
-        log_level="INFO",
-    )
+    @staticmethod
+    def enterprise() -> FlextLdifModels.Config:
+        """Enterprise configuration for large-scale processing."""
+        return FlextLdifModels.Config(
+            max_entries=None,
+            strict_validation=False,
+            ignore_unknown_attributes=True,
+            buffer_size=32768,
+            log_level="INFO",
+        )
 
-@staticmethod
-def testing() -> FlextLdifModels.Config:
-    """Testing configuration with strict validation."""
-    return FlextLdifModels.Config(
-        max_entries=100,
-        strict_validation=True,
-        ignore_unknown_attributes=False,
-        log_level="DEBUG",
-    )
-```
+    @staticmethod
+    def testing() -> FlextLdifModels.Config:
+        """Testing configuration with strict validation."""
+        return FlextLdifModels.Config(
+            max_entries=100,
+            strict_validation=True,
+            ignore_unknown_attributes=False,
+            log_level="DEBUG",
+        )
 
-## Use predefined profiles
+
+# Use predefined profiles
 
 api = ldif(settings=ConfigurationProfiles.enterprise())
+```
 
 ### Integration with FLEXT Configuration
 
@@ -370,33 +392,35 @@ if config_result.success:
 
 #### Configuration Logging
 
-from **future** import annotations
-from flext_ldif import FlextLdifModels, ldif
+```python
+from __future__ import annotations
 
 from flext_cli import u
 
+from flext_ldif import FlextLdifModels, ldif
+
+
 def log_configuration(settings: FlextLdifModels.Config) -> None:
-"""Log configuration settings for debugging."""
-logger = u.fetch_logger(**name**)
+    """Log configuration settings for debugging."""
+    logger = u.fetch_logger(__name__)
+    logger.info(
+        "LDIF configuration initialized",
+        extra={
+            "max_entries": settings.max_entries,
+            "strict_validation": settings.strict_validation,
+            "encoding": settings.encoding,
+            "buffer_size": settings.buffer_size,
+            "log_level": settings.log_level,
+        },
+    )
 
-```text
-logger.info(
-    "LDIF configuration initialized",
-    extra={
-        "max_entries": settings.max_entries,
-        "strict_validation": settings.strict_validation,
-        "encoding": settings.encoding,
-        "buffer_size": settings.buffer_size,
-        "log_level": settings.log_level,
-    },
-)
-```
 
-## Log configuration during initialization
+# Log configuration during initialization
 
 settings = FlextLdifModels.Config(max_entries=50000)
 log_configuration(settings)
 api = ldif(settings=settings)
+```
 
 ### Configuration Best Practices
 
@@ -421,15 +445,6 @@ Validate configuration at application startup:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from flext_ldif import FlextLdifSettings, ldif
 
 # Construction validates the FLEXT_LDIF_* environment once and raises on an
@@ -443,15 +458,6 @@ Create profiles for different deployment environments:
 
 ```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import os
 
@@ -481,15 +487,6 @@ Keep configuration changes documented and version controlled:
 
 ```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 # Configuration changelog
 CONFIGURATION_CHANGELOG = {

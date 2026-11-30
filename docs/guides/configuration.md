@@ -216,6 +216,7 @@ Run configuration propagation and validation from the workspace root:
 ```bash
 make check
 make check
+make check
 make tests
 make check
 ```
