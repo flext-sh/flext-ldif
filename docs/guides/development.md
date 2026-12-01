@@ -5,6 +5,8 @@
 
 > Project profile: `flext-ldif`
 
+<!-- Revision 2026-11-28.1; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
+
 <!-- TOC START -->
 
 - [Start at the workspace root](#start-at-the-workspace-root)
@@ -30,8 +32,8 @@ make setup
 make help
 ```
 
-Use only verbs printed by `make help`. Do not add project, file, pattern, changed-only,
-fix, or phase selectors to narrow a standard verb.
+Use only verbs printed by `make help`. Do not add undeclared project, file,
+pattern, changed-only, fix, or phase selectors to narrow a standard verb.
 
 ## Forward workflow
 
@@ -44,18 +46,10 @@ fix, or phase selectors to narrow a standard verb.
 4. Regenerate every managed projection from its source.
 5. Run the native gates without bypassing their orchestration.
 
-```bash
-make check
-make mod
-make check
-make check
-make check
-make tests
-make check
-```
-
-The final generation run proves the fixed point. The test verb always retains and uses
-Testmon; a direct test-runner invocation is invalid evidence.
+Follow the [workspace validation cycle](https://github.com/flext-sh/flext/blob/0.12.0-dev/AGENTS.md#build--test)
+for setup, unchanged-input convergence, public runtime, tests and integration.
+Semantic refactoring requires a separate operator request. The test verb
+retains and uses Testmon; a direct test-runner invocation is invalid evidence.
 
 ## Architecture and tests
 

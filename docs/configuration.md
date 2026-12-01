@@ -230,37 +230,33 @@ migration_api = ldif(settings=create_migration_config())
 
 #### Configuration Validation
 
-from **future** import annotations
+Use the public configuration model to validate the complete payload. The
+installed singleton supplies the current domain values.
 
-from flext_ldif import FlextLdifModels, c, ldif, p, r, u
+```python
+from flext_ldif import FlextLdifConfig, config
 
-def validate_configuration(config_dict: dict) -> p.Result[FlextLdifModels.Config]:
-"""Validate configuration with detailed error handling."""
-try:
-settings = FlextLdifModels.Config(**config_dict)
-return r[FlextLdifModels.Config].ok(settings)
-except c.ValidationError as e:
-error_details = "; ".join([
-f"{err['loc'][0]}: {err['msg']}" for err in e.errors()
-])
-return r[FlextLdifModels.Config].fail(
-f"Configuration validation failed: {error_details}"
-)
+payload = config.model_dump()
+validated = FlextLdifConfig.model_validate(payload)
+```
 
 ## Validate configuration before use
 
-config_data = {
-"max_entries": "invalid", # Should be int or None
-"strict_validation": True,
-"encoding": "utf-8",
-}
+The LDIF namespace requires a mapping. A list at that location raises a
+Pydantic validation error that identifies the affected field.
 
-validation_result = validate_configuration(config_data)
-if validation_result.success:
-settings = validation_result.unwrap()
-api = ldif(settings=settings)
-else:
-u.Cli.print(f"Configuration error: {validation_result.error}")
+```python
+from flext_ldif import FlextLdifConfig, config
+from pydantic import ValidationError
+
+payload = config.model_dump()
+payload["Ldif"] = []
+try:
+    FlextLdifConfig.model_validate(payload)
+except ValidationError as error:
+    for detail in error.errors():
+        print(detail["loc"], detail["msg"])
+```
 
 ### Configuration Inheritance
 

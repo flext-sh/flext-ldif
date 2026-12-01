@@ -227,11 +227,8 @@ unresolved or unadmitted findings remain open rather than being classified green
   `or`, conditional expression) in one negated branch that calls `tm.reject()`.
   It must not introduce assignments that change the election of global,
   nonlocal, or local names.
-- Convert existing asserts with the owner catalog, never by hand:
-  `make mod RULES=<rewire-test-assert-* id>`; the generated import header binds
-  `tm` (`make mod RULES=import-header--tests` when a selection leaves it
-  unbound), and `rewire-test-reject-pass-branch*` folds an empty-branch shape
-  written by an older rewrite.
+- On the operator's explicit request, `make mod` migrates assertions. The
+  catalog owns the rewrites and the generated import header binds `tm`.
 - Use `settings_factory` when a project-specific settings subclass is required.
 - Use `tm.ok(result)` and `tm.fail(result)` for result assertions; inspect state
   properties directly only when that state query is the behavior under test.

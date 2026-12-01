@@ -74,6 +74,8 @@ make mod
 make check
 make check
 make check
+make check
+make check
 make test
 make build
 ```
