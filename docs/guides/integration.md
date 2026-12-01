@@ -2,36 +2,25 @@
 
 <!-- TOC START -->
 
-- [LDIF Processing Integration](#ldif-processing-integration)
-  - [Core LDIF Operations with r](#core-ldif-operations-with-r)
-  - [Memory-Aware LDIF Processing](#memory-aware-ldif-processing)
-- [Enterprise Directory Migration Integration](#enterprise-directory-migration-integration)
-  - [FLEXT Oracle Unified Directory Migration](#flext-oracle-unified-directory-migration)
-- [LDIF-Specific Service Integration](#ldif-specific-service-integration)
-  - [LDIF API Service Integration](#ldif-api-service-integration)
-  - [LDIF CLI Service Integration](#ldif-cli-service-integration)
-- [LDIF Data Pipeline Integration](#ldif-data-pipeline-integration)
-  - [Batch LDIF Processing](#batch-ldif-processing)
-- [LDIF Integration Best Practices](#ldif-integration-best-practices)
-  - [1. Memory-Aware Processing](#1-memory-aware-processing)
-  - [2. LDIF-Specific Error Handling](#2-ldif-specific-error-handling)
-  - [3. LDIF Entry Type Processing](#3-ldif-entry-type-processing)
+- [Processing With Results](#processing-with-results)
+- [Directory Migration](#directory-migration)
+- [Using LDIF Inside a Service](#using-ldif-inside-a-service)
+- [Batch Processing](#batch-processing)
 - [Performance Considerations](#performance-considerations)
-  - [Current Implementation Limitations](#current-implementation-limitations)
-  - [Recommended Usage Patterns](#recommended-usage-patterns)
-- [Rejection comments](#rejection-comments)
+- [Rejection Comments](#rejection-comments)
 
 <!-- TOC END -->
 
-**Version**: 0.12.0-dev | **Updated**: April 14, 2026
+**Version**: 0.12.0-dev | **Updated**: December 1, 2026
 
-LDIF-specific integration patterns for using FLEXT-LDIF within the FLEXT ecosystem. For
-general FLEXT patterns, see
+LDIF-specific integration patterns for using FLEXT-LDIF within the FLEXT ecosystem.
+For general FLEXT patterns, see
 [flext-core documentation](https://github.com/flext-sh/flext/tree/0.12.0-dev/flext-core/README.md).
+The full method list is in the [API Reference](../api-reference.md).
 
-## LDIF Processing Integration
+## Processing With Results
 
-### Core LDIF Operations with r
+Every facade call returns a `p.Result`, so steps compose without exceptions:
 
 ```python
 from __future__ import annotations
@@ -39,564 +28,96 @@ from __future__ import annotations
 from flext_ldif import ldif, p
 
 
-def process_directory_export(file_path: str) -> p.Result[dict]:
-    """Process LDIF directory export with railway programming."""
-    api = ldif()
-
+def count_valid_entries(content: str) -> p.Result[int]:
+    """Parse, validate and count the entries of an LDIF document."""
     return (
-        # Parse LDIF file (memory-bound operation)
-        api
-        .parse_file(file_path)
-        # Validate entries and continue with entries on success
-        .flat_map(lambda entries: api.validate_entries(entries).map(lambda _: entries))
-        # Filter person entries for directory processing
-        .flat_map(api.filter_persons)
-        # Generate LDIF-specific statistics
+        ldif
+        .parse_string(content)
         .flat_map(
-            lambda persons: api.get_entry_statistics(persons).map(
-                lambda stats: {"persons": persons, "stats": stats},
+            lambda response: ldif.validate_entries(response).map(lambda _: response),
+        )
+        .map(lambda response: len(response.entries))
+    )
+```
+
+## Directory Migration
+
+`migrate` converts a directory of LDIF files from one server dialect to another
+through the RFC baseline (source → RFC → target):
+
+```python
+from __future__ import annotations
+
+from pathlib import Path
+
+from flext_ldif import ldif, u
+
+result = ldif.migrate(
+    input_dir=Path("oid_export"),
+    output_dir=Path("oud_import"),
+    source_server="oid",
+    target_server="oud",
+)
+if result.success:
+    u.Cli.formatters_print(f"Wrote {len(result.unwrap().output_files)} files")
+else:
+    u.Cli.formatters_print(f"Migration failed: {result.error}")
+```
+
+## Using LDIF Inside a Service
+
+Bind settings once at the boundary and keep the configured facade copy; the
+service then only orchestrates facade calls:
+
+```python
+from __future__ import annotations
+
+from pathlib import Path
+
+from flext_ldif import FlextLdif, FlextLdifSettings, ldif, p
+
+
+class DirectoryExportReader:
+    """Read directory exports with strict validation."""
+
+    def __init__(self, settings: FlextLdifSettings) -> None:
+        self._ldif: FlextLdif = ldif(settings=settings)
+
+    def read(self, path: Path) -> p.Result[p.Ldif.ParseResponse]:
+        return self._ldif.parse_ldif_file(path).flat_map(
+            lambda response: self._ldif.validate_entries(response).map(
+                lambda _: response,
             ),
         )
-        # Add LDIF-specific error context
-        .map_error(lambda error: f"LDIF directory processing failed: {error}")
-    )
 ```
 
-### Memory-Aware LDIF Processing
+## Batch Processing
+
+Process each file on its own result, so one bad file does not hide the others:
 
 ```python
 from __future__ import annotations
 
 from pathlib import Path
 
-from flext_ldif import ldif, p, r
-
-
-def process_ldif_with_memory_check(file_path: Path) -> p.Result[p.Dict]:
-    """Process LDIF with memory size validation."""
-    api = ldif()
-
-    # Check file size before processing (custom parser loads into memory)
-    file_size = file_path.stat().st_size
-    max_size = 100 * 1024 * 1024  # 100MB limit for memory-bound parser
-
-    if file_size > max_size:
-        return r[p.Dict].fail(
-            f"File too large ({file_size} bytes). "
-            f"Current implementation limited to {max_size} bytes.",
-        )
-
-    return api.parse_file(file_path)
-```
-
-## Enterprise Directory Migration Integration
-
-### FLEXT Oracle Unified Directory Migration
-
-```python
-from __future__ import annotations
-
-from collections.abc import Sequence
-from pathlib import Path
-
-from flext_ldif import FlextLdifSettings, ldif, p, r, t, u
-
-
-class FLEXTOUDMigrationService:
-    """FLEXT Oracle Unified Directory LDIF processing."""
-
-    def __init__(self) -> None:
-        self.logger = u.fetch_logger(__name__)
-
-        # Configure for enterprise migration with legacy data accommodation
-        migration_config = FlextLdifSettings(
-            ldif_max_entries=None,  # No entry limits for enterprise data
-            ldif_strict_validation=False,  # Accommodate legacy LDIF variations
-            ldif_ignore_unknown_attributes=True,  # Handle custom schema attributes
-            ldif_encoding="utf-8",
-        )
-
-        self._ldif_api = ldif(settings=migration_config)
-
-    def process_oud_export(self, export_file: Path) -> p.Result[p.Dict]:
-        """Process Oracle Unified Directory LDIF export."""
-        self.logger.info(
-            "Starting OUD LDIF processing",
-            extra={
-                "export_file": str(export_file),
-                "migration_phase": "ldif_processing",
-            },
-        )
-
-        return (
-            # Parse enterprise LDIF export
-            self._ldif_api
-            .parse_file(export_file)
-            # Categorize entries for migration-specific processing
-            .flat_map(self._categorize_ldif_entries)
-            # Apply FLEXT-specific directory transformations
-            .flat_map(self._apply_migration_transformations)
-            # Generate migration-specific report
-            .map(self._generate_migration_report)
-            # Log LDIF processing completion
-            .map(self._log_ldif_completion)
-        )
-
-    def _categorize_ldif_entries(
-        self,
-        entries: Sequence[p.Ldif.Entry],
-    ) -> p.Result[p.Dict]:
-        """Categorize LDIF entries for migration processing."""
-        try:
-            categorized = self._partition_entries(entries)
-        except (AttributeError, TypeError) as e:
-            return r[p.Dict].fail(f"LDIF entry categorization failed: {e}")
-
-        categorized["total"] = len(entries)
-        return r[p.Dict].ok(categorized)
-
-    def _partition_entries(
-        self,
-        entries: Sequence[p.Ldif.Entry],
-    ) -> t.JsonMapping:
-        """Partition LDIF entries into migration processing groups."""
-        users = []
-        groups = []
-        organizational_units = []
-        other = []
-
-        for entry in entries:
-            if entry.is_person():
-                users.append(entry)
-            elif entry.is_group():
-                groups.append(entry)
-            elif entry.has_object_class("organizationalUnit"):
-                organizational_units.append(entry)
-            else:
-                other.append(entry)
-
-        return {
-            "users": users,
-            "groups": groups,
-            "organizational_units": organizational_units,
-            "other": other,
-        }
-
-    def _apply_migration_transformations(self, categorized: dict) -> p.Result[p.Dict]:
-        """Apply FLEXT-specific LDIF entry transformations."""
-        # LDIF-specific transformations for OUD migration
-
-        self.logger.info(
-            "Applying LDIF migration transformations",
-            extra={
-                "user_count": len(categorized["users"]),
-                "group_count": len(categorized["groups"]),
-                "ou_count": len(categorized["organizational_units"]),
-                "other_count": len(categorized["other"]),
-            },
-        )
-
-        # Apply FLEXT business rules to LDIF entries
-        transformed_users = self._transform_user_entries(categorized["users"])
-        transformed_groups = self._transform_group_entries(categorized["groups"])
-
-        return r[p.Dict].ok({
-            "users": transformed_users,
-            "groups": transformed_groups,
-            "organizational_units": categorized["organizational_units"],
-            "other": categorized["other"],
-            "total": categorized["total"],
-        })
-
-    def _transform_user_entries(
-        self,
-        user_entries: Sequence[p.Ldif.Entry],
-    ) -> Sequence[p.Ldif.Entry]:
-        """Transform user LDIF entries for FLEXT migration."""
-        # LDIF-specific user entry transformations
-        return user_entries
-
-    def _transform_group_entries(
-        self,
-        group_entries: Sequence[p.Ldif.Entry],
-    ) -> Sequence[p.Ldif.Entry]:
-        """Transform group LDIF entries for FLEXT migration."""
-        # LDIF-specific group entry transformations
-        return group_entries
-
-    def _generate_migration_report(self, processed_data: dict) -> t.JsonMapping:
-        """Generate LDIF migration processing report."""
-        return {
-            "ldif_migration_summary": {
-                "total_entries_processed": processed_data["total"],
-                "users_processed": len(processed_data["users"]),
-                "groups_processed": len(processed_data["groups"]),
-                "organizational_units": len(processed_data["organizational_units"]),
-                "other_entries": len(processed_data["other"]),
-            },
-            "ldif_processing_status": "completed",
-            "processed_data": processed_data,
-        }
-
-    def _log_ldif_completion(self, report: dict) -> t.JsonMapping:
-        """Log LDIF migration processing completion."""
-        self.logger.info(
-            "OUD LDIF processing completed",
-            extra={
-                "ldif_summary": report["ldif_migration_summary"],
-                "migration_phase": "ldif_processing_complete",
-            },
-        )
-        return report
-```
-
-## LDIF-Specific Service Integration
-
-### LDIF API Service Integration
-
-```python
-from __future__ import annotations
-
-from flext_api import FlextAPIService
-
-from flext_ldif import ldif, p, r, t
-
-
-class LdifAPIService(FlextAPIService):
-    """REST API service for LDIF processing operations."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self._ldif_api = ldif()
-
-    def parse_ldif_endpoint(self, file_content: str) -> p.Result[p.Dict]:
-        """API endpoint for LDIF parsing with memory awareness."""
-        # Check content size before processing
-        content_size = len(file_content.encode("utf-8"))
-        max_size = 50 * 1024 * 1024  # 50MB for API operations
-
-        if content_size > max_size:
-            return r[p.Dict].fail({
-                "status": "error",
-                "message": f"LDIF content too large ({content_size} bytes). "
-                f"Maximum: {max_size} bytes.",
-                "error_type": "memory_limit_exceeded",
-            })
-
-        return (
-            self._ldif_api
-            .parse_string(file_content)
-            .map(
-                lambda entries: {
-                    "status": "success",
-                    "entry_count": len(entries),
-                    "memory_usage": f"{content_size} bytes processed",
-                    "entries": [
-                        self._serialize_ldif_entry(entry) for entry in entries[:100]
-                    ],  # Limit response size
-                },
-            )
-            .map_error(
-                lambda error: {
-                    "status": "error",
-                    "message": f"LDIF parsing failed: {error}",
-                    "error_type": "ldif_parse_error",
-                },
-            )
-        )
-
-    def _serialize_ldif_entry(self, entry: p.Ldif.Entry) -> t.JsonMapping:
-        """Serialize LDIF entry for API response."""
-        return {
-            "dn": entry.dn,
-            "object_classes": entry.get_object_classes(),
-            "is_person": entry.is_person(),
-            "is_group": entry.is_group(),
-            "attribute_count": len(entry.attributes),
-        }
-```
-
-### LDIF CLI Service Integration
-
-```python
-from __future__ import annotations
-
-import json
-from collections.abc import Sequence
-from pathlib import Path
-
-from flext_cli import FlextCliService, u
-
-from flext_ldif import ldif, p, r
-
-
-class LdifCLIService(FlextCliService):
-    """CLI service for LDIF operations with memory monitoring."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self._ldif_api = ldif()
-
-    def parse_command(
-        self,
-        input_file: str,
-        output_format: str = "summary",
-    ) -> p.Result[bool]:
-        """CLI command for parsing LDIF files with size checking."""
-        file_path = Path(input_file)
-
-        # Check file size before processing
-        if not file_path.exists():
-            return r[bool].fail(f"LDIF file not found: {input_file}")
-
-        file_size = file_path.stat().st_size
-        if file_size > 100 * 1024 * 1024:  # 100MB limit
-            return r[bool].fail(
-                f"LDIF file too large ({file_size} bytes). "
-                f"Current implementation limited to 100MB.",
-            )
-
-        return (
-            self._ldif_api
-            .parse_file(file_path)
-            .flat_map(lambda entries: self._output_ldif_results(entries, output_format))
-            .map_error(lambda error: f"LDIF CLI parse failed: {error}")
-        )
-
-    def _output_ldif_results(
-        self,
-        entries: Sequence[p.Ldif.Entry],
-        format_type: str,
-    ) -> p.Result[bool]:
-        """Output LDIF parsing results in specified format."""
-        if format_type == "summary":
-            u.Cli.formatters_print("LDIF Processing Summary:")
-            u.Cli.formatters_print(f"  Total entries: {len(entries)}")
-
-            # Get LDIF-specific statistics
-            stats_result = self._ldif_api.get_entry_statistics(entries)
-            if stats_result.success:
-                stats = stats_result.unwrap()
-                u.Cli.formatters_print(f"  Object class distribution: {stats}")
-
-            # Count person and group entries
-            persons = [e for e in entries if e.is_person()]
-            groups = [e for e in entries if e.is_group()]
-            u.Cli.formatters_print(f"  Person entries: {len(persons)}")
-            u.Cli.formatters_print(f"  Group entries: {len(groups)}")
-
-            return r[bool].ok(value=True)
-        if format_type == "json":
-            output = json.dumps(
-                [
-                    {
-                        "dn": entry.dn,
-                        "object_classes": entry.get_object_classes(),
-                        "is_person": entry.is_person(),
-                        "is_group": entry.is_group(),
-                    }
-                    for entry in entries
-                ],
-                indent=2,
-            )
-            u.Cli.formatters_print(output)
-            return r[bool].ok(value=True)
-        return r[bool].fail(f"Unsupported LDIF output format: {format_type}")
-```
-
-## LDIF Data Pipeline Integration
-
-### Batch LDIF Processing
-
-```python
-from __future__ import annotations
-
-import os
-from collections.abc import Sequence
-from pathlib import Path
-
-import psutil
-
-from flext_ldif import ldif, p, r
-
-
-def process_multiple_ldif_files(file_paths: Sequence[Path]) -> p.Result[p.Dict]:
-    """Process multiple LDIF files with memory monitoring."""
-    api = ldif()
-    all_entries = []
-    processing_stats = {}
-    process = psutil.Process(os.getpid())
-
-    initial_memory = process.memory_info().rss
-
-    for file_path in file_paths:
-        # Memory check before each file
-        current_memory = process.memory_info().rss
-        memory_increase = current_memory - initial_memory
-
-        if memory_increase > 500 * 1024 * 1024:  # 500MB increase limit
-            return r[p.Dict].fail(
-                f"Memory usage too high ({memory_increase} bytes). "
-                f"Processed {len(processing_stats)} files before limit.",
-            )
-
-        result = api.parse_file(file_path)
-        if result.success:
-            entries = result.unwrap()
-            all_entries.extend(entries)
-            processing_stats[str(file_path)] = {
-                "entries": len(entries),
-                "memory_after": current_memory,
-            }
-        else:
-            return r[p.Dict].fail(f"Failed to process {file_path}: {result.error}")
-
-    final_memory = process.memory_info().rss
-    total_memory_used = final_memory - initial_memory
-
-    return r[p.Dict].ok({
-        "total_entries": len(all_entries),
-        "files_processed": len(processing_stats),
-        "file_stats": processing_stats,
-        "memory_usage": {
-            "initial_memory": initial_memory,
-            "final_memory": final_memory,
-            "total_increase": total_memory_used,
-        },
-        "entries": all_entries,
-    })
-```
-
-## LDIF Integration Best Practices
-
-### 1. Memory-Aware Processing
-
-Always check file sizes before processing with current implementation:
-
-```python
-from __future__ import annotations
-
-from pathlib import Path
-
-from flext_ldif import ldif, p, r
-
-
-def safe_ldif_processing(file_path: Path) -> p.Result[list]:
-    """Process LDIF with memory safety checks."""
-    file_size = file_path.stat().st_size
-    max_size = 100 * 1024 * 1024  # 100MB limit
-
-    if file_size > max_size:
-        return r[list].fail(
-            f"File too large for current implementation: {file_size} bytes",
-        )
-
-    api = ldif()
-    return api.parse_file(file_path)
-```
-
-### 2. LDIF-Specific Error Handling
-
-Handle LDIF format errors specifically:
-
-```python
-from __future__ import annotations
-
-from flext_ldif import ldif, p, r
-
-
-def robust_ldif_processing(content: str) -> p.Result[p.Dict]:
-    """Process LDIF with format-specific error handling."""
-    api = ldif()
-
-    result = api.parse_string(content)
-    if result.failure:
-        error_msg = result.error
-        if "LDIF" in error_msg or "parse" in error_msg.lower():
-            return r[p.Dict].fail(f"LDIF format error: {error_msg}")
-        return r[p.Dict].fail(f"Processing error: {error_msg}")
-
-    return r[p.Dict].ok({"entries": result.unwrap()})
-```
-
-### 3. LDIF Entry Type Processing
-
-Use LDIF-specific entry type methods:
-
-```python
-from __future__ import annotations
-
-from collections.abc import Sequence
-
-from flext_ldif import p, t
-
-
-def categorize_ldif_entries(entries: Sequence[p.Ldif.Entry]) -> t.JsonMapping:
-    """Categorize LDIF entries by type."""
-    categories = {
-        "persons": [e for e in entries if e.is_person()],
-        "groups": [e for e in entries if e.is_group()],
-        "organizational_units": [
-            e for e in entries if e.has_object_class("organizationalUnit")
-        ],
-        "other": [],
-    }
-
-    # Find entries that don't fit standard categories
-    categorized = set(
-        categories["persons"]
-        + categories["groups"]
-        + categories["organizational_units"],
-    )
-    categories["other"] = [e for e in entries if e not in categorized]
-
-    return categories
+from flext_ldif import ldif, u
+
+for path in sorted(Path("exports").glob("*.ldif")):
+    stats = ldif.parse_ldif_file(path).flat_map(ldif.calculate_for_entries)
+    if stats.success:
+        u.Cli.formatters_print(f"{path.name}: {stats.unwrap().total_entries} entries")
+    else:
+        u.Cli.formatters_print(f"{path.name}: {stats.error}")
 ```
 
 ## Performance Considerations
 
-### Current Implementation Limitations
+- The parser loads the whole file into memory; size the host for the largest export.
+- Processing is single-threaded and reports no progress.
+- For exports larger than memory, split them on record boundaries with external
+  tools and process the parts.
 
-- **Memory Usage**: Entire LDIF file loaded into memory during processing
-- **Single-threaded**: No parallel processing support
-- **No Streaming**: Cannot process files larger than available memory
-- **No Progress Reporting**: Long operations provide no feedback
-
-### Recommended Usage Patterns
-
-```python
-from __future__ import annotations
-
-from pathlib import Path
-
-from flext_ldif import ldif, p, r
-
-
-# ✅ Good: Small to medium LDIF files
-def process_small_ldif(file_path: Path) -> p.Result[p.Dict]:
-    """Process LDIF files under 100MB."""
-    if file_path.stat().st_size > 100 * 1024 * 1024:
-        return r[p.Dict].fail("File too large for current implementation")
-
-    api = ldif()
-    return api.parse_file(file_path)
-
-
-# ⚠️ Consider: External tools for large files
-def process_large_ldif(file_path: Path) -> p.Result[str]:
-    """For large LDIF files, use external tools first."""
-    # Use grep, awk, or other streaming tools to pre-process
-    # Then use FLEXT-LDIF for final processing of smaller chunks
-    return r[str].fail(f"Large file processing not yet implemented: {file_path}")
-```
-
----
-
-This integration guide focuses on LDIF-specific patterns within the FLEXT ecosystem. For
-general FLEXT patterns, see
-[flext-core documentation](https://github.com/flext-sh/flext/tree/0.12.0-dev/flext-core/README.md).
-
-## Rejection comments
+## Rejection Comments
 
 `WriteFormatOptions(write_rejection_reasons=True)` writes recorded rejection categories
 and reasons as LDIF comments. Each line of a multiline reason is commented separately,

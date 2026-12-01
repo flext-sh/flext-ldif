@@ -228,19 +228,18 @@ from __future__ import annotations
 
 from flext_tests import tm
 
-from flext_ldif import FlextLdifModels, FlextLdifServersOid
+from flext_ldif import ldif, m
 
 
 def test_parse_oracle_oid() -> None:
-    """Test OID ACL parsing."""
-    server = FlextLdifServersOid.Acl()
+    """Test OID ACL parsing through the public facade."""
     acl_line = "orclaci: access to entry by * (browse)"
 
-    result = server.parse(acl_line)
+    result = ldif.parse_acl_string(acl_line, "oid")
 
     tm.ok(result.success)
     acl = result.unwrap()
-    assert isinstance(acl, FlextLdifModels.Acl)  # ← Tests Acl return type
+    assert isinstance(acl, m.Ldif.Acl)  # ← Tests Acl return type
     tm.that(acl.server_type, eq="oid")
 ```
 

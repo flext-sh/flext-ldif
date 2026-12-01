@@ -101,24 +101,19 @@ class _ParserHelper:
 #### Working with LDIF Entries
 
 ```python
-from flext_ldif import FlextLdifModels, ldif
+from pathlib import Path
 
-# LDIF entry creation using Factory pattern
-entry_data = {
-    "dn": "cn=user,ou=people,dc=example,dc=com",
-    "attributes": {
-        "cn": ["user"],
-        "objectClass": ["person", "organizationalPerson"],
-        "mail": ["user@example.com"],
-    },
-}
-entry = FlextLdifModels.Factory.create(entry_data)
+from flext_ldif import ldif
 
-# LDIF processing with memory awareness
-api = ldif()
+# Entry creation through the facade
+entry = ldif.create_entry(
+    "cn=user,ou=people,dc=example,dc=com",
+    {"cn": ["user"], "mail": ["user@example.com"]},
+    ["person", "organizationalPerson"],
+)
 
 # For small files (< 100MB)
-result = api.parse_ldif_file("small_directory.ldif")
+result = ldif.parse_ldif_file(Path("small_directory.ldif"))
 
 # For larger files, consider external tools
 # grep "objectClass: person" large_directory.ldif | processing...
@@ -199,7 +194,7 @@ def test_ldif_parsing() -> None:
     api = ldif()
     result = api.parse_string(create_test_ldif())
     tm.ok(result.success)
-    entries = result.unwrap()
+    entries = result.unwrap().entries
     tm.that(len(entries), eq=2)
 ```
 
@@ -208,30 +203,23 @@ def test_ldif_parsing() -> None:
 ```python
 from __future__ import annotations
 
-import os
 import pathlib
+import tracemalloc
 
-import psutil
 from flext_tests import tm
 
 from flext_ldif import ldif
 
 
 def test_memory_usage() -> None:
-    """Monitor memory usage during LDIF processing."""
-    process = psutil.Process(os.getpid())
-    initial_memory = process.memory_info().rss
-
-    api = ldif()
-    result = api.parse_ldif_file("test_data.ldif")
+    """Measure peak memory during LDIF processing."""
+    path = pathlib.Path("test_data.ldif")
+    tracemalloc.start()
+    result = ldif.parse_ldif_file(path)
+    _, peak = tracemalloc.get_traced_memory()
+    tracemalloc.stop()
     tm.ok(result.success)
-
-    final_memory = process.memory_info().rss
-    memory_increase = final_memory - initial_memory
-
-    # Memory increase should be reasonable for file size
-    file_size = pathlib.Path("test_data.ldif").stat().st_size
-    assert memory_increase < file_size * 3  # Allow 3x overhead
+    print(f"Peak parse memory: {peak} bytes for {path.stat().st_size} bytes of LDIF")
 ```
 
 ### Performance Considerations
@@ -245,37 +233,9 @@ def test_memory_usage() -> None:
 
 #### Performance Guidelines
 
-```python
-from __future__ import annotations
-
-import pathlib
-
-from flext_ldif import ldif, p, r
-
-
-# Good: Process small files directly
-def process_small_ldif(file_path: str) -> p.Result[p.Dict]:
-    """Process LDIF files under 100MB."""
-    api = ldif()
-    return api.parse_ldif_file(file_path)
-
-
-# Consider: External tools for large files
-def process_large_ldif(file_path: str) -> p.Result[p.Dict]:
-    """Process large LDIF files using external tools."""
-    # Use grep, awk, or other streaming tools
-    # Then process results with FLEXT-LDIF
-
-
-# Monitor: Memory usage for production systems
-def process_with_monitoring(file_path: str) -> p.Result[p.Dict]:
-    """Process LDIF with memory monitoring."""
-    file_size = pathlib.Path(file_path).stat().st_size
-    if file_size > 100 * 1024 * 1024:  # 100MB
-        return r[p.Dict].fail("File too large for current implementation")
-
-    return process_small_ldif(file_path)
-```
+Parse files that fit in memory directly; split larger exports on record
+boundaries with external tools (`grep -c "^dn:"` counts records) and parse the
+parts.
 
 ### Contributing Guidelines
 

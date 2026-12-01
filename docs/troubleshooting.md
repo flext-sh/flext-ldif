@@ -2,24 +2,26 @@
 
 <!-- TOC START -->
 
-- [Common Issues and Solutions](#common-issues-and-solutions)
-  - [Parse Errors](#parse-errors)
-  - [Memory Issues](#memory-issues)
-  - [Diagnostic Tools](#diagnostic-tools)
-  - [Getting Help](#getting-help)
+- [Parse Errors](#parse-errors)
+  - [Invalid LDIF Format](#invalid-ldif-format)
+  - [Character Encoding](#character-encoding)
+- [Validation Errors](#validation-errors)
+- [Large Files](#large-files)
+- [Result Chains](#result-chains)
+- [Debugging](#debugging)
+- [Immutable Rule-View Serialization](#immutable-rule-view-serialization)
+- [Getting Help](#getting-help)
 
 <!-- TOC END -->
 
-**Version**: 0.12.0-dev | **Updated**: April 14, 2026
+**Version**: 0.12.0-dev | **Updated**: December 1, 2026
 
-This document provides solutions to common issues encountered when using FLEXT-LDIF,
-including error diagnosis, performance problems, and integration issues.
+This guide covers the failures FLEXT-LDIF reports and how to diagnose them. Every
+operation returns a `p.Result`; read `result.error` before anything else.
 
-## Common Issues and Solutions
+## Parse Errors
 
-### Parse Errors
-
-#### Invalid LDIF Format
+### Invalid LDIF Format
 
 **Symptom**: Parse operations fail with format-related error messages.
 
@@ -50,665 +52,95 @@ if (
     u.Cli.formatters_print(result.error)
 ```
 
-**Solution**:
+### Character Encoding
+
+`parse_ldif_file` reads UTF-8 by default. Pass the file's encoding when it is
+known; a wrong encoding fails the parse with the decoding error:
 
 ```python
-from __future__ import annotations
-
-from flext_ldif import u
-
-
-def diagnose_ldif_format(content: str) -> None:
-    """Diagnose LDIF format issues."""
-    lines = content.strip().split("\n")
-
-    u.Cli.formatters_print(f"Total lines: {len(lines)}")
-    u.Cli.formatters_print("First few lines:")
-    for i, line in enumerate(lines[:5]):
-        u.Cli.formatters_print(f"{i + 1}: '{line}'")
-
-    # Check for common issues
-    if not any(line.startswith("dn:") for line in lines):
-        u.Cli.formatters_print("❌ No DN found - LDIF entries must start with 'dn:'")
-
-    # Check line folding issues
-    for i, line in enumerate(lines):
-        if line.startswith(" ") and i == 0:
-            u.Cli.formatters_print(f"❌ Line {i + 1} starts with a continuation space")
-
-    # Check character encoding
-    try:
-        content.encode("utf-8")
-        u.Cli.formatters_print("✓ UTF-8 encoding valid")
-    except UnicodeError as e:
-        u.Cli.formatters_print(f"❌ Encoding issue: {e}")
-```
-
-#### Character Encoding Issues
-
-**Symptom**: Parse fails with encoding-related errors.
-
-```text
-# Common encoding error
-UnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 123
-```
-
-**Solution**:
-
-```python
-from __future__ import annotations
-
-import pathlib
-
-from flext_ldif import ldif, p, r, u
-
-
-def handle_encoding_issues(file_path: str) -> p.Result[str]:
-    """Handle various character encodings."""
-    encodings_to_try = ["utf-8", "latin-1", "cp1252", "iso-8859-1"]
-
-    for encoding in encodings_to_try:
-        try:
-            content = pathlib.Path(file_path).read_text(encoding=encoding)
-            u.Cli.formatters_print(f"✓ Successfully read with {encoding} encoding")
-            return r[str].ok(content)
-        except UnicodeDecodeError:
-            u.Cli.formatters_print(f"✗ Failed with {encoding} encoding")
-            continue
-
-    return r[str].fail("Unable to decode file with any supported encoding")
-
-
-# Usage with custom encoding
-def parse_with_encoding_detection(file_path: str) -> p.Result[list]:
-    """Parse LDIF with automatic encoding detection."""
-    content_result = handle_encoding_issues(file_path)
-    if content_result.failure:
-        return r[list].fail(content_result.error)
-
-    api = ldif()
-    return api.parse_string(content_result.unwrap())
-```
-
-### Memory Issues
-
-#### Out of Memory Errors
-
-**Symptom**: Application crashes or becomes unresponsive with large LDIF files.
-
-```text
-# Memory error when processing large files
-MemoryError: Unable to allocate array
-```
-
-**Solution**:
-
-```python
-from __future__ import annotations
-
-import pathlib
-import typing
-
-import psutil
-
-from flext_ldif import ldif, p, r, u
-
-
-def process_large_file_safely(file_path: str) -> p.Result[p.Dict]:
-    """Process large LDIF files with memory management."""
-    # Check available memory
-    available_memory_gb = psutil.virtual_memory().available / (1024**3)
-    file_size_gb = pathlib.Path(file_path).stat().st_size / (1024**3)
-
-    u.Cli.formatters_print(f"File size: {file_size_gb:.2f} GB")
-    u.Cli.formatters_print(f"Available memory: {available_memory_gb:.2f} GB")
-
-    if file_size_gb > available_memory_gb * 0.5:
-        return r[p.Dict].fail(
-            f"File too large for available memory. "
-            f"File: {file_size_gb:.2f}GB, Available: {available_memory_gb:.2f}GB",
-        )
-
-    return ldif.parse_ldif_file(pathlib.Path(file_path))
-
-
-def _iter_chunks(
-    lines: typing.TextIO,
-    chunk_size: int,
-) -> typing.Iterator[list[str]]:
-    """Yield LDIF entry chunks of at most ``chunk_size`` entries."""
-    current_chunk: list[str] = []
-    current_entry: list[str] = []
-
-    for line in lines:
-        if line.startswith("dn:") and current_entry:
-            # Process completed entry
-            current_chunk.append("\n".join(current_entry))
-            current_entry = [line.strip()]
-
-            if len(current_chunk) >= chunk_size:
-                yield current_chunk
-                current_chunk = []
-        else:
-            current_entry.append(line.strip())
-
-    # Process final chunk
-    if current_chunk:
-        yield current_chunk
-
-
-def chunk_process_file(file_path: str, chunk_size: int = 10000) -> p.Result[p.Dict]:
-    """Process file in chunks to manage memory."""
-    results: dict[str, int] = {"total_entries": 0, "processed_chunks": 0}
-
-    try:
-        with pathlib.Path(file_path).open("r", encoding="utf-8") as handle:
-            for current_chunk in _iter_chunks(handle, chunk_size):
-                chunk_result = process_chunk(current_chunk)
-                if chunk_result.success:
-                    results["total_entries"] += len(current_chunk)
-                    results["processed_chunks"] += 1
-    except OSError as e:
-        return r[p.Dict].fail(f"Chunk processing failed: {e}")
-
-    return r[p.Dict].ok(results)
-
-
-def process_chunk(chunk_entries: list[str]) -> p.Result[bool]:
-    """Process a chunk of LDIF entries."""
-    chunk_content = "\n\n".join(chunk_entries)
-    api = ldif()
-    result = api.parse_string(chunk_content)
-    return result.map(lambda _: None)
-```
-
-#### Validation Errors
-
-##### Strict Validation Failures
-
-**Symptom**: Validation fails with strict mode enabled.
-
-```python
-from flext_ldif import ldif
-
-api = ldif()
-entries = api.parse_string("dn: cn=test,dc=example,dc=com\ncn: test").unwrap()
-result = api.validate_entries(entries)
-# Fails with: Entry validation failed, unknown attribute customAttribute
-```
-
-**Solution**:
-
-```python
-from __future__ import annotations
-
-from flext_ldif import FlextLdifSettings, ldif, p, r, u
-
-
-def handle_validation_errors(entries: list) -> p.Result[list]:
-    """Handle validation errors with detailed reporting."""
-    # Try with strict validation first
-    strict_config = FlextLdifSettings.model_validate({
-        "Ldif": {"ldif_strict_validation": True},
-    })
-    strict_api = ldif(settings=strict_config)
-
-    strict_result = strict_api.validate_entries(entries)
-    if strict_result.success:
-        u.Cli.formatters_print("✓ All entries pass strict validation")
-        return r[list].ok(entries)
-
-    u.Cli.formatters_print(f"✗ Strict validation failed: {strict_result.error}")
-
-    # Try with permissive validation
-    permissive_config = FlextLdifSettings.model_validate({
-        "Ldif": {"ldif_strict_validation": False},
-    })
-    permissive_api = ldif(settings=permissive_config)
-
-    permissive_result = permissive_api.validate_entries(entries)
-    if permissive_result.success:
-        u.Cli.formatters_print("✓ Entries pass permissive validation")
-        u.Cli.formatters_print("⚠️  Consider reviewing data quality")
-        return r[list].ok(entries)
-
-    return r[list].fail(f"Validation failed: {permissive_result.error}")
-
-
-def analyze_entry_issues(entries: list) -> None:
-    """Analyze common entry validation issues."""
-    for i, entry in enumerate(entries):
-        u.Cli.formatters_print(f"\nEntry {i + 1}: {entry.dn}")
-
-        # Check DN format
-        if not entry.dn or "=" not in entry.dn:
-            u.Cli.formatters_print("  ❌ Invalid DN format")
-
-        # Check object classes
-        object_classes = entry.get_object_classes()
-        if not object_classes:
-            u.Cli.formatters_print("  ❌ Missing object class")
-
-        # Check required attributes for person entries
-        if "person" in object_classes:
-            if not entry.get_attribute_values("cn"):
-                u.Cli.formatters_print("  ❌ Person missing required 'cn' attribute")
-            if not entry.get_attribute_values("sn"):
-                u.Cli.formatters_print("  ❌ Person missing required 'sn' attribute")
-
-        # Check for empty attributes
-        for attr_name, attr_values in entry.attributes.items():
-            if not attr_values or any(not v.strip() for v in attr_values):
-                u.Cli.formatters_print(f"  ⚠️  Empty values in attribute '{attr_name}'")
-```
-
-#### Performance Issues
-
-##### Slow Processing
-
-**Symptom**: LDIF processing takes significantly longer than expected.
-
-**Diagnosis**:
-
-```python
-from __future__ import annotations
-
-import pathlib
-import time
+from pathlib import Path
 
 from flext_ldif import ldif, u
 
-
-def benchmark_processing(file_path: str) -> None:
-    """Benchmark LDIF processing performance."""
-    file_size_mb = pathlib.Path(file_path).stat().st_size / (1024 * 1024)
-    u.Cli.formatters_print(f"File size: {file_size_mb:.2f} MB")
-
-    api = ldif()
-
-    # Benchmark parsing
-    start_time = time.time()
-    parse_result = api.parse_ldif_file(file_path)
-    parse_time = time.time() - start_time
-
-    if parse_result.success:
-        entries = parse_result.unwrap()
-        u.Cli.formatters_print(f"Parsed {len(entries)} entries in {parse_time:.2f}s")
-        u.Cli.formatters_print(f"Rate: {len(entries) / parse_time:.1f} entries/s")
-        u.Cli.formatters_print(f"Throughput: {file_size_mb / parse_time:.2f} MB/second")
-
-        # Benchmark validation
-        start_time = time.time()
-        validation_result = api.validate_entries(entries)
-        validation_time = time.time() - start_time
-
-        if validation_result.success:
-            u.Cli.formatters_print(f"Validated in {validation_time:.2f} seconds")
-        else:
-            u.Cli.formatters_print(f"Validation failed: {validation_result.error}")
-    else:
-        u.Cli.formatters_print(f"Parsing failed: {parse_result.error}")
+result = ldif.parse_ldif_file(Path("export.ldif"), encoding="latin-1")
+if result.failure:
+    u.Cli.formatters_print(f"Parse failed: {result.error}")
 ```
 
-**Optimization**:
+## Validation Errors
+
+`validate_entries` returns a `ValidationResult`; strict validation is a setting,
+bound on a facade copy (see [Configuration](configuration.md)):
 
 ```python
-from __future__ import annotations
+from flext_ldif import FlextLdifSettings, ldif, u
 
-from flext_ldif import FlextLdifSettings, ldif, m, p
-
-
-def optimize_processing_config() -> FlextLdifSettings:
-    """Create settings that skip strict validation for throughput."""
-    return FlextLdifSettings.model_validate({"Ldif": {"ldif_strict_validation": False}})
-
-
-def process_with_optimization(file_path: str) -> p.Result[m.Dict]:
-    """Process LDIF with performance optimizations."""
-    settings = optimize_processing_config()
-    api = ldif(settings=settings)
-
-    return api.parse_ldif_file(file_path).map(
-        lambda entries: {"entry_count": len(entries), "processing_optimized": True}
-    )
-```
-
-#### Integration Issues
-
-##### FlextContainer Registration Problems
-
-**Symptom**: Services fail to register or retrieve from FlextContainer.
-
-```python
-from flext_core import FlextContainer
-
-from flext_ldif import ldif
-
-container = FlextContainer()
-api = ldif()
-result = container.bind("ldif_api", api)
-# Fails with: Service registration failed
-# The bind result reports failure
-```
-
-**Solution**:
-
-```python
-from __future__ import annotations
-
-from flext_core import FlextContainer
-
-from flext_ldif import ldif, p, r, u
-
-
-def debug_container_issues() -> None:
-    """Debug FlextContainer registration issues."""
-    container = FlextContainer()
-
-    # Check container status
-    u.Cli.formatters_print(f"Container type: {type(container)}")
-
-    # Try registration with error handling
-    api = ldif()
-    registration_result = container.bind("ldif_api", api)
-
-    if registration_result.success:
-        u.Cli.formatters_print("✓ Service registered successfully")
-
-        # Test retrieval
-        retrieval_result = container.resolve("ldif_api")
-        if retrieval_result.success:
-            retrieved_api = retrieval_result.unwrap()
-            u.Cli.formatters_print(f"✓ Service retrieved: {type(retrieved_api)}")
-        else:
-            u.Cli.formatters_print(f"✗ Retrieval failed: {retrieval_result.error}")
-    else:
-        u.Cli.formatters_print(f"✗ Registration failed: {registration_result.error}")
-
-
-def safe_service_registration() -> p.Result[ldif]:
-    """Safely register LDIF service with error handling."""
-    container = FlextContainer()
-
-    # Create API instance
-    api = ldif()
-
-    # Attempt registration
-    registration_result = container.bind("ldif_api", api)
-    if registration_result.failure:
-        return r[ldif].fail(f"Failed to register LDIF API: {registration_result.error}")
-
-    # Verify registration by retrieving
-    retrieval_result = container.resolve("ldif_api")
-    if retrieval_result.failure:
-        return r[ldif].fail(f"Failed to retrieve LDIF API: {retrieval_result.error}")
-
-    return r[ldif].ok(retrieval_result.unwrap())
-```
-
-##### r Chain Errors
-
-**Symptom**: Railway-oriented programming chains fail unexpectedly.
-
-```python
-from flext_ldif import ldif
-
-api = ldif()
-file_path = "data.ldif"
-
-# Error in chain composition
-result = (
-    api
-    .parse_ldif_file(file_path)
-    .flat_map(api.validate_entries)  # Error: expects bool, gets list
-    .flat_map(api.filter_persons)
-)
-```
-
-**Solution**:
-
-```python
-from __future__ import annotations
-
-from flext_ldif import ldif, p, r, u
-
-
-def correct_railway_chaining(file_path: str) -> p.Result[list]:
-    """Demonstrate correct r chaining."""
-    api = ldif()
-
-    return (
-        # Parse file
-        api
-        .parse_ldif_file(file_path)
-        # Validate entries (return original entries on success)
-        .flat_map(
-            lambda entries: api.validate_entries(entries).map(lambda _: entries)
-        )  # Discard bool, return entries
-        # Filter persons
-        .flat_map(api.filter_persons)
-        # Add error context
-        .map_error(lambda error: f"Processing chain failed: {error}")
-    )
-
-
-def debug_railway_chain(file_path: str) -> p.Result[list]:
-    """Debug railway-oriented programming chains."""
-    api = ldif()
-
-    # Step 1: Parse
-    u.Cli.formatters_print("Step 1: Parsing file...")
-    parse_result = api.parse_ldif_file(file_path)
-    if parse_result.failure:
-        u.Cli.formatters_print(f"❌ Parse failed: {parse_result.error}")
-        return parse_result
-
-    entries = parse_result.unwrap()
-    u.Cli.formatters_print(f"✓ Parsed {len(entries)} entries")
-
-    # Step 2: Validate
-    u.Cli.formatters_print("Step 2: Validating entries...")
-    validation_result = api.validate_entries(entries)
-    if validation_result.failure:
-        u.Cli.formatters_print(f"❌ Validation failed: {validation_result.error}")
-        return r[list].fail(validation_result.error)
-
-    u.Cli.formatters_print("✓ Validation passed")
-
-    # Step 3: Filter
-    u.Cli.formatters_print("Step 3: Filtering persons...")
-    filter_result = api.filter_persons(entries)
-    if filter_result.failure:
-        u.Cli.formatters_print(f"❌ Filtering failed: {filter_result.error}")
-        return filter_result
-
-    persons = filter_result.unwrap()
-    u.Cli.formatters_print(f"✓ Found {len(persons)} person entries")
-
-    return r[list].ok(persons)
-```
-
-### Diagnostic Tools
-
-#### Health Check Utility
-
-```python
-from __future__ import annotations
-
-from flext_core import FlextContainer
-
-from flext_ldif import ldif, t, u
-
-
-def run_health_check() -> t.JsonMapping:
-    """Run comprehensive health check for FLEXT-LDIF."""
-    results: t.JsonDict = {
-        "status": "healthy",
-        "checks": {},
-        "warnings": [],
-        "errors": [],
-    }
-
-    # Check API initialization
-    try:
-        api = ldif()
-        results["checks"]["api_init"] = "✓ API initializes successfully"
-    except (TypeError, ValueError, RuntimeError) as e:
-        results["checks"]["api_init"] = f"❌ API initialization failed: {e}"
-        results["status"] = "unhealthy"
-        results["errors"].append(f"API initialization error: {e}")
-        return results
-
-    # Check basic functionality
-    test_ldif = "dn: cn=test,dc=example,dc=com\ncn: test\nobjectClass: person\n"
-    parse_result = api.parse_string(test_ldif)
-    if parse_result.success:
-        results["checks"]["basic_parsing"] = "✓ Basic parsing works"
-    else:
-        results["checks"]["basic_parsing"] = (
-            f"⚠️ Basic parsing issue: {parse_result.error}"
-        )
-        results["warnings"].append(f"Basic parsing issue: {parse_result.error}")
-
-    # Check container integration
-    try:
-        container = FlextContainer()
-        reg_result = container.bind("health_check_api", api)
-    except (TypeError, ValueError, RuntimeError) as e:
-        results["checks"]["container_integration"] = (
-            f"❌ Container integration failed: {e}"
-        )
-        results["errors"].append(f"Container integration error: {e}")
-    else:
-        results["checks"]["container_integration"] = (
-            "✓ Container integration works"
-            if reg_result.success
-            else f"⚠️ Container issue: {reg_result.error}"
-        )
-        if not reg_result.success:
-            results["warnings"].append(
-                f"Container integration issue: {reg_result.error}",
-            )
-
-    return results
-
-
-def print_health_check_report() -> None:
-    """Print formatted health check report."""
-    results = run_health_check()
-
-    u.Cli.formatters_print("=== FLEXT-LDIF Health Check ===")
-    u.Cli.formatters_print(f"Overall Status: {results['status'].upper()}")
-    u.Cli.formatters_print()
-
-    u.Cli.formatters_print("Checks:")
-    for check, result in results["checks"].items():
-        u.Cli.formatters_print(f"  {check}: {result}")
-
-    if results["warnings"]:
-        u.Cli.formatters_print("\nWarnings:")
-        for warning in results["warnings"]:
-            u.Cli.formatters_print(f"  ⚠️ {warning}")
-
-    if results["errors"]:
-        u.Cli.formatters_print("\nErrors:")
-        for error in results["errors"]:
-            u.Cli.formatters_print(f"  ❌ {error}")
-
-    u.Cli.formatters_print()
-    u.Cli.formatters_print("For additional help, see: docs/troubleshooting.md")
-```
-
-#### Debug Mode Configuration
-
-```python
-from __future__ import annotations
-
-from flext_ldif import FlextLdif, FlextLdifSettings, ldif, u
-
-
-def enable_debug_mode() -> FlextLdif:
-    """Enable comprehensive debug mode."""
-    # Configure debug logging
-    logger = u.fetch_logger(__name__)
-    logger.set_level("DEBUG")
-
-    # Create debug configuration
-    debug_config = FlextLdifSettings.model_validate({
+strict_api = ldif(
+    settings=FlextLdifSettings.model_validate({
         "Ldif": {"ldif_strict_validation": True},
-    })
-
-    api = ldif(settings=debug_config)
-
-    u.Cli.formatters_print("🐛 Debug mode enabled:")
-    u.Cli.formatters_print("  - Strict validation active")
-    u.Cli.formatters_print("  - All attributes processed")
-    u.Cli.formatters_print("  - Verbose logging enabled")
-
-    return api
-```
-
-### Getting Help
-
-#### Support Resources
-
-- **Documentation**: Complete documentation
-- **API Reference**: API documentation
-- **Examples**: Usage examples
-- **Issues**: [GitHub Issues](https://github.com/flext-sh/flext-ldif/issues)
-
-#### Creating Support Requests
-
-When creating support requests, include:
-
-```text
-from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
+    }),
 )
-
-import platform
-import sys
-
-from flext_ldif import __version__ as ldif_version
-from flext_ldif import t
-
-
-def generate_support_info() -> t.JsonMapping:
-    """Generate information for support requests."""
-    return {
-        "flext_ldif_version": ldif_version,
-        "python_version": sys.version,
-        "platform": platform.platform(),
-        "health_check": run_health_check(),
-        "reproduction_steps": "Include steps to reproduce the issue",
-        "expected_behavior": "Describe expected behavior",
-        "actual_behavior": "Describe actual behavior",
-    }
+parsed = strict_api.parse_string("dn: cn=test,dc=example,dc=com\ncn: test\n")
+validation = parsed.flat_map(strict_api.validate_entries)
+if validation.failure:
+    u.Cli.formatters_print(f"Validation failed: {validation.error}")
 ```
 
-#### Emergency Contacts
+Inspect an entry through `dn_str` and `attributes_dict`:
 
-For critical production issues:
+```python
+from flext_ldif import ldif, u
 
-1. Check health status: `run_health_check()`
-1. Review logs for error patterns
-1. Attempt with debug configuration
-1. Document issue with support information
-1. Contact FLEXT support team with detailed report
+entries = ldif.parse_string("dn: cn=test,dc=example,dc=com\ncn: test\n").unwrap()
+for entry in entries.entries:
+    object_classes = entry.attributes_dict.get("objectClass", [])
+    if not object_classes:
+        u.Cli.formatters_print(f"{entry.dn_str}: no objectClass")
+```
 
----
+## Large Files
 
-This troubleshooting guide provides comprehensive solutions for common FLEXT-LDIF issues
-while maintaining integration with FLEXT ecosystem support patterns.
+The parser holds the whole file in memory. For exports larger than the host can
+hold, split the file on record boundaries with external tools and parse each part;
+`grep -c "^dn:" export.ldif` counts records without loading them.
 
-#### Immutable rule-view serialization
+## Result Chains
+
+`parse_string` and `parse_ldif_file` return a `ParseResponse`, not a list; chain
+on the result and read `.entries` at the end:
+
+```python
+from flext_ldif import ldif, u
+
+result = (
+    ldif
+    .parse_string("dn: cn=test,dc=example,dc=com\ncn: test\n")
+    .flat_map(lambda response: ldif.validate_entries(response).map(lambda _: response))
+    .map(lambda response: response.entries)
+    .map_error(lambda error: f"Processing chain failed: {error}")
+)
+if result.success:
+    u.Cli.formatters_print(f"{len(result.unwrap())} valid entries")
+```
+
+## Debugging
+
+`calculate_for_entries` summarizes what was parsed, and `detect_server_type`
+reports which server dialect the content matches:
+
+```python
+from flext_ldif import ldif, u
+
+content = "dn: cn=test,dc=example,dc=com\ncn: test\n"
+stats = ldif.parse_string(content).flat_map(ldif.calculate_for_entries)
+if stats.success:
+    u.Cli.formatters_print(f"Entries: {stats.unwrap().total_entries}")
+detection = ldif.detect_server_type(ldif_content=content)
+if detection.success:
+    u.Cli.formatters_print(f"Server: {detection.unwrap().detected_server_type}")
+```
+
+## Immutable Rule-View Serialization
 
 `CategoryRules.category_markers` and `WhitelistRules.schema_oid_filters` expose
 immutable mapping views. Their Pydantic computed-field serializers now render those
@@ -718,3 +150,9 @@ emitted serializer warnings for `mappingproxy`. The real-model reproduction now
 serializes both fields without warnings. The regression test is
 `tests/unit/test_rules_serialization.py`; its native pytest run remains unverified until
 the separate LDIF facade schema failure is fixed.
+
+## Getting Help
+
+Open an issue at [GitHub Issues](https://github.com/flext-sh/flext-ldif/issues)
+with the `flext_ldif.__version__`, the Python version, the failing call and the
+exact `result.error` text.
