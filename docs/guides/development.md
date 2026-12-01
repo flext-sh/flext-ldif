@@ -50,6 +50,8 @@ make mod
 make check
 make check
 make check
+make check
+make check
 make tests
 make check
 ```

@@ -130,6 +130,7 @@ Run each required operation explicitly from the workspace root:
 make setup
 make check
 make check
+make check
 make mod
 make build
 # Exercise the selected public consumer before the final tests.
