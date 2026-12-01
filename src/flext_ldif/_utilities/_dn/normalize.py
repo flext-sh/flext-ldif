@@ -6,7 +6,6 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence
 from typing import overload
 
 from flext_ldif import c, p, r
@@ -64,13 +63,16 @@ class FlextLdifUtilitiesDNNormalize:
             The resulting ``p.Result[str]``.
 
         """
-        normalized: MutableSequence[str] = []
-        for component in FlextLdifUtilitiesDNParse.split(dn_str):
-            parsed_rdn = FlextLdifUtilitiesDNRdn.parse_rdn(component)
-            if parsed_rdn.failure:
-                return r[str].fail(f"Failed to normalize DN: {parsed_rdn.error}")
-            attr, _, value = component.partition("=")
-            normalized.append(f"{attr.strip().lower()}={value.strip()}")
+        parsed = FlextLdifUtilitiesDNRdn.parse_rdns(dn_str)
+        if parsed.failure:
+            return r[str].fail(f"Failed to normalize DN: {parsed.error}")
+        normalized = [
+            f"{attr.strip().lower()}={value.strip()}"
+            for attr, _, value in (
+                component.partition("=")
+                for component in FlextLdifUtilitiesDNParse.split(dn_str)
+            )
+        ]
         if not normalized:
             return r[str].fail(
                 f"Failed to normalize DN: no valid components in '{dn_str}'",
@@ -136,22 +138,17 @@ class FlextLdifUtilitiesDNNormalize:
         """
         if not dn:
             return r[str].ok("")
-        rdns: list[str] = []
-        for component in FlextLdifUtilitiesDNParse.split(dn):
-            parsed = FlextLdifUtilitiesDNRdn.parse_rdn(component)
-            if parsed.failure:
-                return r[str].from_failure(parsed)
-            pairs = sorted(
-                parsed.value,
-                key=lambda pair: (pair[0].lower(), pair[1].lower()),
-            )
-            rdns.append(
+        return FlextLdifUtilitiesDNRdn.parse_rdns(dn).map(
+            lambda rdns: ",".join(
                 "+".join(
-                    f"{attribute.lower()}={FlextLdifUtilitiesDNEscape.esc(value.lower())}"
-                    for attribute, value in pairs
+                    f"{attribute}={FlextLdifUtilitiesDNEscape.esc(value.lower())}"
+                    for attribute, value in sorted(
+                        pairs, key=lambda pair: (pair[0], pair[1].lower())
+                    )
                 )
+                for pairs in rdns
             )
-        return r[str].ok(",".join(rdns))
+        )
 
     @staticmethod
     def _normalize_dns_for_comparison(dn1: str, dn2: str) -> p.Result[tuple[str, str]]:
