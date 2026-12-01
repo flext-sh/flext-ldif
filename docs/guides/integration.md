@@ -1,5 +1,7 @@
 # FLEXT-LDIF Ecosystem Integration
 
+<!-- Revision 2026-12-01.1; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
+
 <!-- TOC START -->
 
 - [Processing With Results](#processing-with-results)
@@ -20,12 +22,13 @@ The full method list is in the [API Reference](../api-reference.md).
 
 ## Processing With Results
 
-Every facade call returns a `p.Result`, so steps compose without exceptions:
+Parsing and validation return `p.Result` values. A completed validation can
+contain an invalid report, so check `report.valid` before continuing:
 
 ```python
 from __future__ import annotations
 
-from flext_ldif import ldif, p
+from flext_ldif import ldif, p, r
 
 
 def count_valid_entries(content: str) -> p.Result[int]:
@@ -34,9 +37,12 @@ def count_valid_entries(content: str) -> p.Result[int]:
         ldif
         .parse_string(content)
         .flat_map(
-            lambda response: ldif.validate_entries(response).map(lambda _: response),
+            lambda response: ldif.validate_entries(response).flat_map(
+                lambda report: r[int].ok(len(response.entries))
+                if report.valid
+                else r[int].fail("; ".join(report.errors)),
+            ),
         )
-        .map(lambda response: len(response.entries))
     )
 ```
 
@@ -74,19 +80,21 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flext_ldif import FlextLdif, FlextLdifSettings, ldif, p
+from flext_ldif import ldif, p, r
 
 
 class DirectoryExportReader:
     """Read directory exports with strict validation."""
 
-    def __init__(self, settings: FlextLdifSettings) -> None:
-        self._ldif: FlextLdif = ldif(settings=settings)
+    def __init__(self, settings: p.Ldif.Settings) -> None:
+        self._ldif = ldif(settings=settings)
 
     def read(self, path: Path) -> p.Result[p.Ldif.ParseResponse]:
         return self._ldif.parse_ldif_file(path).flat_map(
-            lambda response: self._ldif.validate_entries(response).map(
-                lambda _: response,
+            lambda response: self._ldif.validate_entries(response).flat_map(
+                lambda report: r[p.Ldif.ParseResponse].ok(response)
+                if report.valid
+                else r[p.Ldif.ParseResponse].fail("; ".join(report.errors)),
             ),
         )
 ```

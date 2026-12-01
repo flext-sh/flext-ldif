@@ -1,5 +1,7 @@
 # FLEXT-LDIF Development Guide
 
+<!-- Revision 2026-12-01.1; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
+
 <!-- TOC START -->
 
 - [Development Environment Setup](#development-environment-setup)
@@ -19,7 +21,7 @@
 
 <!-- TOC END -->
 
-**Version**: 0.12.0-dev | **Updated**: April 14, 2026
+**Version**: 0.12.0-dev | **Updated**: December 1, 2026
 
 This guide covers LDIF-specific development workflows and technical considerations for
 contributing to FLEXT-LDIF.
@@ -38,7 +40,7 @@ contributing to FLEXT-LDIF.
 ```bash
 # Run from the active workspace root
 make setup
-make test
+make tests
 ```
 
 ### Development Commands
@@ -54,7 +56,7 @@ make check
 make check
 make check
 make check
-make test
+make tests
 make build
 ```
 
@@ -124,22 +126,24 @@ result = ldif.parse_ldif_file(Path("small_directory.ldif"))
 ```python
 from __future__ import annotations
 
-from flext_ldif import FlextLdifModels, p, r, t
+from collections.abc import Sequence
+
+from flext_ldif import p, r, u
 
 
 # LDIF-specific validation
 def validate_ldif_structure(
-    entries: t.SequenceOf[FlextLdifModels.Entry],
+    entries: Sequence[p.Ldif.Entry],
 ) -> p.Result[bool]:
     """Validate LDIF entries for common issues."""
     for entry in entries:
         # Check DN format
-        if not entry.dn.value:
+        if not entry.dn_str:
             return r[bool].fail("Empty DN found")
 
         # Check required attributes
-        if "objectClass" not in entry.attributes.data:
-            return r[bool].fail(f"Missing objectClass in {entry.dn.value}")
+        if not u.Ldif.resolve_objectclass_names(entry):
+            return r[bool].fail(f"Missing objectClass in {entry.dn_str}")
 
     return r[bool].ok(value=True)
 ```

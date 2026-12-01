@@ -1,5 +1,7 @@
 # FLEXT-LDIF API Reference
 
+<!-- Revision 2026-12-01.1; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
+
 <!-- TOC START -->
 
 - [Overview](#overview)
@@ -24,7 +26,9 @@
 FLEXT-LDIF processes LDIF through one public facade, `FlextLdif`. Server
 specifics (OID, OUD, OpenLDAP, AD and others) are plug-in servers that convert
 through the RFC baseline, so any registered pair converts without pairwise code.
-Every operation returns a `p.Result`; nothing raises for expected failures.
+Parsing, writing, validation and migration return a `p.Result`. Factory methods
+such as `categorization` return configured services; callers must also preserve
+exceptions raised by invalid inputs or configuration.
 
 ## The Facade
 
@@ -93,6 +97,23 @@ written = ldif.write_ldif_file(response, Path("out.ldif"))
 | `validate_attribute_name(name)`   | `p.Result[bool]`                          |
 | `validate_objectclass_name(name)` | `p.Result[bool]`                          |
 | `calculate_for_entries(entries)`  | `p.Result[p.Ldif.EntriesStatistics]`      |
+
+`validate_entries` returns a successful result containing a report even when
+entries are invalid. Check `report.valid` and inspect `report.errors` after
+unwrapping; `result.success` only means the validation operation completed.
+
+```python
+from flext_ldif import ldif, u
+
+parsed = ldif.parse_string("dn: cn=alice,dc=example,dc=com\ncn: alice\n")
+validation = parsed.flat_map(ldif.validate_entries)
+if validation.failure:
+    u.Cli.formatters_print(f"Validation could not run: {validation.error}")
+else:
+    report = validation.unwrap()
+    if not report.valid:
+        u.Cli.formatters_print("; ".join(report.errors))
+```
 
 `EntriesStatistics` reports `total_entries`, `object_class_distribution` and
 `server_type_distribution`.
@@ -171,7 +192,8 @@ configured pipelines for callers that compose their own steps.
 
 ## Error Handling
 
-Results compose without exceptions:
+Results compose with `flat_map`; a validation report still needs its `valid`
+field checked:
 
 ```python
 from flext_ldif import ldif, u

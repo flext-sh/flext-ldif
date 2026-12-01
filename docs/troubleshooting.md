@@ -1,5 +1,7 @@
 # FLEXT-LDIF Troubleshooting
 
+<!-- Revision 2026-12-01.1; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
+
 <!-- TOC START -->
 
 - [Parse Errors](#parse-errors)
@@ -16,8 +18,9 @@
 
 **Version**: 0.12.0-dev | **Updated**: December 1, 2026
 
-This guide covers the failures FLEXT-LDIF reports and how to diagnose them. Every
-operation returns a `p.Result`; read `result.error` before anything else.
+This guide covers the failures FLEXT-LDIF reports and how to diagnose them.
+For a failed parse or migration result, inspect `result.error`. Validation also
+returns a report whose `valid` field determines whether entries passed.
 
 ## Parse Errors
 
@@ -83,7 +86,11 @@ strict_api = ldif(
 parsed = strict_api.parse_string("dn: cn=test,dc=example,dc=com\ncn: test\n")
 validation = parsed.flat_map(strict_api.validate_entries)
 if validation.failure:
-    u.Cli.formatters_print(f"Validation failed: {validation.error}")
+    u.Cli.formatters_print(f"Validation could not run: {validation.error}")
+else:
+    report = validation.unwrap()
+    if not report.valid:
+        u.Cli.formatters_print("; ".join(report.errors))
 ```
 
 Inspect an entry through `dn_str` and `attributes_dict`:
@@ -106,16 +113,22 @@ hold, split the file on record boundaries with external tools and parse each par
 
 ## Result Chains
 
-`parse_string` and `parse_ldif_file` return a `ParseResponse`, not a list; chain
-on the result and read `.entries` at the end:
+`parse_string` and `parse_ldif_file` return a `ParseResponse`; chain on the
+result, reject an invalid validation report, and read `.entries` at the end:
 
 ```python
-from flext_ldif import ldif, u
+from flext_ldif import ldif, p, r, u
 
 result = (
     ldif
     .parse_string("dn: cn=test,dc=example,dc=com\ncn: test\n")
-    .flat_map(lambda response: ldif.validate_entries(response).map(lambda _: response))
+    .flat_map(
+        lambda response: ldif.validate_entries(response).flat_map(
+            lambda report: r[p.Ldif.ParseResponse].ok(response)
+            if report.valid
+            else r[p.Ldif.ParseResponse].fail("; ".join(report.errors)),
+        ),
+    )
     .map(lambda response: response.entries)
     .map_error(lambda error: f"Processing chain failed: {error}")
 )
