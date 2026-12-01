@@ -5,6 +5,8 @@
 
 > Project profile: `flext-ldif`
 
+<!-- Revision 2026-11-28.1; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
+
 <!-- TOC START -->
 
 - [Prepare the workspace](#prepare-the-workspace)
@@ -20,7 +22,9 @@ nearest package scope, and active Bead define the current contract.
 
 ## Prepare the workspace
 
-Run the canonical bootstrap and discover the live command grammar:
+Use Python 3.13 for local development and CI. The Infra toolchain catalog owns
+the minor version and projects it into each governed repository. From the worktree
+root, provision the declared environment and list its commands:
 
 ```bash
 make setup
@@ -38,24 +42,16 @@ parallel command surface.
 3. Remove superseded code and prove zero residue in the same slice.
 4. Regenerate managed surfaces and run the complete native gates.
 
-```bash
-make check
-make mod
-make check
-make check
-make check
-make tests
-make check
-```
-
-The final generation pass proves the fixed point. Test execution remains inside
-`make tests`, which owns selection and the retained Testmon cache.
+Follow the [workspace validation cycle](https://github.com/flext-sh/flext/blob/0.12.0-dev/AGENTS.md#build--test)
+for setup, convergence, public runtime, tests and integration. Semantic refactoring
+requires a separate operator request. Test execution remains inside `make tests`,
+which owns selection and the retained Testmon cache.
 
 ## Command boundaries
 
 Do not invoke underlying generators, linters, type checkers, or test runners. Do not add
-project, file, pattern, phase, fix, or changed-only selectors. A missing workflow is
-repaired at the root Make owner and then rerun through its declared verb.
+undeclared project, file, pattern, phase, fix, or changed-only selectors. A missing
+workflow is repaired at the root Make owner and rerun through its declared verb.
 
 ## Documentation ownership
 
