@@ -6,6 +6,9 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+from functools import lru_cache
+
 from ldap3.core.exceptions import LDAPInvalidDnError
 from ldap3.utils.dn import parse_dn
 
@@ -24,16 +27,49 @@ class FlextLdifUtilitiesDNRdn:
             Native parsed pairs, or the original parsing/decoding failure.
 
         """
+        return FlextLdifUtilitiesDNRdn.parse_rdns(rdn).flat_map(
+            lambda rdns: (
+                r[t.MutableStrPairSequence].ok(list(rdns[0]))
+                if len(rdns) == 1 and rdns[0]
+                else r[t.MutableStrPairSequence].fail("Expected one nonempty RDN")
+            )
+        )
+
+    @staticmethod
+    def parse_rdns(dn: str) -> p.Result[Sequence[t.StrPairSequence]]:
+        """Parse every RDN of one DN through a single native parse.
+
+        Returns:
+            Decoded pairs grouped per RDN, or the parsing/decoding failure.
+
+        """
         try:
-            parsed = parse_dn(rdn, strip=True)
-            if not parsed or any(separator == "," for _, _, separator in parsed):
-                return r[t.MutableStrPairSequence].fail("Expected one nonempty RDN")
-            return r[t.MutableStrPairSequence].ok([
-                (attribute.lower(), FlextLdifUtilitiesDNEscape.unesc(value))
-                for attribute, value, _ in parsed
-            ])
+            return r[Sequence[t.StrPairSequence]].ok(
+                FlextLdifUtilitiesDNRdn._parsed_rdns(dn)
+            )
         except (LDAPInvalidDnError, UnicodeError) as exc:
-            return r[t.MutableStrPairSequence].fail_op("RDN parsing", exc)
+            return r[Sequence[t.StrPairSequence]].fail_op("DN parsing", exc)
+
+    @staticmethod
+    @lru_cache(maxsize=1 << 17)
+    def _parsed_rdns(dn: str) -> tuple[tuple[tuple[str, str], ...], ...]:
+        """Group the decoded AVAs of one DN per RDN.
+
+        Cached: a migration resolves the same DNs for every entry naming them.
+
+        Returns:
+            The resulting ``tuple[tuple[tuple[str, str], ...], ...]``.
+
+        """
+        rdns: list[list[tuple[str, str]]] = [[]]
+        for attribute, value, separator in parse_dn(dn, strip=True):
+            rdns[-1].append((
+                attribute.lower(),
+                FlextLdifUtilitiesDNEscape.unesc(value),
+            ))
+            if separator == ",":
+                rdns.append([])
+        return tuple(tuple(rdn) for rdn in rdns)
 
 
 __all__: list[str] = ["FlextLdifUtilitiesDNRdn"]
