@@ -30,11 +30,10 @@ class FlextLdifModelsResults(FlextLdifModelsResultsStatistics):
         entries: MutableSequence[FlextLdifModelsDomainsEntries.Entry] = m.Field(
             description="Owned LDIF entries supplied for serialization",
         )
-        format_options: FlextLdifModelsSettingsMigrate.WriteFormatOptions | None = (
-            m.Field(
-                default=None,
-                description="Optional explicit LDIF formatting options",
-            )
+        format_options: t.Port[p.Ldif.WriteFormatOptions] | None = m.Field(
+            default=None,
+            exclude=True,
+            description="Optional explicit LDIF formatting options",
         )
 
     class MigrationPipelineOptions(m.ArbitraryTypesModel):

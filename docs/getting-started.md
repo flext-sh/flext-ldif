@@ -14,19 +14,11 @@
 - [Configuration](#configuration)
   - [Basic Configuration](#basic-configuration)
   - [Advanced Configuration](#advanced-configuration)
-- [Command Line Interface](#command-line-interface)
-  - [CLI Installation and Usage](#cli-installation-and-usage)
-  - [CLI Help](#cli-help)
-- [Common Use Cases](#common-use-cases)
-  - [Generic Schema Parsing with Server Servers](#generic-schema-parsing-with-server-servers)
-  - [Generic Entry Migration Between Servers](#generic-entry-migration-between-servers)
-  - [Working with Multiple Server Types](#working-with-multiple-server-types)
-  - [Data Validation and Cleaning](#data-validation-and-cleaning)
-- [Troubleshooting](#troubleshooting)
-  - [Common Issues](#common-issues)
-  - [Getting Help](#getting-help)
-- [Next Steps](#next-steps)
-- [Related Documentation](#related-documentation)
+  - [Command Line Interface](#command-line-interface)
+  - [Common Use Cases](#common-use-cases)
+  - [Troubleshooting](#troubleshooting)
+  - [Next Steps](#next-steps)
+  - [Related Documentation](#related-documentation)
 
 <!-- TOC END -->
 
@@ -93,15 +85,6 @@ Create your first LDIF processing script:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from flext_ldif import ldif
 
 # Initialize the LDIF API
@@ -142,15 +125,6 @@ Process LDIF files with error handling:
 
 ```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 from pathlib import Path
 
@@ -197,12 +171,12 @@ Configure LDIF processing behavior:
 from flext_ldif import FlextLdifSettings, ldif
 
 # Create configuration
-settings = FlextLdifSettings(
-    ldif_max_entries=10000,  # Limit number of entries processed
-    ldif_strict_validation=True,  # Enable strict RFC 2849 validation
-    ldif_ignore_unknown_attributes=False,  # Process all attributes
-    ldif_encoding="utf-8",  # Character encoding
-)
+settings = FlextLdifSettings.model_validate({
+    "Ldif": {
+        "ldif_strict_validation": True,  # Enable strict RFC 2849 validation
+        "ldif_encoding": "utf-8",  # Character encoding
+    },
+})
 
 # Initialize API with configuration
 api = ldif(settings=settings)
@@ -212,16 +186,13 @@ api = ldif(settings=settings)
 
 Access additional configuration options:
 
-from flext_ldif import FlextLdifSettings, u
+```python
+from flext_ldif import settings, u
 
-## Get global configuration
-
-settings = FlextLdifSettings()
-
-## Access configuration settings
-
-u.Cli.print(f"Max entries: {settings.max_entries}")
-u.Cli.print(f"Strict validation: {settings.strict_validation}")
+# The process-wide settings singleton
+u.Cli.formatters_print(f"Encoding: {settings.Ldif.ldif_encoding}")
+u.Cli.formatters_print(f"Strict validation: {settings.Ldif.ldif_strict_validation}")
+```
 
 ### Command Line Interface
 
@@ -259,15 +230,6 @@ Parse LDAP schema files with automatic server-specific handling:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from pathlib import Path
 
 from flext_ldif import FlextLdif
@@ -295,39 +257,21 @@ Migrate entries between different LDAP servers using generic transformation:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from pathlib import Path
 
-from flext_ldif import FlextLdifMigrationPipeline
+from flext_ldif import ldif
 
-# Initialize migration pipeline with source and target servers
-pipeline = FlextLdifMigrationPipeline(
+# Generic transformation: OID → RFC → OUD
+result = ldif.migrate(
     input_dir=Path("source_ldifs"),
     output_dir=Path("target_ldifs"),
-    source_server_type="oid",  # Source: Oracle Internet Directory
-    target_server_type="oud",  # Target: Oracle Unified Directory
+    source_server="oid",
+    target_server="oud",
 )
-
-# Execute generic transformation: OID → RFC → OUD
-result = pipeline.execute()
 if result.success:
-    migration_data = result.unwrap()
-    print("Migration completed successfully")
-    print(f"Entries migrated: {migration_data.get('entries_migrated', 0)}")
-    print(f"Schema files: {migration_data.get('schema_files', [])}")
-
-# Generic transformation pipeline:
-# 1. Source servers normalize entries to RFC format
-# 2. Target servers transform from RFC to target format
-# 3. Works with ANY server combination (even unknown servers)
+    migrated = result.unwrap()
+    print(f"Entries migrated: {len(migrated.entries)}")
+    print(f"Output files: {migrated.output_files}")
 ```
 
 #### Working with Multiple Server Types
@@ -335,19 +279,12 @@ if result.success:
 Handle entries from different LDAP servers in the same workflow:
 
 ```python
-from flext_ldif import ServerRegistryService
+from flext_ldif import ldif
 
-# Initialize registry once
-server_registry = ServerRegistryService()
-
-# Get servers for different servers
-openldap = server_registry.get_entrys("openldap")
-oid = server_registry.get_entrys("oid")
-ouds = server_registry.get_entrys("oud")
-
-# Each server knows how to handle server-specific extensions
-# All servers follow the same Protocol interface
-# Servers are tried in priority order (lower number = higher priority)
+# The facade registry resolves every registered server
+servers = ldif.list_registered_servers().unwrap()
+oid = ldif.server("oid").unwrap()
+oud = ldif.server("oud").unwrap()
 ```
 
 #### Data Validation and Cleaning

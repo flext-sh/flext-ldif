@@ -40,7 +40,7 @@ or a constructor. This retains Pydantic's native port validation without enablin
 arbitrary types on the service model.
 
 ```python
-from flext_ldif import m, p
+from flext_ldif import m
 
 # Tracks canonical DN case for migration consistency (first-seen wins).
 registry = m.Ldif.DnRegistry()
@@ -59,15 +59,6 @@ result = registry.validate_oud_consistency()
 
 ```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 
 class DnCaseRegistry:

@@ -166,7 +166,7 @@ class FlextLdifUtilitiesSchemaFormat:
             None,
         )
         if field_order_ and u.list_like(field_order_):
-            return [str(item) for item in field_order_]
+            return list(field_order_)
         return None
 
     @staticmethod

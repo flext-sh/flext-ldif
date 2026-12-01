@@ -49,11 +49,7 @@ class FlextLdifServersOpenldap1Entry(FlextLdifServersRfcEntry):
                 server_type=c.Ldif.ServerTypes.OPENLDAP1,
             )
             metadata.extensions[c.Ldif.ServerMetadataKeys.IS_TRADITIONAL_DIT] = True
-            processed_entry = m.Ldif.Entry(
-                dn=entry.dn,
-                attributes=entry.attributes,
-                metadata=metadata,
-            )
+            processed_entry = entry.model_copy(update={"metadata": metadata})
             return r[p.Ldif.Entry].ok(processed_entry)
         except c.Ldif.EXC_LDIF_PARSE as e:
             return r[p.Ldif.Entry].fail_op("OpenLDAP 1.x entry processing", e)

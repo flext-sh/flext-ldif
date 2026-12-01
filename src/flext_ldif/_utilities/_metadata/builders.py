@@ -18,7 +18,7 @@ class FlextLdifUtilitiesMetadataBuilders:
     def server_metadata_for(
         server_type: str | c.Ldif.ServerTypes | None = None,
         extensions: t.MutableJsonMapping | t.Ldif.MetadataInputMapping | None = None,
-    ) -> p.Ldif.ServerMetadata:
+    ) -> FlextLdifModels.Ldif.ServerMetadata:
         """Create ServerMetadata with extensions validated at the model boundary.
 
         Args:
@@ -36,13 +36,10 @@ class FlextLdifUtilitiesMetadataBuilders:
         extensions_map: t.MutableJsonMapping = (
             {} if extensions is None else dict(extensions)
         )
-        validated: p.Ldif.ServerMetadata = (
-            FlextLdifModels.Ldif.ServerMetadata.model_validate({
-                "server_type": default_server_type,
-                "extensions": extensions_map,
-            })
-        )
-        return validated
+        return FlextLdifModels.Ldif.ServerMetadata.model_validate({
+            "server_type": default_server_type,
+            "extensions": extensions_map,
+        })
 
     @staticmethod
     def build_acl_metadata_complete(
