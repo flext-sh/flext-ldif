@@ -39,8 +39,9 @@ class FlextLdifConversionSupport(FlextLdifServer):
         ),
     ] = None
     acl_conversion: Annotated[
-        m.Ldif.AclDirectoryConversion,
+        t.Port[p.Ldif.AclDirectoryConversion],
         m.Field(
+            exclude=True,
             description=(
                 "Directory-wide ACL conversion each converted entry applies; "
                 "computed once over the whole source batch"

@@ -312,7 +312,7 @@ class FlextLdifServersRelaxedEntryParse(FlextLdifServersRfcEntry):
     def _build_relaxed_entry_metadata(
         entry_dn: str,
         entry_attrs: MutableMapping[str, MutableSequence[str | bytes]],
-    ) -> p.Ldif.ServerMetadata:
+    ) -> m.Ldif.ServerMetadata:
         """Build relaxed-mode metadata for a parsed entry.
 
         Preserves the original DN line and objectClass attribute casing.
@@ -337,13 +337,12 @@ class FlextLdifServersRelaxedEntryParse(FlextLdifServersRfcEntry):
             encoding=None,
             trailing_info=None,
         )
-        metadata: p.Ldif.ServerMetadata = m.Ldif.ServerMetadata.model_validate({
+        return m.Ldif.ServerMetadata.model_validate({
             "server_type": "relaxed",
             "original_format_details": format_details,
             "original_attribute_case": original_attribute_case,
             "extensions": {"server_type": "relaxed", "relaxed_mode": True},
         })
-        return metadata
 
 
 __all__: list[str] = ["FlextLdifServersRelaxedEntryParse"]

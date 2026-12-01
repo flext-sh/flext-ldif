@@ -557,10 +557,13 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
                 marker in dn_lower
                 for marker in FlextLdifServersDs389.Constants.DETECTION_DN_MARKERS
             )
-            processed_entry = m.Ldif.Entry(
-                dn=entry.dn,
-                attributes=m.Ldif.Attributes.model_validate({"attributes": attributes}),
-                metadata=metadata,
+            processed_entry = entry.model_copy(
+                update={
+                    "attributes": m.Ldif.Attributes.model_validate({
+                        "attributes": attributes,
+                    }),
+                    "metadata": metadata,
+                },
             )
             return r[p.Ldif.Entry].ok(processed_entry)
 

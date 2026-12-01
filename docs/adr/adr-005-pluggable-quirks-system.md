@@ -44,32 +44,34 @@ The challenge was creating an architecture that could:
 
 **Key Components**:
 
-from **future** import annotations
-from abc import ABC
-from abc import abstractmethod
+```python
+from __future__ import annotations
+
+from abc import ABC, abstractmethod
+
 from flext_ldif import p
 
+
 class ServerBase(ABC):
-"""Base class for server-specific server implementations."""
+    """Base class for server-specific server implementations."""
 
-```text
-@property
-@abstractmethod
-def server_name(self) -> str:
-    """Server identifier."""
+    @property
+    @abstractmethod
+    def server_name(self) -> str:
+        """Server identifier."""
 
-@property
-@abstractmethod
-def priority(self) -> int:
-    """Resolution priority (lower = higher priority)."""
+    @property
+    @abstractmethod
+    def priority(self) -> int:
+        """Resolution priority (lower = higher priority)."""
 
-@abstractmethod
-def to_rfc(self, data: str, data_type: str) -> p.Result[str]:
-    """Convert server format to RFC standard."""
+    @abstractmethod
+    def to_rfc(self, data: str, data_type: str) -> p.Result[str]:
+        """Convert server format to RFC standard."""
 
-@abstractmethod
-def from_rfc(self, data: str, data_type: str) -> p.Result[str]:
-    """Convert RFC standard to server format."""
+    @abstractmethod
+    def from_rfc(self, data: str, data_type: str) -> p.Result[str]:
+        """Convert RFC standard to server format."""
 ```
 
 **Implementation**:

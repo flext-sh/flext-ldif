@@ -269,15 +269,6 @@ class RfcLdifParser:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 
 class FlextLdifDetector:
     def __init__(self) -> None:
@@ -286,18 +277,20 @@ class FlextLdifDetector:
 
 **After**:
 
-from **future** import annotations
-from flext_ldif import p
+```python
+from __future__ import annotations
 
 from flext_core import s
 
-class FlextLdifDetector(s):
-"""Server detection service with automatic logging."""
+from flext_ldif import p
 
-```text
-def execute(self, content: str) -> p.Result[dict]:
-    self.logger.info("Detecting server type", extra={"size": len(content)})
-    # self.logger available automatically from s
+
+class FlextLdifDetector(s):
+    """Server detection service with automatic logging."""
+
+    def execute(self, content: str) -> p.Result[dict]:
+        self.logger.info("Detecting server type", extra={"size": len(content)})
+        # self.logger available automatically from s
 ```
 
 **Benefits**:

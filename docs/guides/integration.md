@@ -36,15 +36,6 @@ general FLEXT patterns, see
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from flext_ldif import ldif, p
 
 
@@ -76,18 +67,9 @@ def process_directory_export(file_path: str) -> p.Result[dict]:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from pathlib import Path
 
-from flext_ldif import ldif, m, p, r
+from flext_ldif import ldif, p, r
 
 
 def process_ldif_with_memory_check(file_path: Path) -> p.Result[p.Dict]:
@@ -114,18 +96,10 @@ def process_ldif_with_memory_check(file_path: Path) -> p.Result[p.Dict]:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
+from collections.abc import Sequence
 from pathlib import Path
 
-from flext_ldif import FlextLdifSettings, ldif, m, p, r, t, u
+from flext_ldif import FlextLdifSettings, ldif, p, r, t, u
 
 
 class FLEXTOUDMigrationService:
@@ -283,18 +257,9 @@ class FLEXTOUDMigrationService:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from flext_api import FlextAPIService
 
-from flext_ldif import ldif, m, p, r, t
+from flext_ldif import ldif, p, r, t
 
 
 class LdifAPIService(FlextAPIService):
@@ -356,21 +321,13 @@ class LdifAPIService(FlextAPIService):
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 import json
+from collections.abc import Sequence
 from pathlib import Path
 
 from flext_cli import FlextCliService, u
 
-from flext_ldif import ldif, p, r, t
+from flext_ldif import ldif, p, r
 
 
 class LdifCLIService(FlextCliService):
@@ -413,20 +370,20 @@ class LdifCLIService(FlextCliService):
     ) -> p.Result[bool]:
         """Output LDIF parsing results in specified format."""
         if format_type == "summary":
-            u.Cli.print("LDIF Processing Summary:")
-            u.Cli.print(f"  Total entries: {len(entries)}")
+            u.Cli.formatters_print("LDIF Processing Summary:")
+            u.Cli.formatters_print(f"  Total entries: {len(entries)}")
 
             # Get LDIF-specific statistics
             stats_result = self._ldif_api.get_entry_statistics(entries)
             if stats_result.success:
                 stats = stats_result.unwrap()
-                u.Cli.print(f"  Object class distribution: {stats}")
+                u.Cli.formatters_print(f"  Object class distribution: {stats}")
 
             # Count person and group entries
             persons = [e for e in entries if e.is_person()]
             groups = [e for e in entries if e.is_group()]
-            u.Cli.print(f"  Person entries: {len(persons)}")
-            u.Cli.print(f"  Group entries: {len(groups)}")
+            u.Cli.formatters_print(f"  Person entries: {len(persons)}")
+            u.Cli.formatters_print(f"  Group entries: {len(groups)}")
 
             return r[bool].ok(value=True)
         if format_type == "json":
@@ -442,7 +399,7 @@ class LdifCLIService(FlextCliService):
                 ],
                 indent=2,
             )
-            u.Cli.print(output)
+            u.Cli.formatters_print(output)
             return r[bool].ok(value=True)
         return r[bool].fail(f"Unsupported LDIF output format: {format_type}")
 ```
@@ -454,21 +411,13 @@ class LdifCLIService(FlextCliService):
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 import os
+from collections.abc import Sequence
 from pathlib import Path
 
 import psutil
 
-from flext_ldif import ldif, m, p, r, t
+from flext_ldif import ldif, p, r
 
 
 def process_multiple_ldif_files(file_paths: Sequence[Path]) -> p.Result[p.Dict]:
@@ -527,15 +476,6 @@ Always check file sizes before processing with current implementation:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from pathlib import Path
 
 from flext_ldif import ldif, p, r
@@ -559,22 +499,24 @@ def safe_ldif_processing(file_path: Path) -> p.Result[list]:
 
 Handle LDIF format errors specifically:
 
-from **future** import annotations
-from flext_ldif import ldif, m, p, r
+```python
+from __future__ import annotations
+
+from flext_ldif import ldif, p, r
+
 
 def robust_ldif_processing(content: str) -> p.Result[p.Dict]:
-"""Process LDIF with format-specific error handling."""
-api = ldif()
+    """Process LDIF with format-specific error handling."""
+    api = ldif()
 
-```text
-result = api.parse_string(content)
-if result.failure:
-    error_msg = result.error
-    if "LDIF" in error_msg or "parse" in error_msg.lower():
-        return r[p.Dict].fail(f"LDIF format error: {error_msg}")
-    return r[p.Dict].fail(f"Processing error: {error_msg}")
+    result = api.parse_string(content)
+    if result.failure:
+        error_msg = result.error
+        if "LDIF" in error_msg or "parse" in error_msg.lower():
+            return r[p.Dict].fail(f"LDIF format error: {error_msg}")
+        return r[p.Dict].fail(f"Processing error: {error_msg}")
 
-return r[p.Dict].ok({"entries": result.unwrap()})
+    return r[p.Dict].ok({"entries": result.unwrap()})
 ```
 
 ### 3. LDIF Entry Type Processing
@@ -584,14 +526,7 @@ Use LDIF-specific entry type methods:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
+from collections.abc import Sequence
 
 from flext_ldif import p, t
 
@@ -632,18 +567,9 @@ def categorize_ldif_entries(entries: Sequence[p.Ldif.Entry]) -> t.JsonMapping:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from pathlib import Path
 
-from flext_ldif import ldif, m, p, r
+from flext_ldif import ldif, p, r
 
 
 # ✅ Good: Small to medium LDIF files

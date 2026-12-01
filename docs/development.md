@@ -9,19 +9,13 @@
 - [LDIF Processing Architecture](#ldif-processing-architecture)
   - [Current Implementation (v0.12.0-dev)](#current-implementation-v0120-dev)
   - [LDIF-Specific Development Patterns](#ldif-specific-development-patterns)
-- [Testing LDIF Functionality](#testing-ldif-functionality)
-  - [LDIF Test Data](#ldif-test-data)
+  - [Memory-Conscious Processing](#memory-conscious-processing)
+  - [Testing LDIF Functionality](#testing-ldif-functionality)
   - [Memory Usage Testing](#memory-usage-testing)
-- [Performance Considerations](#performance-considerations)
-  - [Current Limitations](#current-limitations)
-  - [Performance Guidelines](#performance-guidelines)
-- [Contributing Guidelines](#contributing-guidelines)
-  - [LDIF-Specific Code Review](#ldif-specific-code-review)
-  - [Future Development Priorities](#future-development-priorities)
-- [Common LDIF Development Issues](#common-ldif-development-issues)
-  - [LDIF Format Edge Cases](#ldif-format-edge-cases)
-  - [Memory Debugging](#memory-debugging)
-- [Integration with FLEXT Ecosystem](#integration-with-flext-ecosystem)
+  - [Performance Considerations](#performance-considerations)
+  - [Contributing Guidelines](#contributing-guidelines)
+  - [Common LDIF Development Issues](#common-ldif-development-issues)
+  - [Integration with FLEXT Ecosystem](#integration-with-flext-ecosystem)
 
 <!-- TOC END -->
 
@@ -74,24 +68,25 @@ standard verbs. See [Make commands](guides/make-commands.md) for the current con
 
 FLEXT-LDIF uses a custom LDIF parser implementation with the following characteristics:
 
-from **future** import annotations
-from flext_ldif import t
+```python
+from __future__ import annotations
 
 from collections.abc import Iterator
 
-## Current implementation approach
+from flext_ldif import t
 
+
+# Current implementation approach
 class _ParserHelper:
-"""Custom LDIF parser - loads entire files into memory."""
+    """Custom LDIF parser - loads entire files into memory."""
 
-```text
-def __init__(self, content: str) -> None:
-    self._content = content
-    self._lines = content.splitlines()  # Loads all lines into memory
+    def __init__(self, content: str) -> None:
+        self._content = content
+        self._lines = content.splitlines()  # Loads all lines into memory
 
-def parse(self) -> Iterator[tuple[str, Mapping[str, list[str]]]]:
-    """Parse LDIF content and yield (dn, attributes) tuples."""
-    # Process all lines already in memory
+    def parse(self) -> Iterator[tuple[str, t.MappingKV[str, list[str]]]]:
+        """Parse LDIF content and yield (dn, attributes) tuples."""
+        # Process all lines already in memory
 ```
 
 **Memory Characteristics**:
@@ -123,7 +118,7 @@ entry = FlextLdifModels.Factory.create(entry_data)
 api = ldif()
 
 # For small files (< 100MB)
-result = api.parse_file("small_directory.ldif")
+result = api.parse_ldif_file("small_directory.ldif")
 
 # For larger files, consider external tools
 # grep "objectClass: person" large_directory.ldif | processing...
@@ -131,26 +126,27 @@ result = api.parse_file("small_directory.ldif")
 
 ##### LDIF Validation Patterns
 
-from **future** import annotations
+```python
+from __future__ import annotations
 
 from flext_ldif import FlextLdifModels, p, r, t
 
-## LDIF-specific validation
 
+# LDIF-specific validation
 def validate_ldif_structure(
-entries: Sequence[FlextLdifModels.Entry],
+    entries: t.SequenceOf[FlextLdifModels.Entry],
 ) -> p.Result[bool]:
-"""Validate LDIF entries for common issues."""
-for entry in entries: # Check DN format
-if not entry.dn.value:
-return r[bool].fail("Empty DN found")
+    """Validate LDIF entries for common issues."""
+    for entry in entries:
+        # Check DN format
+        if not entry.dn.value:
+            return r[bool].fail("Empty DN found")
 
-```text
-    # Check required attributes
-    if "objectClass" not in entry.attributes.data:
-        return r[bool].fail(f"Missing objectClass in {entry.dn.value}")
+        # Check required attributes
+        if "objectClass" not in entry.attributes.data:
+            return r[bool].fail(f"Missing objectClass in {entry.dn.value}")
 
-return r[bool].ok(value=True)
+    return r[bool].ok(value=True)
 ```
 
 ### Memory-Conscious Processing
@@ -174,18 +170,22 @@ done
 
 #### LDIF Test Data
 
-from **future** import annotations
+```python
+from __future__ import annotations
+
+from flext_tests import tm
+
 from flext_ldif import ldif
 
-## Create test LDIF content
 
+# Create test LDIF content
 def create_test_ldif() -> str:
-"""Create valid LDIF content for testing."""
-return """dn: cn=test,dc=example,dc=com
+    """Create valid LDIF content for testing."""
+    return """dn: cn=test,dc=example,dc=com
 cn: test
 objectClass: person
 objectClass: organizationalPerson
-mail: <test@example.com>
+mail: test@example.com
 
 dn: cn=admin,dc=example,dc=com
 cn: admin
@@ -193,28 +193,20 @@ objectClass: person
 description: Administrator account
 """
 
-## Test parsing with various LDIF formats
 
-def test_ldif_parsing():
-api = ldif()
-result = api.parse_string(create_test_ldif())
-tm.ok(result.success)
-entries = result.unwrap()
-tm.that(len(entries), eq=2)
+# Test parsing with various LDIF formats
+def test_ldif_parsing() -> None:
+    api = ldif()
+    result = api.parse_string(create_test_ldif())
+    tm.ok(result.success)
+    entries = result.unwrap()
+    tm.that(len(entries), eq=2)
+```
 
 ### Memory Usage Testing
 
 ```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import os
 import pathlib
@@ -231,7 +223,7 @@ def test_memory_usage() -> None:
     initial_memory = process.memory_info().rss
 
     api = ldif()
-    result = api.parse_file("test_data.ldif")
+    result = api.parse_ldif_file("test_data.ldif")
     tm.ok(result.success)
 
     final_memory = process.memory_info().rss
@@ -256,25 +248,16 @@ def test_memory_usage() -> None:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 import pathlib
 
-from flext_ldif import ldif, m, p, r
+from flext_ldif import ldif, p, r
 
 
 # Good: Process small files directly
 def process_small_ldif(file_path: str) -> p.Result[p.Dict]:
     """Process LDIF files under 100MB."""
     api = ldif()
-    return api.parse_file(file_path)
+    return api.parse_ldif_file(file_path)
 
 
 # Consider: External tools for large files

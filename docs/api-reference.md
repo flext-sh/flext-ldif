@@ -9,36 +9,19 @@
   - [ServersConversionMatrix](#serversconversionmatrix)
   - [DnCaseRegistry](#dncaseregistry)
 - [Domain Models](#domain-models)
-  - [FlextLdifModels.Entry](#Flextmodelsldifentry)
-  - [FlextLdifModels.Config](#Flextmodelsldifconfig)
-  - [FlextLdifModels.Factory](#Flextmodelsldiffactory)
-- [Configuration Management](#configuration-management)
-  - [Global Configuration](#global-configuration)
-  - [Instance Configuration](#instance-configuration)
-- [Error Handling](#error-handling)
-  - [r Integration](#r-integration)
-  - [Exception Types](#exception-types)
-- [⚠️ Library-Only Usage](#library-only-usage)
-- [Advanced Usage Patterns](#advanced-usage-patterns)
-  - [Pipeline Processing](#pipeline-processing)
-  - [Batch Processing](#batch-processing)
-  - [Custom Filtering](#custom-filtering)
-- [RFC Schema Parser API](#rfc-schema-parser-api)
-  - [RfcSchemaParserService](#rfcschemaparserservice)
-- [Migration Pipeline API](#migration-pipeline-api)
-  - [FlextLdifMigration](#flextldifmigration)
-- [Servers Registry API](#servers-registry-api)
-  - [ServerRegistryService](#serverregistryservice)
-- [Integration with FLEXT Ecosystem](#integration-with-flext-ecosystem)
-  - [FlextContainer Usage](#flextcontainer-usage)
-  - [FlextLogger Integration](#flextlogger-integration)
-- [🚀 Quick Start Guide](#quick-start-guide)
-  - [Basic Usage - Parse, Validate, Write](#basic-usage-parse-validate-write)
-  - [LDIF Parsing Example](#ldif-parsing-example)
-  - [Generic Migration Pipeline](#generic-migration-pipeline)
+  - [FlextLdifModels.Entry](#flextldifmodelsentry)
+  - [FlextLdifModels.Factory](#flextldifmodelsfactory)
+  - [Configuration Management](#configuration-management)
+  - [Error Handling](#error-handling)
+  - [⚠️ Library-Only Usage](#library-only-usage)
+  - [Advanced Usage Patterns](#advanced-usage-patterns)
+  - [RFC Schema Parser API](#rfc-schema-parser-api)
+  - [Migration Pipeline API](#migration-pipeline-api)
+  - [Servers Registry API](#servers-registry-api)
+  - [Integration with FLEXT Ecosystem](#integration-with-flext-ecosystem)
+  - [🚀 Quick Start Guide](#quick-start-guide)
   - [Railway-Oriented Pipeline](#railway-oriented-pipeline)
-  - [Supported LDAP Servers](#supported-ldap-servers)
-- [Related Documentation](#related-documentation)
+  - [Related Documentation](#related-documentation)
 
 <!-- TOC END -->
 
@@ -95,8 +78,8 @@ Main unified interface for all LDIF processing operations.
 class ldif:
     """Unified LDIF Processing API."""
 
-    def __init__(self, settings: FlextLdifModels.Config | None = None) -> None:
-        """Initialize LDIF API with optional configuration."""
+    def __call__(self, *, settings: FlextLdifSettings | None = None) -> Self:
+        """Return a facade copy bound to the given settings."""
 ```
 
 #### Core Operations
@@ -122,7 +105,7 @@ def parse_file(
         >>> result = api.parse_file("directory.ldif")
         >>> if result.success:
         ...     entries = result.unwrap()
-        ...     u.Cli.print(f"Parsed {len(entries)} entries")
+        ...     u.Cli.formatters_print(f"Parsed {len(entries)} entries")
     """
 ```
 
@@ -169,7 +152,7 @@ def validate_entries(self, entries: Sequence[FlextLdifModels.Entry]) -> p.Result
         >>> entries = parse_result.unwrap()
         >>> validation = api.validate_entries(entries)
         >>> if validation.success:
-        ...     u.Cli.print("All entries are valid")
+        ...     u.Cli.formatters_print("All entries are valid")
     """
 ```
 
@@ -194,7 +177,7 @@ def write_file(
         >>> entries = [...]
         >>> result = api.write_file(entries, "output.ldif")
         >>> if result.success:
-        ...     u.Cli.print("File written successfully")
+        ...     u.Cli.formatters_print("File written successfully")
     """
 ```
 
@@ -216,7 +199,7 @@ def write(self, entries: Sequence[FlextLdifModels.Entry]) -> p.Result[str]:
         >>> result = api.write(entries)
         >>> if result.success:
         ...     ldif_content = result.unwrap()
-        ...     u.Cli.print(ldif_content)
+        ...     u.Cli.formatters_print(ldif_content)
     """
 ```
 
@@ -242,7 +225,7 @@ def filter_persons(
         >>> result = api.filter_persons(all_entries)
         >>> if result.success:
         ...     persons = result.unwrap()
-        ...     u.Cli.print(f"Found {len(persons)} person entries")
+        ...     u.Cli.formatters_print(f"Found {len(persons)} person entries")
     """
 ```
 
@@ -313,7 +296,7 @@ def get_entry_statistics(
         >>> stats_result = api.get_entry_statistics(entries)
         >>> if stats_result.success:
         ...     stats = stats_result.unwrap()
-        ...     u.Cli.print(f"Object class distribution: {stats}")
+        ...     u.Cli.formatters_print(f"Object class distribution: {stats}")
     """
 ```
 
@@ -335,7 +318,7 @@ def analyze_entries(self, entries: Sequence[FlextLdifModels.Entry]) -> p.Result[
         >>> analysis = api.analyze_entries(entries)
         >>> if analysis.success:
         ...     results = analysis.unwrap()
-        ...     u.Cli.print(f"Analysis: {results}")
+        ...     u.Cli.formatters_print(f"Analysis: {results}")
     """
 ```
 
@@ -542,57 +525,17 @@ entries = api.parse_file(Path("data.ldif")).unwrap().entries
 
 # Access entry data
 entry = entries[0]
-u.Cli.print(f"DN: {entry.dn}")
-u.Cli.print(f"Common Name: {entry.get_attribute_values('cn')}")
-u.Cli.print(f"Object Classes: {entry.get_object_classes()}")
+u.Cli.formatters_print(f"DN: {entry.dn}")
+u.Cli.formatters_print(f"Common Name: {entry.get_attribute_values('cn')}")
+u.Cli.formatters_print(f"Object Classes: {entry.get_object_classes()}")
 
 # Check entry type
 if entry.is_person():
-    u.Cli.print("This is a person entry")
+    u.Cli.formatters_print("This is a person entry")
     email = entry.get_attribute_values("mail")
     if email:
-        u.Cli.print(f"Email: {email[0]}")
+        u.Cli.formatters_print(f"Email: {email[0]}")
 ```
-
-### FlextLdifModels.Config
-
-Configuration settings for LDIF processing.
-
-```text
-class Config(m.BaseModel):
-    """LDIF processing configuration."""
-
-    max_entries: int | None = u.Field(
-        None, description="Maximum number of entries to process"
-    )
-    strict_validation: bool = u.Field(
-        False, description="Enable strict RFC 2849 validation"
-    )
-    ignore_unknown_attributes: bool = u.Field(
-        True, description="Ignore attributes not in standard schema"
-    )
-    encoding: str = u.Field(
-        "utf-8", description="Character encoding for LDIF processing"
-    )
-    line_separator: str = u.Field("\n", description="Line separator for LDIF output")
-```
-
-**Example Usage**:
-
-from flext_ldif import FlextLdifModels, ldif
-
-## Create custom configuration
-
-settings = FlextLdifModels.Config(
-max_entries=50000,
-strict_validation=True,
-ignore_unknown_attributes=False,
-encoding="utf-8",
-)
-
-## Use configuration with API
-
-api = ldif(settings=settings)
 
 ### FlextLdifModels.Factory
 
@@ -659,33 +602,14 @@ group = FlextLdifModels.Entry(
 
 ### Configuration Management
 
-#### Global Configuration
-
-from flext_ldif import FlextLdifSettings, u
-
-## Initialize configuration
-
-settings = FlextLdifSettings(
-max_entries=100000, strict_validation=True, encoding="utf-8"
-)
-
-## Access global configuration
-
-u.Cli.print(f"Max entries: {settings.max_entries}")
-
-### Instance Configuration
+Runtime settings live on `FlextLdifSettings`; see
+[Configuration](configuration.md). Bind them on a facade copy:
 
 ```python
-from flext_ldif import FlextLdifModels, ldif
+from flext_ldif import FlextLdifSettings, ldif
 
-# Create instance-specific configuration
-instance_config = FlextLdifModels.Config(
-    max_entries=10000,  # Override global setting
-    strict_validation=False,
-)
-
-# Use with API instance
-api = ldif(settings=instance_config)
+settings = FlextLdifSettings.model_validate({"Ldif": {"ldif_strict_validation": True}})
+api = ldif(settings=settings)
 ```
 
 ### Error Handling
@@ -708,7 +632,7 @@ if result.success:
     # Process entries
 else:
     error_message = result.error
-    u.Cli.print(f"Parse failed: {error_message}")
+    u.Cli.formatters_print(f"Parse failed: {error_message}")
 
 # Safe value extraction with defaults
 entries = result.unwrap_or([])  # Empty list if failed
@@ -737,9 +661,9 @@ try:
     # Operations that might raise exceptions
     pass
 except FlextLdifParseError as e:
-    u.Cli.print(f"Parse error: {e}")
+    u.Cli.formatters_print(f"Parse error: {e}")
 except FlextLdifValidationError as e:
-    u.Cli.print(f"Validation error: {e}")
+    u.Cli.formatters_print(f"Validation error: {e}")
 ```
 
 ### ⚠️ Library-Only Usage
@@ -762,7 +686,7 @@ api = ldif()
 result = api.parse_file(Path("directory.ldif"))
 if result.success:
     entries = result.unwrap()
-    u.Cli.print(f"Parsed {len(entries)} entries")
+    u.Cli.formatters_print(f"Parsed {len(entries)} entries")
 
 # ❌ OLD (CLI - no longer available):
 # python -m flext_ldif analyze directory.ldif
@@ -774,7 +698,7 @@ if result.success:
     stats_result = api.get_entry_statistics(entries)
     if stats_result.success:
         stats = stats_result.unwrap()
-        u.Cli.print(f"Statistics: {stats}")
+        u.Cli.formatters_print(f"Statistics: {stats}")
 
 # ❌ OLD (CLI - no longer available):
 # python -m flext_ldif filter --type person directory.ldif
@@ -786,7 +710,7 @@ if result.success:
     persons_result = api.filter_persons(entries)
     if persons_result.success:
         persons = persons_result.unwrap()
-        u.Cli.print(f"Found {len(persons)} person entries")
+        u.Cli.formatters_print(f"Found {len(persons)} person entries")
 ```
 
 ### Advanced Usage Patterns
@@ -798,7 +722,7 @@ def process_enterprise_directory(
     input_file: Path, output_file: Path
 ) -> p.Result[p.Dict]:
     """Process enterprise directory with complete pipeline."""
-    api = ldif(FlextLdifModels.Config(strict_validation=True))
+    api = ldif(settings=FlextLdifSettings.model_validate({"Ldif": {"ldif_strict_validation": True}}))
 
     return (
         # Parse directory export
@@ -956,8 +880,8 @@ oid_parser = RfcSchemaParserService(
 result = oid_parser.execute()
 if result.success:
     schema_data = result.unwrap()
-    u.Cli.print(f"Attributes: {len(schema_data['attributes'])}")
-    u.Cli.print(f"ObjectClasses: {len(schema_data['objectclasses'])}")
+    u.Cli.formatters_print(f"Attributes: {len(schema_data['attributes'])}")
+    u.Cli.formatters_print(f"ObjectClasses: {len(schema_data['objectclasses'])}")
 
 # ✅ CORRECT: Parse pure RFC 4512 (still requires server_registry)
 rfc_parser = RfcSchemaParserService(
@@ -987,18 +911,9 @@ Generic LDIF migration between different LDAP servers.
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from pathlib import Path
 
-from flext_ldif import FlextLdifMigrationPipeline, m, p
+from flext_ldif import FlextLdifMigrationPipeline, p
 
 # Generic LDIF migration pipeline using servers-based transformation.
 pipeline = FlextLdifMigrationPipeline(
@@ -1017,15 +932,6 @@ result: p.Result[p.Ldif.MigrationPipelineResult] = pipeline.execute()
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from pathlib import Path
 
 from flext_cli import u
@@ -1043,8 +949,8 @@ pipeline = FlextLdifMigrationPipeline(
 result = pipeline.execute()
 if result.success:
     data = result.unwrap()
-    u.Cli.print(f"Migrated {data['entries_migrated']} entries")
-    u.Cli.print(f"Schema files: {data['schema_files']}")
+    u.Cli.formatters_print(f"Migrated {data['entries_migrated']} entries")
+    u.Cli.formatters_print(f"Schema files: {data['schema_files']}")
 
 # Works with any server combination
 # OpenLDAP to OUD, AD to 389 DS, etc.
@@ -1192,15 +1098,6 @@ if api_result.success:
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 from flext_ldif import settings, u
 
 # Sample processing inputs for the illustration below
@@ -1245,19 +1142,19 @@ ldif_path.write_text(sample_ldif, encoding="utf-8")
 ldif_content = ldif_path.read_text(encoding="utf-8")
 parse_result = api.parse_string(ldif_content)
 if parse_result.failure:
-    u.Cli.print(f"Parse failed: {parse_result.error}")
+    u.Cli.formatters_print(f"Parse failed: {parse_result.error}")
     sys.exit(1)
 
 entries = parse_result.unwrap()
-u.Cli.print(f"✅ Parsed {len(entries)} entries")
+u.Cli.formatters_print(f"✅ Parsed {len(entries)} entries")
 
 # Validate entries
 validation_result = api.validate_entries(entries)
 if validation_result.failure:
-    u.Cli.print(f"Validation failed: {validation_result.error}")
+    u.Cli.formatters_print(f"Validation failed: {validation_result.error}")
     sys.exit(1)
 
-u.Cli.print("✅ All entries valid")
+u.Cli.formatters_print("✅ All entries valid")
 ```
 
 #### LDIF Parsing Example
@@ -1273,40 +1170,32 @@ api = ldif()
 result = api.parse_string(ldif_content)
 if result.success:
     entries = result.unwrap()
-    u.Cli.print(f"✅ Parsed {len(entries)} entries")
+    u.Cli.formatters_print(f"✅ Parsed {len(entries)} entries")
 else:
-    u.Cli.print(f"❌ Failed to parse LDIF: {result.error}")
+    u.Cli.formatters_print(f"❌ Failed to parse LDIF: {result.error}")
 ```
 
 #### Generic Migration Pipeline
 
+```python
 from pathlib import Path
 
-from flext_ldif import FlextLdifMigration, u
+from flext_ldif import ldif, u
 
-## Migrate OID → OUD using generic transformation pipeline
-
-migration = FlextLdifMigration(
-input_dir=Path("source_oid_ldif"),
-output_dir=Path("target_oud_ldif"),
-source_server_type="oid", # Oracle Internet Directory
-target_server_type="oud", # Oracle Unified Directory
+# Migrate OID → OUD through the RFC baseline: source → RFC → target
+result = ldif.migrate(
+    input_dir=Path("source_oid_ldif"),
+    output_dir=Path("target_oud_ldif"),
+    source_server="oid",
+    target_server="oud",
 )
-
-## Execute migration: OID → RFC → OUD
-
-result = migration.execute()
 if result.success:
-data = result.unwrap()
-u.Cli.print(f"✅ Migrated {data['entries_migrated']} entries")
-u.Cli.print(f"✅ Processed {len(data['schema_files'])} schema files")
-u.Cli.print(f"✅ Generated {len(data['output_files'])} output files")
+    u.Cli.formatters_print("✅ Migration finished")
 else:
-u.Cli.print(f"❌ Migration failed: {result.error}")
+    u.Cli.formatters_print(f"❌ Migration failed: {result.error}")
+```
 
-## Works with ANY server combination (N implementations, not N²)
-
-## Examples: OID↔OUD, OpenLDAP↔389DS, AD→OUD
+The same call works for any registered server pair (N implementations, not N²).
 
 ### Railway-Oriented Pipeline
 
@@ -1348,9 +1237,9 @@ result = (
 # Handle final result
 if result.success:
     stats = result.unwrap()
-    u.Cli.print(f"✅ Pipeline completed: {stats}")
+    u.Cli.formatters_print(f"✅ Pipeline completed: {stats}")
 else:
-    u.Cli.print(f"❌ Pipeline failed: {result.error}")
+    u.Cli.formatters_print(f"❌ Pipeline failed: {result.error}")
 ```
 
 #### Supported LDAP Servers

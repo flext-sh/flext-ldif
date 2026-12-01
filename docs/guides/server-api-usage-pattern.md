@@ -11,10 +11,10 @@
   - [Passo 1: Atualizar Imports](#passo-1-atualizar-imports)
   - [Passo 2: Atualizar Instanciação](#passo-2-atualizar-instanciacao)
   - [Passo 3: Atualizar Type Hints](#passo-3-atualizar-type-hints)
-- [📊 Status de Migração](#status-de-migracao)
-- [🎯 Servers Disponíveis via API](#servers-disponiveis-via-api)
-- [🔍 Verificação](#verificacao)
-- [📚 Referências](#referencias)
+  - [📊 Status de Migração](#status-de-migracao)
+  - [🎯 Servers Disponíveis via API](#servers-disponiveis-via-api)
+  - [🔍 Verificação](#verificacao)
+  - [📚 Referências](#referencias)
 
 <!-- TOC END -->
 
@@ -72,15 +72,6 @@ rfc_server: FlextLdifServersBase = server.server("rfc")
 
 ```python
 from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
 
 import pytest
 
@@ -155,18 +146,15 @@ def test_conversion_oid_to_oud(
 
 ### Passo 2: Atualizar Instanciação
 
-## ANTES
+Antes, cada servidor era instanciado diretamente (`FlextLdifServersOid()`).
+Agora o registro do facade resolve cada servidor:
 
-oid = FlextLdifServersOid()
-oud = FlextLdifServersOud()
+```python
+from flext_ldif import ldif
 
-## DEPOIS
-
-from flext_ldif import FlextLdifServer, FlextLdifServersOid, FlextLdifServersOud
-
-server = FlextLdifServer()
-oid = server.server("oid")
-oud = server.server("oud")
+oid = ldif.server("oid").unwrap()
+oud = ldif.server("oud").unwrap()
+```
 
 ### Passo 3: Atualizar Type Hints
 
