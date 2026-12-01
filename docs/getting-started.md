@@ -259,28 +259,19 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from flext_ldif import FlextLdifMigrationPipeline
+from flext_ldif import ldif
 
-# Initialize migration pipeline with source and target servers
-pipeline = FlextLdifMigrationPipeline(
+# Generic transformation: OID → RFC → OUD
+result = ldif.migrate(
     input_dir=Path("source_ldifs"),
     output_dir=Path("target_ldifs"),
-    source_server_type="oid",  # Source: Oracle Internet Directory
-    target_server_type="oud",  # Target: Oracle Unified Directory
+    source_server="oid",
+    target_server="oud",
 )
-
-# Execute generic transformation: OID → RFC → OUD
-result = pipeline.execute()
 if result.success:
-    migration_data = result.unwrap()
-    print("Migration completed successfully")
-    print(f"Entries migrated: {migration_data.get('entries_migrated', 0)}")
-    print(f"Schema files: {migration_data.get('schema_files', [])}")
-
-# Generic transformation pipeline:
-# 1. Source servers normalize entries to RFC format
-# 2. Target servers transform from RFC to target format
-# 3. Works with ANY server combination (even unknown servers)
+    migrated = result.unwrap()
+    print(f"Entries migrated: {len(migrated.entries)}")
+    print(f"Output files: {migrated.output_files}")
 ```
 
 #### Working with Multiple Server Types
@@ -288,19 +279,12 @@ if result.success:
 Handle entries from different LDAP servers in the same workflow:
 
 ```python
-from flext_ldif import ServerRegistryService
+from flext_ldif import ldif
 
-# Initialize registry once
-server_registry = ServerRegistryService()
-
-# Get servers for different servers
-openldap = server_registry.get_entrys("openldap")
-oid = server_registry.get_entrys("oid")
-ouds = server_registry.get_entrys("oud")
-
-# Each server knows how to handle server-specific extensions
-# All servers follow the same Protocol interface
-# Servers are tried in priority order (lower number = higher priority)
+# The facade registry resolves every registered server
+servers = ldif.list_registered_servers().unwrap()
+oid = ldif.server("oid").unwrap()
+oud = ldif.server("oud").unwrap()
 ```
 
 #### Data Validation and Cleaning
