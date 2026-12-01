@@ -1,6 +1,6 @@
 # FLEXT-LDIF API Reference
 
-<!-- Revision 2026-12-01.1; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
+<!-- Revision 2026-12-01.2; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
 
 <!-- TOC START -->
 
@@ -71,11 +71,11 @@ else:
 
 ## Writing
 
-| Method                                                           | Returns                          |
-| ---------------------------------------------------------------- | -------------------------------- |
-| `write_to_string(entries, server_type=None, format_options)`     | `p.Result[str]`                  |
-| `write_ldif_file(entries, path, *, server_type, format_options)` | `p.Result[p.Ldif.WriteResponse]` |
-| `write(entries, *, server_type, format_options)`                 | `p.Result[p.Ldif.WriteResponse]` |
+| Method                                                                  | Returns                         |
+| ----------------------------------------------------------------------- | ------------------------------- |
+| `write_to_string(entries, server_type=None, format_options=None)`         | `p.Result[str]`                 |
+| `write_ldif_file(entries, path, *, server_type=None, format_options=None)` | `p.Result[p.Ldif.WriteResponse]` |
+| `write(entries, *, server_type=None, format_options=None)`                | `p.Result[p.Ldif.WriteResponse]` |
 
 Each accepts a sequence of entries or a `ParseResponse`:
 
@@ -203,6 +203,10 @@ result = ldif.parse_string("dn: cn=a,dc=example,dc=com\ncn: a\n").flat_map(
 )
 if result.failure:
     u.Cli.formatters_print(f"Failed: {result.error}")
+else:
+    report = result.unwrap()
+    if not report.valid:
+        u.Cli.formatters_print("; ".join(report.errors))
 ```
 
 ## Related Documentation

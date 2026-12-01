@@ -1,6 +1,6 @@
 # FLEXT-LDIF Development Guide
 
-<!-- Revision 2026-12-01.1; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
+<!-- Revision 2026-12-01.2; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
 
 <!-- TOC START -->
 
@@ -112,7 +112,7 @@ entry = ldif.create_entry(
     "cn=user,ou=people,dc=example,dc=com",
     {"cn": ["user"], "mail": ["user@example.com"]},
     ["person", "organizationalPerson"],
-)
+).unwrap()
 
 # For small files (< 100MB)
 result = ldif.parse_ldif_file(Path("small_directory.ldif"))
@@ -204,6 +204,9 @@ def test_ldif_parsing() -> None:
 
 ### Memory Usage Testing
 
+Pass the fixture and its measured peak-allocation budget to this assertion helper.
+It checks Python allocations traced by `tracemalloc`; it does not measure process RSS.
+
 ```python
 from __future__ import annotations
 
@@ -215,14 +218,16 @@ from flext_tests import tm
 from flext_ldif import ldif
 
 
-def test_memory_usage() -> None:
-    """Measure peak memory during LDIF processing."""
-    path = pathlib.Path("test_data.ldif")
+def assert_parse_memory(path: pathlib.Path, max_peak_bytes: int) -> None:
+    """Require successful parsing within the fixture's memory budget."""
     tracemalloc.start()
-    result = ldif.parse_ldif_file(path)
-    _, peak = tracemalloc.get_traced_memory()
-    tracemalloc.stop()
+    try:
+        result = ldif.parse_ldif_file(path)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
     tm.ok(result.success)
+    tm.ok(peak <= max_peak_bytes)
     print(f"Peak parse memory: {peak} bytes for {path.stat().st_size} bytes of LDIF")
 ```
 

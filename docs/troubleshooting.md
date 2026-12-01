@@ -1,6 +1,6 @@
 # FLEXT-LDIF Troubleshooting
 
-<!-- Revision 2026-12-01.1; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
+<!-- Revision 2026-12-01.2; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
 
 <!-- TOC START -->
 
@@ -58,7 +58,8 @@ if (
 ### Character Encoding
 
 `parse_ldif_file` reads UTF-8 by default. Pass the file's encoding when it is
-known; a wrong encoding fails the parse with the decoding error:
+known; an incompatible encoding may fail with a decoding error or decode to
+incorrect text without an error:
 
 ```python
 from pathlib import Path
