@@ -84,16 +84,19 @@ class FlextLdifServersBase:
 
 **File**: `~/flext/flext-ldif/src/flext_ldif/protocols.py`
 
-from **future** import annotations
+```python
+from __future__ import annotations
+
 from typing import Protocol
+
 from flext_ldif import p, t
 
-class Acl(Protocol):
-"""Protocol for ACL servers."""
 
-```text
-def parse(self, acl_line: str) -> p.Result[t.JsonMapping]:
-    """Parse ACL - returns r with dict or Acl model."""
+class Acl(Protocol):
+    """Protocol for ACL servers."""
+
+    def parse(self, acl_line: str) -> p.Result[t.JsonMapping]:
+        """Parse ACL - returns r with dict or Acl model."""
 ```
 
 ---
@@ -220,21 +223,24 @@ def _transform_categories(
 
 ### Test Pattern
 
-from **future** import annotations
-from flext_ldif import FlextLdifModels, FlextLdifServersOid
+```python
+from __future__ import annotations
 
-def test_parse_oracle_oid():
-"""Test OID ACL parsing."""
-server = FlextLdifServersOid.Acl()
-acl_line = "orclaci: access to entry by * (browse)"
+from flext_tests import tm
 
-```text
-result = server.parse(acl_line)
+from flext_ldif import ldif, m
 
-tm.ok(result.success)
-acl = result.unwrap()
-assert isinstance(acl, FlextLdifModels.Acl)  # ← Tests Acl return type
-tm.that(acl.server_type, eq="oid")
+
+def test_parse_oracle_oid() -> None:
+    """Test OID ACL parsing through the public facade."""
+    acl_line = "orclaci: access to entry by * (browse)"
+
+    result = ldif.parse_acl_string(acl_line, "oid")
+
+    tm.ok(result.success)
+    acl = result.unwrap()
+    assert isinstance(acl, m.Ldif.Acl)  # ← Tests Acl return type
+    tm.that(acl.server_type, eq="oid")
 ```
 
 **Total Tests**: ~50+ test methods using parse()

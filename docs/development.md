@@ -1,5 +1,7 @@
 # FLEXT-LDIF Development Guide
 
+<!-- Revision 2026-12-01.2; Marlon Costa <marlon.costa@datacosmos.com.br>; Datacosmos. -->
+
 <!-- TOC START -->
 
 - [Development Environment Setup](#development-environment-setup)
@@ -9,23 +11,17 @@
 - [LDIF Processing Architecture](#ldif-processing-architecture)
   - [Current Implementation (v0.12.0-dev)](#current-implementation-v0120-dev)
   - [LDIF-Specific Development Patterns](#ldif-specific-development-patterns)
-- [Testing LDIF Functionality](#testing-ldif-functionality)
-  - [LDIF Test Data](#ldif-test-data)
+  - [Memory-Conscious Processing](#memory-conscious-processing)
+  - [Testing LDIF Functionality](#testing-ldif-functionality)
   - [Memory Usage Testing](#memory-usage-testing)
-- [Performance Considerations](#performance-considerations)
-  - [Current Limitations](#current-limitations)
-  - [Performance Guidelines](#performance-guidelines)
-- [Contributing Guidelines](#contributing-guidelines)
-  - [LDIF-Specific Code Review](#ldif-specific-code-review)
-  - [Future Development Priorities](#future-development-priorities)
-- [Common LDIF Development Issues](#common-ldif-development-issues)
-  - [LDIF Format Edge Cases](#ldif-format-edge-cases)
-  - [Memory Debugging](#memory-debugging)
-- [Integration with FLEXT Ecosystem](#integration-with-flext-ecosystem)
+  - [Performance Considerations](#performance-considerations)
+  - [Contributing Guidelines](#contributing-guidelines)
+  - [Common LDIF Development Issues](#common-ldif-development-issues)
+  - [Integration with FLEXT Ecosystem](#integration-with-flext-ecosystem)
 
 <!-- TOC END -->
 
-**Version**: 0.12.0-dev | **Updated**: April 14, 2026
+**Version**: 0.12.0-dev | **Updated**: December 1, 2026
 
 This guide covers LDIF-specific development workflows and technical considerations for
 contributing to FLEXT-LDIF.
@@ -44,7 +40,7 @@ contributing to FLEXT-LDIF.
 ```bash
 # Run from the active workspace root
 make setup
-make test
+make tests
 ```
 
 ### Development Commands
@@ -60,7 +56,7 @@ make check
 make check
 make check
 make check
-make test
+make tests
 make build
 ```
 
@@ -74,24 +70,25 @@ standard verbs. See [Make commands](guides/make-commands.md) for the current con
 
 FLEXT-LDIF uses a custom LDIF parser implementation with the following characteristics:
 
-from **future** import annotations
-from flext_ldif import t
+```python
+from __future__ import annotations
 
 from collections.abc import Iterator
 
-## Current implementation approach
+from flext_ldif import t
 
+
+# Current implementation approach
 class _ParserHelper:
-"""Custom LDIF parser - loads entire files into memory."""
+    """Custom LDIF parser - loads entire files into memory."""
 
-```text
-def __init__(self, content: str) -> None:
-    self._content = content
-    self._lines = content.splitlines()  # Loads all lines into memory
+    def __init__(self, content: str) -> None:
+        self._content = content
+        self._lines = content.splitlines()  # Loads all lines into memory
 
-def parse(self) -> Iterator[tuple[str, Mapping[str, list[str]]]]:
-    """Parse LDIF content and yield (dn, attributes) tuples."""
-    # Process all lines already in memory
+    def parse(self) -> Iterator[tuple[str, t.MappingKV[str, list[str]]]]:
+        """Parse LDIF content and yield (dn, attributes) tuples."""
+        # Process all lines already in memory
 ```
 
 **Memory Characteristics**:
@@ -106,24 +103,19 @@ def parse(self) -> Iterator[tuple[str, Mapping[str, list[str]]]]:
 #### Working with LDIF Entries
 
 ```python
-from flext_ldif import FlextLdifModels, ldif
+from pathlib import Path
 
-# LDIF entry creation using Factory pattern
-entry_data = {
-    "dn": "cn=user,ou=people,dc=example,dc=com",
-    "attributes": {
-        "cn": ["user"],
-        "objectClass": ["person", "organizationalPerson"],
-        "mail": ["user@example.com"],
-    },
-}
-entry = FlextLdifModels.Factory.create(entry_data)
+from flext_ldif import ldif
 
-# LDIF processing with memory awareness
-api = ldif()
+# Entry creation through the facade
+entry = ldif.create_entry(
+    "cn=user,ou=people,dc=example,dc=com",
+    {"cn": ["user"], "mail": ["user@example.com"]},
+    ["person", "organizationalPerson"],
+).unwrap()
 
 # For small files (< 100MB)
-result = api.parse_file("small_directory.ldif")
+result = ldif.parse_ldif_file(Path("small_directory.ldif"))
 
 # For larger files, consider external tools
 # grep "objectClass: person" large_directory.ldif | processing...
@@ -131,26 +123,29 @@ result = api.parse_file("small_directory.ldif")
 
 ##### LDIF Validation Patterns
 
-from **future** import annotations
+```python
+from __future__ import annotations
 
-from flext_ldif import FlextLdifModels, p, r, t
+from collections.abc import Sequence
 
-## LDIF-specific validation
+from flext_ldif import p, r, u
 
+
+# LDIF-specific validation
 def validate_ldif_structure(
-entries: Sequence[FlextLdifModels.Entry],
+    entries: Sequence[p.Ldif.Entry],
 ) -> p.Result[bool]:
-"""Validate LDIF entries for common issues."""
-for entry in entries: # Check DN format
-if not entry.dn.value:
-return r[bool].fail("Empty DN found")
+    """Validate LDIF entries for common issues."""
+    for entry in entries:
+        # Check DN format
+        if not entry.dn_str:
+            return r[bool].fail("Empty DN found")
 
-```text
-    # Check required attributes
-    if "objectClass" not in entry.attributes.data:
-        return r[bool].fail(f"Missing objectClass in {entry.dn.value}")
+        # Check required attributes
+        if not u.Ldif.resolve_objectclass_names(entry):
+            return r[bool].fail(f"Missing objectClass in {entry.dn_str}")
 
-return r[bool].ok(value=True)
+    return r[bool].ok(value=True)
 ```
 
 ### Memory-Conscious Processing
@@ -174,18 +169,22 @@ done
 
 #### LDIF Test Data
 
-from **future** import annotations
+```python
+from __future__ import annotations
+
+from flext_tests import tm
+
 from flext_ldif import ldif
 
-## Create test LDIF content
 
+# Create test LDIF content
 def create_test_ldif() -> str:
-"""Create valid LDIF content for testing."""
-return """dn: cn=test,dc=example,dc=com
+    """Create valid LDIF content for testing."""
+    return """dn: cn=test,dc=example,dc=com
 cn: test
 objectClass: person
 objectClass: organizationalPerson
-mail: <test@example.com>
+mail: test@example.com
 
 dn: cn=admin,dc=example,dc=com
 cn: admin
@@ -193,53 +192,43 @@ objectClass: person
 description: Administrator account
 """
 
-## Test parsing with various LDIF formats
 
-def test_ldif_parsing():
-api = ldif()
-result = api.parse_string(create_test_ldif())
-tm.ok(result.success)
-entries = result.unwrap()
-tm.that(len(entries), eq=2)
+# Test parsing with various LDIF formats
+def test_ldif_parsing() -> None:
+    api = ldif()
+    result = api.parse_string(create_test_ldif())
+    tm.ok(result.success)
+    entries = result.unwrap().entries
+    tm.that(len(entries), eq=2)
+```
 
 ### Memory Usage Testing
+
+Pass the fixture and its measured peak-allocation budget to this assertion helper.
+It checks Python allocations traced by `tracemalloc`; it does not measure process RSS.
 
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
-import os
 import pathlib
+import tracemalloc
 
-import psutil
 from flext_tests import tm
 
 from flext_ldif import ldif
 
 
-def test_memory_usage() -> None:
-    """Monitor memory usage during LDIF processing."""
-    process = psutil.Process(os.getpid())
-    initial_memory = process.memory_info().rss
-
-    api = ldif()
-    result = api.parse_file("test_data.ldif")
+def assert_parse_memory(path: pathlib.Path, max_peak_bytes: int) -> None:
+    """Require successful parsing within the fixture's memory budget."""
+    tracemalloc.start()
+    try:
+        result = ldif.parse_ldif_file(path)
+        _, peak = tracemalloc.get_traced_memory()
+    finally:
+        tracemalloc.stop()
     tm.ok(result.success)
-
-    final_memory = process.memory_info().rss
-    memory_increase = final_memory - initial_memory
-
-    # Memory increase should be reasonable for file size
-    file_size = pathlib.Path("test_data.ldif").stat().st_size
-    assert memory_increase < file_size * 3  # Allow 3x overhead
+    tm.ok(peak <= max_peak_bytes)
+    print(f"Peak parse memory: {peak} bytes for {path.stat().st_size} bytes of LDIF")
 ```
 
 ### Performance Considerations
@@ -253,46 +242,9 @@ def test_memory_usage() -> None:
 
 #### Performance Guidelines
 
-```python
-from __future__ import annotations
-
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
-import pathlib
-
-from flext_ldif import ldif, m, p, r
-
-
-# Good: Process small files directly
-def process_small_ldif(file_path: str) -> p.Result[p.Dict]:
-    """Process LDIF files under 100MB."""
-    api = ldif()
-    return api.parse_file(file_path)
-
-
-# Consider: External tools for large files
-def process_large_ldif(file_path: str) -> p.Result[p.Dict]:
-    """Process large LDIF files using external tools."""
-    # Use grep, awk, or other streaming tools
-    # Then process results with FLEXT-LDIF
-
-
-# Monitor: Memory usage for production systems
-def process_with_monitoring(file_path: str) -> p.Result[p.Dict]:
-    """Process LDIF with memory monitoring."""
-    file_size = pathlib.Path(file_path).stat().st_size
-    if file_size > 100 * 1024 * 1024:  # 100MB
-        return r[p.Dict].fail("File too large for current implementation")
-
-    return process_small_ldif(file_path)
-```
+Parse files that fit in memory directly; split larger exports on record
+boundaries with external tools (`grep -c "^dn:"` counts records) and parse the
+parts.
 
 ### Contributing Guidelines
 

@@ -49,7 +49,7 @@ class FlextLdifCategorizationRules(FlextLdifServer):
         ),
     ] = None
     schema_whitelist_rules: Annotated[
-        m.Ldif.WhitelistRules | None,
+        t.Port[p.Ldif.WhitelistRules] | None,
         m.Field(
             default=None,
             exclude=True,

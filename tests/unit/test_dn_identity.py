@@ -42,11 +42,13 @@ class TestsFlextLdifDnIdentity:
             ("   ", False),
             ("cn=alpha,,dc=example", False),
             (",dc=example", False),
+            ("cn=x,", False),
         ],
     )
     def test_root_dse_is_the_only_empty_valid_dn(dn: str, *, valid: bool) -> None:
         """The empty RDNSequence (RFC 4514 section 3) is the valid root DSE DN."""
         tm.that(u.Ldif.validate_dn(dn), eq=valid)
+        tm.that(u.Ldif.dn_key(dn).failure, eq=not valid)
 
     @staticmethod
     def test_identity_does_not_rewrite_the_presentation_normalizer() -> None:
