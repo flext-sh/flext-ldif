@@ -221,8 +221,11 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 explicit user, repository, and orchestrator instructions.
 
 1. **File issues for remaining work** - Create beads for anything that needs follow-up
+
 2. **Run quality gates** (if code changed) - Tests, linters, builds
+
 3. **Update issue status** - Close finished work, update in-progress items
+
 4. **Handle git/sync by active profile**:
 
    ```bash
