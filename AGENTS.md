@@ -24,7 +24,7 @@ src/flext_ldif/
 ├── api.py                # FlextLdif facade: .categorization / .acl / .entry
 │                         # + registry resolution, migration, validation
 ├── base.py shared.py
-├── servers/              # per-dialect handlers: rfc, relaxed, tivoli, novell,
+├── servers/              # per-dialect handlers: rfc, tivoli, novell,
 │                         # oud, oid, openldap(1), apache, ds389, ad …
 │   └── __init__.py       # REGISTRY — if emptied, ALL parsing breaks fleet-wide
 ├── services/             # parser, writer, validation, conversion, acl,

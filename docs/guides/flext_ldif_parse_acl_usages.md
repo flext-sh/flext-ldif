@@ -7,7 +7,7 @@
   - [Base Class Definition](#base-class-definition)
   - [Protocol Definition](#protocol-definition)
 - [2. SERVER SERVERS IMPLEMENTATIONS](#2-server-servers-implementations)
-  - [12 Server Servers Classes Implementing parse()](#12-server-servers-classes-implementing-parse)
+  - [10 Server Classes Implementing parse()](#10-server-classes-implementing-parse)
   - [Implementation Pattern](#implementation-pattern)
 - [3. SERVICE LAYER USAGE](#3-service-layer-usage)
   - [ACL Service](#acl-service)
@@ -41,7 +41,7 @@ flext-ldif library
 ## SUMMARY
 
 The `parse()` and `format_acl()` methods are defined in the flext-ldif library and have
-**13 server servers implementations** plus extensive test coverage.
+**10 server implementations** plus extensive test coverage.
 
 **Files Affected by Return Type Change**: ~45+ files **Lines of Code Affected**: ~520+
 lines in servers implementations + ~1000+ lines in tests **Risk Level**: HIGH -
@@ -103,22 +103,20 @@ class Acl(Protocol):
 
 ## 2. SERVER SERVERS IMPLEMENTATIONS
 
-### 12 Server Servers Classes Implementing parse()
+### 10 Server Classes Implementing parse()
 
-| #   | File            | Location                                    | Server Type             |
-| --- | --------------- | ------------------------------------------- | ----------------------- |
-| 1   | `oid.py`        | `/flext_ldif/servers/servers/oid.py`        | Oracle OID              |
-| 2   | `ouds.py`       | `/flext_ldif/servers/servers/ouds.py`       | Oracle OUD              |
-| 3   | `openldap.py`   | `/flext_ldif/servers/servers/openldap.py`   | OpenLDAP (generic)      |
-| 4   | `openldap1.py`  | `/flext_ldif/servers/servers/openldap1.py`  | OpenLDAP 1.x            |
-| 5   | `openldap2s.py` | `/flext_ldif/servers/servers/openldap2s.py` | OpenLDAP 2.x            |
-| 6   | `tivoli.py`     | `/flext_ldif/servers/servers/tivoli.py`     | IBM Tivoli              |
-| 7   | `novell.py`     | `/flext_ldif/servers/servers/novell.py`     | Novell eDirectory       |
-| 8   | `ad.py`         | `/flext_ldif/servers/servers/ad.py`         | Active Directory        |
-| 9   | `ds389.py`      | `/flext_ldif/servers/servers/ds389.py`      | 389 Directory Server    |
-| 10  | `apache.py`     | `/flext_ldif/servers/servers/apache.py`     | Apache DS               |
-| 11  | `rfcs.py`       | `/flext_ldif/servers/servers/rfcs.py`       | RFC baseline            |
-| 12  | `generics.py`   | `/flext_ldif/servers/servers/generics.py`   | Generic fallback        |
+| #   | File           | Location                                 | Server Type          |
+| --- | -------------- | ---------------------------------------- | -------------------- |
+| 1   | `oid.py`       | `src/flext_ldif/servers/oid.py`          | Oracle OID           |
+| 2   | `oud.py`       | `src/flext_ldif/servers/oud.py`          | Oracle OUD           |
+| 3   | `openldap.py`  | `src/flext_ldif/servers/openldap.py`     | OpenLDAP 2.x         |
+| 4   | `openldap1.py` | `src/flext_ldif/servers/openldap1.py`    | OpenLDAP 1.x         |
+| 5   | `tivoli.py`    | `src/flext_ldif/servers/tivoli.py`       | IBM Tivoli           |
+| 6   | `novell.py`    | `src/flext_ldif/servers/novell.py`       | Novell eDirectory    |
+| 7   | `ad.py`        | `src/flext_ldif/servers/ad.py`           | Active Directory     |
+| 8   | `ds389.py`     | `src/flext_ldif/servers/ds389.py`        | 389 Directory Server |
+| 9   | `apache.py`    | `src/flext_ldif/servers/apache.py`       | Apache DS            |
+| 10  | `rfc.py`       | `src/flext_ldif/servers/rfc.py`          | RFC baseline         |
 
 ### Implementation Pattern
 
@@ -129,7 +127,7 @@ Each server servers class has:
 - Server-specific parsing logic
 - Returns `r.ok(Acl(...))` or `r.fail(...)`
 
-**Affected Lines**: ~40-50 lines per file x 13 files = ~520-650 lines
+**Affected Lines**: ~40-50 lines per file x 10 files = ~400-500 lines
 
 ---
 
@@ -300,9 +298,9 @@ Output LDIF with OUD format (aci:)
 
     - `/flext_ldif/servers/base.py` - Update FlextLdifServersBase.Acl.parse()
 
-1. **13 Server Servers** (520-650 lines)
+1. **10 Servers** (400-500 lines)
 
-    - All 13 servers files in `/flext_ldif/servers/servers/`
+    - All 10 server files in `src/flext_ldif/servers/`
     - Each file needs parse() method signature updated
 
 1. **Service Layer** (30-50 lines)
@@ -341,7 +339,7 @@ Output LDIF with OUD format (aci:)
 
 ### Phase 2: Update Implementations (4-6 hours)
 
-- [ ] Update all 13 server servers
+- [ ] Update all 10 servers
 - [ ] Create Entry wrapper logic if needed
 - [ ] Update categorized_pipeline.py
 
