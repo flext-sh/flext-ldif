@@ -168,3 +168,20 @@ class TestsFlextLdifParseNeverDrops:
         content = "dn : cn=pad,dc=example\nbroken line\n"
         error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
         tm.that(error, has="LDIF line 2 | dn : cn=pad,dc=example | ")
+
+    @staticmethod
+    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
+    def test_non_ascii_dn_is_written_base64_and_round_trips(server_type: str) -> None:
+        """A UTF-8 DN is written as ``dn::`` (RFC 2849) and parses back unchanged."""
+        dn = "cn=gilbertojos\N{LATIN SMALL LETTER E WITH ACUTE}.hermann,dc=example"
+        parsed = tm.ok(
+            ldif().parse_ldif(
+                f"dn: {dn}\nobjectClass: top\ncn: x\n", server_type=server_type
+            )
+        )
+        written = tm.ok(ldif().write_to_string(parsed.entries, server_type=server_type))
+        tm.that(written, has="dn:: ")
+        tm.that(written.isascii(), eq=True)
+        back = tm.ok(ldif().parse_ldif(written, server_type=server_type))
+        parsed_dn = back.entries[0].dn
+        tm.that(parsed_dn is not None and parsed_dn.value, eq=dn)
