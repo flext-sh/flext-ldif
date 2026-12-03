@@ -101,7 +101,10 @@ class FlextLdifServersEntryWriteContext(FlextLdifServersEntryWriteBodyEmitter):
             output_lines.append(f"# DN: {entry.dn.value}")
         if entry.dn:
             effective_width = self._lines.effective_line_width
-            dn_line = f"dn: {entry.dn.value}"
+            # RFC 2849: a non-ASCII or otherwise unsafe DN is written as "dn::"
+            # base64, by the same rule as every attribute value; a raw UTF-8 DN is
+            # misread by any reader not decoding UTF-8 (flext-ct3h1).
+            dn_line = self._lines.emit_attribute_line("dn", entry.dn.value)
             output_lines.extend(u.Ldif.fold_line(dn_line, width=effective_width))
         else:
             return r[str].fail("Entry DN is None")
