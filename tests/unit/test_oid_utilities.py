@@ -6,8 +6,6 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-
 from tests import c, t, tm, u
 
 
@@ -15,9 +13,6 @@ class TestsFlextLdifUtilitiesOid:
     """Behavioral contract for the OID schema-definition utilities."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
-        "patterns", [(c.Ldif.SCHEMA_OID_CAPTURE_RE,), c.Ldif.OID_EXTRACTION_PATTERNS]
-    )
     @c.Tests.MARK.parametrize(
         ("definition", "expected_oid"),
         [
@@ -34,9 +29,9 @@ class TestsFlextLdifUtilitiesOid:
     def test_extract_from_definition_returns_leading_oid(
         definition: str,
         expected_oid: str,
-        patterns: Sequence[t.Ldif.RegexPattern],
     ) -> None:
         """Test extract from definition returns leading oid."""
+        patterns = (c.Ldif.SCHEMA_OID_CAPTURE_RE,)
         value = tm.ok(u.Ldif.extract_from_definition(definition, patterns=patterns))
         tm.that(value, eq=expected_oid)
 

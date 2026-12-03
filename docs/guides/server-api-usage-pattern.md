@@ -202,7 +202,6 @@ server.server("oid")  # Oracle Internet Directory
 server.server("oud")  # Oracle Unified Directory
 server.server("openldap")  # OpenLDAP 2.x
 server.server("openldap1")  # OpenLDAP 1.x
-server.server("relaxed")  # Lenient parsing mode
 
 # Servers com implementação parcial
 server.server("ad")  # Active Directory

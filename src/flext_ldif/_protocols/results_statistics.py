@@ -15,10 +15,7 @@ from flext_cli import FlextCliProtocols
 
 if TYPE_CHECKING:
     from flext_ldif import c, t
-    from flext_ldif._protocols import (
-        FlextLdifProtocolsCollections,
-        FlextLdifProtocolsEvents,
-    )
+    from flext_ldif._protocols import FlextLdifProtocolsEvents
 
 
 class FlextLdifProtocolsResultsStatistics:
@@ -39,11 +36,6 @@ class FlextLdifProtocolsResultsStatistics:
             ...
 
         @property
-        def failed_entries(self) -> int:
-            """Entries that failed processing."""
-            ...
-
-        @property
         def rejected_entries(self) -> int:
             """Entries rejected by filter rules."""
             ...
@@ -51,11 +43,6 @@ class FlextLdifProtocolsResultsStatistics:
         @property
         def success_rate(self) -> float:
             """Percentage of entries successfully processed."""
-            ...
-
-        @property
-        def failure_rate(self) -> float:
-            """Percentage of entries that failed."""
             ...
 
         @property
@@ -104,11 +91,6 @@ class FlextLdifProtocolsResultsStatistics:
             ...
 
         @property
-        def parse_errors(self) -> int:
-            """Count of parse errors encountered."""
-            ...
-
-        @property
         def entries_written(self) -> int:
             """Entries written to output."""
             ...
@@ -125,11 +107,6 @@ class FlextLdifProtocolsResultsStatistics:
         @property
         def processed_entries(self) -> t.NonNegativeInt:
             """Entries successfully processed."""
-            ...
-
-        @property
-        def failed_entries(self) -> t.NonNegativeInt:
-            """Entries that failed processing."""
             ...
 
         @property
@@ -201,11 +178,6 @@ class FlextLdifProtocolsResultsStatistics:
         """Structural data contract projected from the owning model."""
 
         @property
-        def parse_errors(self) -> t.NonNegativeInt:
-            """Count of parse errors encountered."""
-            ...
-
-        @property
         def detected_server_type(self) -> c.Ldif.ServerTypes | None:
             """LDAP server type detected from LDIF content."""
             ...
@@ -236,11 +208,6 @@ class FlextLdifProtocolsResultsStatistics:
             ...
 
         @property
-        def rejection_reasons(self) -> FlextLdifProtocolsCollections.DynamicCounts:
-            """Counts of entries rejected by reason category."""
-            ...
-
-        @property
         def events(
             self,
         ) -> Sequence[
@@ -254,11 +221,6 @@ class FlextLdifProtocolsResultsStatistics:
         StatisticsRun, StatisticsSchemaAcl, StatisticsEntryCounts, Protocol
     ):
         """Structural data contract projected from the owning model."""
-
-        @property
-        def failure_rate(self) -> float:
-            """Structural member projected from the owning model."""
-            ...
 
         @property
         def rejection_rate(self) -> float:

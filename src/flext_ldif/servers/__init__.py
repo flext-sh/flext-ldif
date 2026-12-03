@@ -32,11 +32,6 @@ if TYPE_CHECKING:
     from flext_ldif.servers.openldap1 import FlextLdifServersOpenldap1
     from flext_ldif.servers.openldap1_entry import FlextLdifServersOpenldap1Entry
     from flext_ldif.servers.oud import FlextLdifServersOud
-    from flext_ldif.servers.relaxed import FlextLdifServersRelaxed
-    from flext_ldif.servers.relaxed_entry import FlextLdifServersRelaxedEntry
-    from flext_ldif.servers.relaxed_entry_parse import FlextLdifServersRelaxedEntryParse
-    from flext_ldif.servers.relaxed_entry_write import FlextLdifServersRelaxedEntryWrite
-    from flext_ldif.servers.relaxed_schema import FlextLdifServersRelaxedSchema
     from flext_ldif.servers.rfc import FlextLdifServersRfc
     from flext_ldif.servers.tivoli import FlextLdifServersTivoli
 
@@ -61,11 +56,6 @@ __all__: tuple[str, ...] = (
     "FlextLdifServersOpenldap1",
     "FlextLdifServersOpenldap1Entry",
     "FlextLdifServersOud",
-    "FlextLdifServersRelaxed",
-    "FlextLdifServersRelaxedEntry",
-    "FlextLdifServersRelaxedEntryParse",
-    "FlextLdifServersRelaxedEntryWrite",
-    "FlextLdifServersRelaxedSchema",
     "FlextLdifServersRfc",
     "FlextLdifServersTivoli",
 )
@@ -93,11 +83,6 @@ install_lazy_exports(
         "FlextLdifServersOpenldap1": ".openldap1",
         "FlextLdifServersOpenldap1Entry": ".openldap1_entry",
         "FlextLdifServersOud": ".oud",
-        "FlextLdifServersRelaxed": ".relaxed",
-        "FlextLdifServersRelaxedEntry": ".relaxed_entry",
-        "FlextLdifServersRelaxedEntryParse": ".relaxed_entry_parse",
-        "FlextLdifServersRelaxedEntryWrite": ".relaxed_entry_write",
-        "FlextLdifServersRelaxedSchema": ".relaxed_schema",
         "FlextLdifServersRfc": ".rfc",
         "FlextLdifServersTivoli": ".tivoli",
     },

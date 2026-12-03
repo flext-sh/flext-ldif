@@ -228,7 +228,6 @@ class FlextLdifModelsDomainAcl:
                 c.Ldif.ServerTypes.OUD,
                 c.Ldif.ServerTypes.DS389,
                 c.Ldif.ServerTypes.AD,
-                c.Ldif.ServerTypes.RELAXED,
             })
             server_type_raw = str(self.server_type).lower().strip()
             aliased_server_type = c.Ldif.SERVER_TYPE_ALIASES.get(server_type_raw)

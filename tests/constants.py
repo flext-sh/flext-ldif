@@ -410,8 +410,6 @@ class TestsFlextLdifConstants(
             })
         )
 
-        RELAXED_PARSE_VALID: ClassVar[str] = "valid"
-        RELAXED_PARSE_MALFORMED: ClassVar[str] = "malformed"
         API_SCENARIO_SIMPLE_LDIF: ClassVar[str] = "simple_ldif"
         API_SCENARIO_MULTIPLE_INSTANCES: ClassVar[str] = "multiple_instances"
         EDGE_CASE_UNICODE_LDIF: ClassVar[str] = (
@@ -458,52 +456,6 @@ class TestsFlextLdifConstants(
                     EDGE_CASE_LARGE_MULTIVALUE_LDIF,
                     "large_multivalue_roundtrip.ldif",
                 ),
-            })
-        )
-
-        RELAXED_ATTRIBUTE_DEFINITIONS: ClassVar[Mapping[str, tuple[str, bool]]] = (
-            MappingProxyType({
-                RELAXED_PARSE_VALID: (
-                    "( 1.2.3.4 NAME 'testAttr' SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 )",
-                    True,
-                ),
-                RELAXED_PARSE_MALFORMED: ("( 2.5.4.3 NAME 'broken'", True),
-                "missing_name": ("( 1.2.3.4 )", True),
-                "no_oid": ("NAME 'onlyName'", False),
-                "empty": ("", False),
-                "whitespace": ("   ", False),
-                "binary_data": (
-                    "( 1.2.3.4 NAME 'test' \x00\x01 )".encode("latin1").decode(
-                        "latin1",
-                    ),
-                    True,
-                ),
-                "unicode": ("( 1.2.3.4 NAME 'тест' 😀 )", True),
-                "long_definition": ("( 1.2.3.4 " + "NAME 'test' " * 100 + ")", True),
-            })
-        )
-        RELAXED_OBJECTCLASS_DEFINITIONS: ClassVar[Mapping[str, tuple[str, bool]]] = (
-            MappingProxyType({
-                RELAXED_PARSE_VALID: ("( 1.2.3 NAME 'testOc' STRUCTURAL )", True),
-                RELAXED_PARSE_MALFORMED: ("( 2.5.6.0 NAME 'broken'", True),
-                "missing_name": ("( 1.2.3.4 STRUCTURAL )", True),
-                "no_oid": ("BROKEN CLASS", False),
-                "empty": ("", False),
-                "whitespace": ("   ", False),
-                "unicode": ("( 1.2.3.4 NAME 'тест' 😀 )", True),
-            })
-        )
-        RELAXED_ACL_DEFINITIONS: ClassVar[Mapping[str, tuple[str, bool]]] = (
-            MappingProxyType({
-                RELAXED_PARSE_VALID: (
-                    (
-                        '(targetentry="cn=admin,dc=example,dc=com")(version 3.0;acl '
-                        '"admin";allow(all)'
-                    ),
-                    True,
-                ),
-                RELAXED_PARSE_MALFORMED: ("(targetentry incomplete", True),
-                "broken": ("(targetentry invalid) broken", True),
             })
         )
 
