@@ -12,7 +12,7 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import override
 
-from flext_ldif import p, r, t, u
+from flext_ldif import c, p, r, t, u
 from flext_ldif.servers._oud import FlextLdifServersOudHelpers
 from flext_ldif.servers._rfc import FlextLdifServersRfcEntry
 
@@ -27,6 +27,10 @@ class FlextLdifServersOudEntryParse(FlextLdifServersRfcEntry):
     ) -> p.Result[MutableSequence[p.Ldif.Entry]]:
         """Parse LDIF content and apply OUD post-processing hooks.
 
+        Every entry goes through the hooks; when any is rejected the parse
+        fails with a balance line and one ``dn | cause`` line per rejected
+        entry, also carried under ``c.Ldif.REJECTED_RECORDS``.
+
         Returns:
             The resulting ``p.Result[MutableSequence[p.Ldif.Entry]]``.
 
@@ -35,12 +39,14 @@ class FlextLdifServersOudEntryParse(FlextLdifServersRfcEntry):
         if parsed_result.failure:
             return parsed_result
         processed_entries: MutableSequence[p.Ldif.Entry] = []
+        rejected: MutableSequence[str] = []
         for parsed_entry in parsed_result.value:
             post_parse_result = self._hook_post_parse_entry(parsed_entry)
             if post_parse_result.failure:
-                return r[MutableSequence[p.Ldif.Entry]].from_failure(
-                    post_parse_result,
+                rejected.append(
+                    f"dn: {parsed_entry.dn_str} | {post_parse_result.error}",
                 )
+                continue
             entry_after_post: p.Ldif.Entry = post_parse_result.value
             original_attrs: t.MutableStrSequenceMapping = (
                 entry_after_post.attributes.attributes
@@ -53,11 +59,22 @@ class FlextLdifServersOudEntryParse(FlextLdifServersRfcEntry):
                 original_attrs,
             )
             if finalize_result.failure:
-                return r[MutableSequence[p.Ldif.Entry]].from_failure(
-                    finalize_result,
+                rejected.append(
+                    f"dn: {parsed_entry.dn_str} | {finalize_result.error}",
                 )
+                continue
             processed_entries.append(finalize_result.value)
-        return r[MutableSequence[p.Ldif.Entry]].ok(processed_entries)
+        if not rejected:
+            return r[MutableSequence[p.Ldif.Entry]].ok(processed_entries)
+        balance = (
+            f"OUD post-parse rejected {len(rejected)} of "
+            f"{len(parsed_result.value)} entries "
+            f"({len(processed_entries)} entries kept)"
+        )
+        return r[MutableSequence[p.Ldif.Entry]].fail(
+            "\n".join([balance, *rejected]),
+            error_data={c.Ldif.REJECTED_RECORDS: list(rejected)},
+        )
 
     def _hook_finalize_entry_parse(
         self,

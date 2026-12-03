@@ -136,27 +136,48 @@ class FlextLdifServersRfcEntry(
     ) -> p.Result[MutableSequence[p.Ldif.Entry]]:
         """Parse all LDIF records from non-empty content.
 
-        A record that cannot become an entry fails the whole parse with the
-        cause and the physical line number of the offending line, or of the
-        record's first line when no single line is at fault.
+        Every record is read. When any record cannot become an entry the
+        whole parse fails with a balance line (records read = entries +
+        rejected) and, for each rejected record, the physical line number of
+        the offending line (or of the record's first line when no single line
+        is at fault), the record's DN line and the cause. The same rejections
+        are carried as text under ``c.Ldif.REJECTED_RECORDS`` in ``error_data``.
 
         Returns:
             The resulting ``p.Result[MutableSequence[p.Ldif.Entry]]``.
 
         """
+        records = u.Ldif.split_numbered_records(ldif_content)
         entries: MutableSequence[p.Ldif.Entry] = []
-        for record in u.Ldif.split_numbered_records(ldif_content):
+        rejected: MutableSequence[str] = []
+        for record in records:
             result = self._parse_entry_from_lines([line for _, line in record])
-            if result.failure:
-                line_index = (result.error_data or {}).get(c.Ldif.RECORD_LINE_INDEX)
-                offending = line_index if isinstance(line_index, int) else 0
-                line_number = record[offending][0]
-                position = f"LDIF line {line_number}: "
-                return r[MutableSequence[p.Ldif.Entry]].from_failure(
-                    result.map_error(position.__add__),
-                )
-            entries.append(result.value)
-        return r[MutableSequence[p.Ldif.Entry]].ok(entries)
+            if result.success:
+                entries.append(result.value)
+                continue
+            line_index = (result.error_data or {}).get(c.Ldif.RECORD_LINE_INDEX)
+            offending = line_index if isinstance(line_index, int) else 0
+            dn_line = next(
+                (
+                    text
+                    for _, text in record
+                    if text.partition(":")[0].strip().lower() == "dn"
+                ),
+                "no dn line",
+            )
+            rejected.append(
+                f"LDIF line {record[offending][0]} | {dn_line} | {result.error}",
+            )
+        if not rejected:
+            return r[MutableSequence[p.Ldif.Entry]].ok(entries)
+        balance = (
+            f"LDIF parse rejected {len(rejected)} of {len(records)} records "
+            f"({len(entries)} entries parsed)"
+        )
+        return r[MutableSequence[p.Ldif.Entry]].fail(
+            "\n".join([balance, *rejected]),
+            error_data={c.Ldif.REJECTED_RECORDS: list(rejected)},
+        )
 
 
 __all__: list[str] = ["FlextLdifServersRfcEntry"]
