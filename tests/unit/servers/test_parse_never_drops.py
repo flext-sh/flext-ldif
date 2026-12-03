@@ -131,3 +131,30 @@ class TestsFlextLdifParseNeverDrops:
         )
         error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
         tm.that(error, has=f"Invalid server type: {server_type}")
+
+    @staticmethod
+    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
+    def test_every_rejected_record_is_reported_with_a_balance(
+        server_type: str,
+    ) -> None:
+        """All rejections are listed (line, DN, cause); none hides another."""
+        content = (
+            "dn: cn=a,dc=example\ncn: a\n\n"
+            "objectClass: top\ncn: nodn\n\n"
+            "dn: cn=c,dc=example\nbroken line\n\n"
+            f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}"
+        )
+        result = ldif().parse_ldif(content, server_type=server_type)
+        error = tm.fail(result)
+        tm.that(error, has="rejected 2 of 4 records (2 entries parsed)")
+        rejected = (result.error_data or {})[c.Ldif.REJECTED_RECORDS]
+        tm.that(
+            rejected,
+            eq=[
+                "LDIF line 4 | no dn line | No DN found in entry",
+                (
+                    "LDIF line 8 | dn: cn=c,dc=example | Malformed LDIF line "
+                    "without ':' separator: 'broken line'"
+                ),
+            ],
+        )

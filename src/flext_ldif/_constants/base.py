@@ -56,6 +56,8 @@ class FlextLdifConstantsBase:
     LINE_SEPARATOR: ClassVar[str] = "\n"
     RECORD_LINE_INDEX: ClassVar[str] = "record_line_index"
     """Failure error_data key: 0-based index of the offending record line."""
+    REJECTED_RECORDS: ClassVar[str] = "rejected_records"
+    """Failure error_data key: every rejected record as ``line | dn | cause``."""
 
     # DN character exclusions (UTF1 variants)
     DN_LUTF1_EXCLUDE: ClassVar[frozenset[int]] = frozenset({
