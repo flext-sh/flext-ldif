@@ -122,7 +122,6 @@ class FlextLdifConstantsBaseParts:
             APACHE = "apache"
             DS389 = "ds389"
             RFC = "rfc"
-            RELAXED = "relaxed"
             NOVELL = "novell"
             IBM_TIVOLI = "ibm_tivoli"
             GENERIC = "generic"

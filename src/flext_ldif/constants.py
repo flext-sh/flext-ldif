@@ -18,7 +18,6 @@ from flext_ldif._constants import (
     FlextLdifConstantsServersBase,
     FlextLdifConstantsServersOid,
     FlextLdifConstantsServersOud,
-    FlextLdifConstantsServersRelaxed,
     FlextLdifConstantsServersRfc,
     FlextLdifConstantsStrEnums,
 )
@@ -36,7 +35,6 @@ class FlextLdifConstants(FlextCliConstants):
         FlextLdifConstantsServersBase,
         FlextLdifConstantsServersOid,
         FlextLdifConstantsServersOud,
-        FlextLdifConstantsServersRelaxed,
         FlextLdifConstantsServersRfc,
         FlextLdifConstantsStrEnums,
     ):

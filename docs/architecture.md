@@ -104,7 +104,8 @@ by `server_type`. Accessors (`schema`, `acl`, `entry`) return the appropriate se
 instance for a normalized server type supplied by `FlextLdifConstants`.
 
 Concrete servers include RFC, Oracle (OID/OUD), OpenLDAP variants, Active Directory, 389
-DS, Apache DS, Novell, Tivoli, and a relaxed fallback. Each server encapsulates
+DS, Apache DS, Novell, and Tivoli. Every server parses strictly: a record that cannot
+become an entry fails the whole parse with its line number. Each server encapsulates
 server-specific parsing, ACL handling, and schema interpretation while keeping the
 facade and services unchanged.
 

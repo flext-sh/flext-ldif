@@ -21,7 +21,6 @@ from flext_ldif.servers import (
     FlextLdifServersOpenldap,
     FlextLdifServersOpenldap1,
     FlextLdifServersOud,
-    FlextLdifServersRelaxed,
     FlextLdifServersRfc,
     FlextLdifServersTivoli,
 )
@@ -109,7 +108,6 @@ class FlextLdifFacade(
             FlextLdifServersOpenldap,
             FlextLdifServersOpenldap1,
             FlextLdifServersOud,
-            FlextLdifServersRelaxed,
             FlextLdifServersRfc,
             FlextLdifServersTivoli,
         ):

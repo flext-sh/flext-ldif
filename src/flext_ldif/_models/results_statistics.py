@@ -12,7 +12,7 @@ from typing import Annotated, Self
 from flext_core import m
 
 from flext_ldif import c, t
-from flext_ldif._models import FlextLdifModelsCollections, FlextLdifModelsEvents
+from flext_ldif._models import FlextLdifModelsEvents
 
 
 class FlextLdifModelsResultsStatistics:
@@ -27,10 +27,6 @@ class FlextLdifModelsResultsStatistics:
             int,
             m.Field(description="Entries successfully processed"),
         ] = 0
-        failed_entries: Annotated[
-            int,
-            m.Field(description="Entries that failed processing"),
-        ] = 0
         rejected_entries: Annotated[
             int,
             m.Field(description="Entries rejected by filter rules"),
@@ -38,10 +34,6 @@ class FlextLdifModelsResultsStatistics:
         success_rate: Annotated[
             float,
             m.Field(description="Percentage of entries successfully processed"),
-        ] = 0.0
-        failure_rate: Annotated[
-            float,
-            m.Field(description="Percentage of entries that failed"),
         ] = 0.0
         rejection_rate: Annotated[
             float,
@@ -67,10 +59,6 @@ class FlextLdifModelsResultsStatistics:
             int,
             m.Field(description="ACLs that failed extraction"),
         ] = 0
-        parse_errors: Annotated[
-            int,
-            m.Field(description="Count of parse errors encountered"),
-        ] = 0
         entries_written: Annotated[
             int,
             m.Field(description="Entries written to output"),
@@ -87,11 +75,6 @@ class FlextLdifModelsResultsStatistics:
         processed_entries: Annotated[
             t.NonNegativeInt,
             m.Field(description="Entries successfully processed"),
-        ] = 0
-
-        failed_entries: Annotated[
-            t.NonNegativeInt,
-            m.Field(description="Entries that failed processing"),
         ] = 0
 
         schema_entries: Annotated[
@@ -160,11 +143,6 @@ class FlextLdifModelsResultsStatistics:
     class StatisticsRun(m.FrozenModel):
         """Parse outcome, output and timing of one LDIF operation."""
 
-        parse_errors: Annotated[
-            t.NonNegativeInt,
-            m.Field(description="Count of parse errors encountered"),
-        ] = 0
-
         detected_server_type: Annotated[
             c.Ldif.ServerTypes | None,
             m.Field(description="LDAP server type detected from LDIF content"),
@@ -195,11 +173,6 @@ class FlextLdifModelsResultsStatistics:
             m.Field(description="Total processing duration in seconds"),
         ] = 0.0
 
-        rejection_reasons: FlextLdifModelsCollections.DynamicCounts = m.Field(
-            default_factory=FlextLdifModelsCollections.DynamicCounts,
-            description="Counts of entries rejected by reason category",
-        )
-
         events: MutableSequence[
             FlextLdifModelsEvents.ConversionEvent | FlextLdifModelsEvents.DnEvent
         ] = m.Field(
@@ -216,11 +189,6 @@ class FlextLdifModelsResultsStatistics:
     ):
         @m.computed_field
         @property
-        def failure_rate(self) -> float:
-            return self._rate(self.failed_entries)
-
-        @m.computed_field
-        @property
         def rejection_rate(self) -> float:
             return self._rate(self.rejected_entries)
 
@@ -235,13 +203,9 @@ class FlextLdifModelsResultsStatistics:
             return self.to_summary()
 
         def merge(self, other: Self) -> Self:
-            merged_reasons = dict(self.rejection_reasons)
-            for reason, count in other.rejection_reasons.items():
-                merged_reasons[reason] = merged_reasons.get(reason, 0) + count
             sum_fields = {
                 "total_entries",
                 "processed_entries",
-                "failed_entries",
                 "rejected_entries",
                 "schema_entries",
                 "data_entries",
@@ -253,7 +217,6 @@ class FlextLdifModelsResultsStatistics:
                 "schema_objectclasses",
                 "acls_extracted",
                 "acls_failed",
-                "parse_errors",
                 "entries_written",
                 "file_size_bytes",
             }
@@ -269,9 +232,6 @@ class FlextLdifModelsResultsStatistics:
                 or other.detected_server_type,
                 "output_file": self.output_file or other.output_file,
                 "encoding": self.encoding,
-                "rejection_reasons": FlextLdifModelsCollections.DynamicCounts(
-                    root=merged_reasons,
-                ),
                 "events": [*self.events, *other.events],
             }
             copied: Self = self.model_copy(update=updates)

@@ -7,7 +7,7 @@
   - [Base Class Definition](#base-class-definition)
   - [Protocol Definition](#protocol-definition)
 - [2. SERVER SERVERS IMPLEMENTATIONS](#2-server-servers-implementations)
-  - [13 Server Servers Classes Implementing parse()](#13-server-servers-classes-implementing-parse)
+  - [12 Server Servers Classes Implementing parse()](#12-server-servers-classes-implementing-parse)
   - [Implementation Pattern](#implementation-pattern)
 - [3. SERVICE LAYER USAGE](#3-service-layer-usage)
   - [ACL Service](#acl-service)
@@ -103,7 +103,7 @@ class Acl(Protocol):
 
 ## 2. SERVER SERVERS IMPLEMENTATIONS
 
-### 13 Server Servers Classes Implementing parse()
+### 12 Server Servers Classes Implementing parse()
 
 | #   | File            | Location                                    | Server Type             |
 | --- | --------------- | ------------------------------------------- | ----------------------- |
@@ -117,9 +117,8 @@ class Acl(Protocol):
 | 8   | `ad.py`         | `/flext_ldif/servers/servers/ad.py`         | Active Directory        |
 | 9   | `ds389.py`      | `/flext_ldif/servers/servers/ds389.py`      | 389 Directory Server    |
 | 10  | `apache.py`     | `/flext_ldif/servers/servers/apache.py`     | Apache DS               |
-| 11  | `relaxed.py`    | `/flext_ldif/servers/servers/relaxed.py`    | RFC-compliant (relaxed) |
-| 12  | `rfcs.py`       | `/flext_ldif/servers/servers/rfcs.py`       | RFC baseline            |
-| 13  | `generics.py`   | `/flext_ldif/servers/servers/generics.py`   | Generic fallback        |
+| 11  | `rfcs.py`       | `/flext_ldif/servers/servers/rfcs.py`       | RFC baseline            |
+| 12  | `generics.py`   | `/flext_ldif/servers/servers/generics.py`   | Generic fallback        |
 
 ### Implementation Pattern
 

@@ -2,8 +2,9 @@
 
 A record that cannot become an entry, a record line without a separator and a
 second ``dn:`` line inside one record all fail the whole parse with the
-physical line number and the cause. Every test goes through the public
-``parse_ldif`` facade.
+physical line number and the cause. The root DSE (empty DN) is an entry,
+and no lenient server profile exists to skip records. Every test goes
+through the public ``parse_ldif`` facade.
 
 Copyright (c) 2026 FLEXT Team. All rights reserved.
 SPDX-License-Identifier: MIT
@@ -101,3 +102,32 @@ class TestsFlextLdifParseNeverDrops:
             [entry.dn.value for entry in entries if entry.dn],
             eq=["cn=b,dc=example"],
         )
+
+    @staticmethod
+    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
+    @c.Tests.MARK.parametrize("dn_line", ["dn:", "dn: ", "dn::"])
+    def test_root_dse_is_returned_as_an_entry(server_type: str, dn_line: str) -> None:
+        """The empty-DN record keeps its tree-wide ACL and is never dropped."""
+        content = (
+            f"version: 1\n\n{dn_line}\norclaci: access to entry by * (browse)\n\n"
+            f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}"
+        )
+        response = tm.ok(ldif().parse_ldif(content, server_type=server_type))
+        dns = [entry.dn_str for entry in response.entries]
+        tm.that(dns, eq=["", "cn=b,dc=example"])
+        tm.that(
+            response.entries[0].attributes_dict["orclaci"],
+            eq=["access to entry by * (browse)"],
+        )
+        tm.that(response.statistics.total_entries, eq=2)
+        tm.that(response.statistics.processed_entries, eq=2)
+
+    @staticmethod
+    @c.Tests.MARK.parametrize("server_type", ["relaxed", "lenient"])
+    def test_lenient_server_profile_does_not_exist(server_type: str) -> None:
+        """No server type skips a malformed record; asking for one fails loud."""
+        content = (
+            f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}\nobjectClass: top\ncn: a\n"
+        )
+        error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
+        tm.that(error, has=f"Invalid server type: {server_type}")
