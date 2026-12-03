@@ -274,11 +274,11 @@ class FlextLdifConstantsBase:
     )
     QUOTED_SPACE_QUOTE_RE: ClassVar[t.RegexPattern] = re.compile(r"[\"']\s+([\"'])")
     LDIF_ATTR_TYPES_PREFIX_RE: ClassVar[t.RegexPattern] = re.compile(
-        r"(attributetypes|attributeTypes):",
+        r"(attributetypes):",
         re.IGNORECASE,
     )
     LDIF_OBJECTCLASSES_PREFIX_RE: ClassVar[t.RegexPattern] = re.compile(
-        r"(objectclasses|objectClasses):",
+        r"(objectclasses):",
         re.IGNORECASE,
     )
     ACI_MACRO_RE: ClassVar[t.RegexPattern] = re.compile(r"\(\$dn\)|\[\$dn\]|\(\$attr\.")

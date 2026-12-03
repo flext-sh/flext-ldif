@@ -138,13 +138,11 @@ class FlextLdifUtilitiesACLExtensions:
         """
         if not extensions:
             return []
-        converted_from_value = (
-            extensions.get(converted_from_key) if extensions else None
-        )
+        converted_from_value = extensions.get(converted_from_key)
         if not converted_from_value:
             return []
-        comments_value: t.Ldif.MetadataCarrierValue | None = (
-            extensions.get(comments_key) if extensions else None
+        comments_value: t.Ldif.MetadataCarrierValue | None = extensions.get(
+            comments_key,
         )
         if comments_value is None:
             return []

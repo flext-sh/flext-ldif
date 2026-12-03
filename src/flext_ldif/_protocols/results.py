@@ -37,12 +37,7 @@ class FlextLdifProtocolsResults:
             """Owned LDIF entries supplied for serialization."""
             ...
 
-        @property
-        def format_options(
-            self,
-        ) -> FlextLdifProtocolsSettingsMigrate.WriteFormatOptions | None:
-            """Optional explicit LDIF formatting options."""
-            ...
+        format_options: FlextLdifProtocolsSettingsMigrate.WriteFormatOptions | None
 
     @runtime_checkable
     class MigrationPipelineOptions(FlextCliProtocols.BaseModel, Protocol):

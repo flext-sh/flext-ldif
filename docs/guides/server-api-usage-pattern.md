@@ -11,10 +11,10 @@
   - [Passo 1: Atualizar Imports](#passo-1-atualizar-imports)
   - [Passo 2: Atualizar Instanciação](#passo-2-atualizar-instanciacao)
   - [Passo 3: Atualizar Type Hints](#passo-3-atualizar-type-hints)
-- [📊 Status de Migração](#status-de-migracao)
-- [🎯 Servers Disponíveis via API](#servers-disponiveis-via-api)
-- [🔍 Verificação](#verificacao)
-- [📚 Referências](#referencias)
+  - [📊 Status de Migração](#status-de-migracao)
+  - [🎯 Servers Disponíveis via API](#servers-disponiveis-via-api)
+  - [🔍 Verificação](#verificacao)
+  - [📚 Referências](#referencias)
 
 <!-- TOC END -->
 
@@ -24,9 +24,9 @@
 
 ## ❌ PADRÃO INCORRETO (Deprecado)
 
-```python
+```text
 # ERRADO - Instanciação direta de servers
-from flext_ldif import FlextLdifServersOid, FlextLdifServersOud, FlextLdifServersRfc
+from flext_ldif.servers import FlextLdifServersOid, FlextLdifServersOud, FlextLdifServersRfc
 
 oid = FlextLdifServersOid()  # ❌ NÃO FAÇA ISSO
 oud = FlextLdifServersOud()  # ❌ NÃO FAÇA ISSO
@@ -46,14 +46,12 @@ rfc = FlextLdifServersRfc()  # ❌ NÃO FAÇA ISSO
 
 ```python
 # CORRETO - Via FlextLdifServer API
-from flext_ldif import FlextLdifServer, FlextLdifServersBase
+from flext_ldif import ldif
 
-server = FlextLdifServer()
-
-# Obter servers via API
-oid_server: FlextLdifServersBase = server.server("oid")
-oud_server: FlextLdifServersBase = server.server("oud")
-rfc_server: FlextLdifServersBase = server.server("rfc")
+# Obter servers via registro do facade
+oid_server = ldif.server("oid").unwrap()
+oud_server = ldif.server("oud").unwrap()
+rfc_server = ldif.server("rfc").unwrap()
 ```
 
 **Benefícios**:
@@ -73,48 +71,27 @@ rfc_server: FlextLdifServersBase = server.server("rfc")
 ```python
 from __future__ import annotations
 
-from collections.abc import (
-    Iterable,
-    Iterator,
-    Mapping,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-)
-
 import pytest
 
-from flext_ldif import FlextLdifServer, FlextLdifServersBase
+from flext_ldif import ldif, p
 
 
 @pytest.fixture
-def server() -> FlextLdifServer:
-    """Get FlextLdifServer instance for server management."""
-    return FlextLdifServer()
+def oid_server() -> p.Ldif.ServerServer:
+    """Resolve the OID server through the facade registry."""
+    return ldif.server("oid").unwrap()
 
 
 @pytest.fixture
-def oid_server(server: FlextLdifServer) -> FlextLdifServersBase:
-    """Get OID server server via FlextLdifServer API."""
-    server = server.server("oid")
-    assert server is not None, "OID server must be registered"
-    return server
+def oud_server() -> p.Ldif.ServerServer:
+    """Resolve the OUD server through the facade registry."""
+    return ldif.server("oud").unwrap()
 
 
 @pytest.fixture
-def oud_server(server: FlextLdifServer) -> FlextLdifServersBase:
-    """Get OUD server server via FlextLdifServer API."""
-    server = server.server("oud")
-    assert server is not None, "OUD server must be registered"
-    return server
-
-
-@pytest.fixture
-def rfc_server(server: FlextLdifServer) -> FlextLdifServersBase:
-    """Get RFC server server via FlextLdifServer API."""
-    server = server.server("rfc")
-    assert server is not None, "RFC server must be registered"
-    return server
+def rfc_server() -> p.Ldif.ServerServer:
+    """Resolve the RFC server through the facade registry."""
+    return ldif.server("rfc").unwrap()
 ```
 
 ### Uso nas Funções de Teste
@@ -155,18 +132,15 @@ def test_conversion_oid_to_oud(
 
 ### Passo 2: Atualizar Instanciação
 
-## ANTES
+Antes, cada servidor era instanciado diretamente (`FlextLdifServersOid()`).
+Agora o registro do facade resolve cada servidor:
 
-oid = FlextLdifServersOid()
-oud = FlextLdifServersOud()
+```python
+from flext_ldif import ldif
 
-## DEPOIS
-
-from flext_ldif import FlextLdifServer, FlextLdifServersOid, FlextLdifServersOud
-
-server = FlextLdifServer()
-oid = server.server("oid")
-oud = server.server("oud")
+oid = ldif.server("oid").unwrap()
+oud = ldif.server("oud").unwrap()
+```
 
 ### Passo 3: Atualizar Type Hints
 
@@ -218,9 +192,9 @@ def my_function(oid: FlextLdifServersBase) -> None:
 ### 🎯 Servers Disponíveis via API
 
 ```python
-from flext_ldif import FlextLdifServer
+from flext_ldif import ldif
 
-server = FlextLdifServer()
+server = ldif
 
 # Servers totalmente implementados
 server.server("rfc")  # RFC 2849/4512 baseline

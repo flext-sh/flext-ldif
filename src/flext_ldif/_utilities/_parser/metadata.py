@@ -81,7 +81,7 @@ class FlextLdifUtilitiesParserMetadata:
         comments: MutableSequence[str],
         *,
         dn_was_base64: bool = False,
-    ) -> p.Ldif.ServerMetadata:
+    ) -> FlextLdifModels.Ldif.ServerMetadata:
         """Build RFC metadata for a parsed LDIF record.
 
         Returns:
