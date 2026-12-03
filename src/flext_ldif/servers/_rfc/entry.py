@@ -158,7 +158,11 @@ class FlextLdifServersRfcEntry(
             line_index = (result.error_data or {}).get(c.Ldif.RECORD_LINE_INDEX)
             offending = line_index if isinstance(line_index, int) else 0
             dn_line = next(
-                (text for _, text in record if text.lower().startswith("dn:")),
+                (
+                    text
+                    for _, text in record
+                    if text.partition(":")[0].strip().lower() == "dn"
+                ),
                 "no dn line",
             )
             rejected.append(

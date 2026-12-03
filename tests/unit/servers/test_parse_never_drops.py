@@ -147,14 +147,24 @@ class TestsFlextLdifParseNeverDrops:
         result = ldif().parse_ldif(content, server_type=server_type)
         error = tm.fail(result)
         tm.that(error, has="rejected 2 of 4 records (2 entries parsed)")
-        rejected = (result.error_data or {})[c.Ldif.REJECTED_RECORDS]
+        expected = [
+            "LDIF line 4 | no dn line | No DN found in entry",
+            (
+                "LDIF line 8 | dn: cn=c,dc=example | Malformed LDIF line "
+                "without ':' separator: 'broken line'"
+            ),
+        ]
+        for line in expected:
+            tm.that(error, has=line)
         tm.that(
-            rejected,
-            eq=[
-                "LDIF line 4 | no dn line | No DN found in entry",
-                (
-                    "LDIF line 8 | dn: cn=c,dc=example | Malformed LDIF line "
-                    "without ':' separator: 'broken line'"
-                ),
-            ],
+            (result.error_data or {}).get(c.Ldif.REJECTED_RECORDS),
+            eq=expected,
         )
+
+    @staticmethod
+    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
+    def test_dn_key_with_surrounding_whitespace_is_reported(server_type: str) -> None:
+        """A rejected record's DN line is found even when its key is padded."""
+        content = "dn : cn=pad,dc=example\nbroken line\n"
+        error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
+        tm.that(error, has="LDIF line 2 | dn : cn=pad,dc=example | ")
