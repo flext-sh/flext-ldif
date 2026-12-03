@@ -125,9 +125,11 @@ result = (
     .parse_string("dn: cn=test,dc=example,dc=com\ncn: test\n")
     .flat_map(
         lambda response: ldif.validate_entries(response).flat_map(
-            lambda report: r[p.Ldif.ParseResponse].ok(response)
-            if report.valid
-            else r[p.Ldif.ParseResponse].fail("; ".join(report.errors)),
+            lambda report: (
+                r[p.Ldif.ParseResponse].ok(response)
+                if report.valid
+                else r[p.Ldif.ParseResponse].fail("; ".join(report.errors))
+            ),
         ),
     )
     .map(lambda response: response.entries)

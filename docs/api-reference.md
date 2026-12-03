@@ -71,11 +71,11 @@ else:
 
 ## Writing
 
-| Method                                                                  | Returns                         |
-| ----------------------------------------------------------------------- | ------------------------------- |
-| `write_to_string(entries, server_type=None, format_options=None)`         | `p.Result[str]`                 |
+| Method                                                                     | Returns                          |
+| -------------------------------------------------------------------------- | -------------------------------- |
+| `write_to_string(entries, server_type=None, format_options=None)`          | `p.Result[str]`                  |
 | `write_ldif_file(entries, path, *, server_type=None, format_options=None)` | `p.Result[p.Ldif.WriteResponse]` |
-| `write(entries, *, server_type=None, format_options=None)`                | `p.Result[p.Ldif.WriteResponse]` |
+| `write(entries, *, server_type=None, format_options=None)`                 | `p.Result[p.Ldif.WriteResponse]` |
 
 Each accepts a sequence of entries or a `ParseResponse`:
 

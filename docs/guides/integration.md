@@ -33,16 +33,14 @@ from flext_ldif import ldif, p, r
 
 def count_valid_entries(content: str) -> p.Result[int]:
     """Parse, validate and count the entries of an LDIF document."""
-    return (
-        ldif
-        .parse_string(content)
-        .flat_map(
-            lambda response: ldif.validate_entries(response).flat_map(
-                lambda report: r[int].ok(len(response.entries))
+    return ldif.parse_string(content).flat_map(
+        lambda response: ldif.validate_entries(response).flat_map(
+            lambda report: (
+                r[int].ok(len(response.entries))
                 if report.valid
-                else r[int].fail("; ".join(report.errors)),
+                else r[int].fail("; ".join(report.errors))
             ),
-        )
+        ),
     )
 ```
 
@@ -92,9 +90,11 @@ class DirectoryExportReader:
     def read(self, path: Path) -> p.Result[p.Ldif.ParseResponse]:
         return self._ldif.parse_ldif_file(path).flat_map(
             lambda response: self._ldif.validate_entries(response).flat_map(
-                lambda report: r[p.Ldif.ParseResponse].ok(response)
-                if report.valid
-                else r[p.Ldif.ParseResponse].fail("; ".join(report.errors)),
+                lambda report: (
+                    r[p.Ldif.ParseResponse].ok(response)
+                    if report.valid
+                    else r[p.Ldif.ParseResponse].fail("; ".join(report.errors))
+                ),
             ),
         )
 ```
