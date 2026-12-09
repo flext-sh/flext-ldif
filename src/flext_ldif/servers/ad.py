@@ -322,9 +322,10 @@ class FlextLdifServersAd(FlextLdifServersRfc):
             if not acl_data.raw_acl:
                 return r[str].fail("Active Directory ACL write requires raw_acl value")
             acl_attribute = FlextLdifServersAd.Constants.ACL_ATTRIBUTE_NAME
-            if acl_data.raw_acl:
-                return r[str].ok(f"{acl_attribute}: {acl_data.raw_acl}")
-            return r[str].ok(f"{acl_attribute}:")
+            attr_name, separator, _ = acl_data.raw_acl.partition(":")
+            if separator and attr_name.strip().lower() == acl_attribute.lower():
+                return r[str].ok(acl_data.raw_acl)
+            return r[str].ok(f"{acl_attribute}: {acl_data.raw_acl}")
 
     class Entry(FlextLdifServersRfcEntry):
         """Active Directory entry processing server."""

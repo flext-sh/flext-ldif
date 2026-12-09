@@ -55,9 +55,18 @@ class TestsFlextLdifParseNeverDrops:
             f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}\n"
             "dn: cn=a,dc=example\ncn: a\nbroken line\n"
         )
-        error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
+        result = ldif().parse_ldif(content, server_type=server_type)
+        error = tm.fail(result)
         tm.that(error, has="line 7")
         tm.that(error, has="broken line")
+        original = tm.instance(result.exception, ValueError)
+        tm.that(str(original), has="broken line")
+        tm.that(original.__traceback__, none=False)
+        tm.that(result.error_code, none=True)
+        tm.that(
+            (result.error_data or {}).get(c.Ldif.RECORD_LINE_INDEX),
+            eq=2,
+        )
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -160,6 +169,12 @@ class TestsFlextLdifParseNeverDrops:
             (result.error_data or {}).get(c.Ldif.REJECTED_RECORDS),
             eq=expected,
         )
+        tm.that(result.exception, none=True)
+        tm.that(result.error_code, none=True)
+        tm.that(
+            result.error_data,
+            eq={c.Ldif.REJECTED_RECORDS: expected},
+        )
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -185,3 +200,45 @@ class TestsFlextLdifParseNeverDrops:
         back = tm.ok(ldif().parse_ldif(written, server_type=server_type))
         parsed_dn = back.entries[0].dn
         tm.that(parsed_dn is not None and parsed_dn.value, eq=dn)
+
+    @staticmethod
+    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
+    def test_rejection_balance_preserves_the_first_causal_failure(
+        server_type: str,
+    ) -> None:
+        """Keep every rejection and the first original failure context."""
+        content = (
+            "dn: cn=a,dc=example\nfirst broken line\n\n"
+            "dn: cn=c,dc=example\nsecond broken line\n\n"
+            f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}"
+        )
+        result = ldif().parse_ldif(content, server_type=server_type)
+        error = tm.fail(result)
+        expected = [
+            (
+                "LDIF line 2 | dn: cn=a,dc=example | Malformed LDIF line "
+                "without ':' separator: 'first broken line'"
+            ),
+            (
+                "LDIF line 5 | dn: cn=c,dc=example | Malformed LDIF line "
+                "without ':' separator: 'second broken line'"
+            ),
+        ]
+        tm.that(
+            error,
+            eq="\n".join([
+                "LDIF parse rejected 2 of 3 records (1 entries parsed)",
+                *expected,
+            ]),
+        )
+        original = tm.instance(result.exception, ValueError)
+        tm.that(str(original), has="first broken line")
+        tm.that(original.__traceback__, none=False)
+        tm.that(result.error_code, none=True)
+        tm.that(
+            result.error_data,
+            eq={
+                c.Ldif.RECORD_LINE_INDEX: 1,
+                c.Ldif.REJECTED_RECORDS: expected,
+            },
+        )

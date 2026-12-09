@@ -40,9 +40,11 @@ class FlextLdifServersOudEntryParse(FlextLdifServersRfcEntry):
             return parsed_result
         processed_entries: MutableSequence[p.Ldif.Entry] = []
         rejected: MutableSequence[str] = []
+        failures: MutableSequence[p.Result[p.Ldif.Entry]] = []
         for parsed_entry in parsed_result.value:
             post_parse_result = self._hook_post_parse_entry(parsed_entry)
             if post_parse_result.failure:
+                failures.append(post_parse_result)
                 rejected.append(
                     f"dn: {parsed_entry.dn_str} | {post_parse_result.error}",
                 )
@@ -59,6 +61,7 @@ class FlextLdifServersOudEntryParse(FlextLdifServersRfcEntry):
                 original_attrs,
             )
             if finalize_result.failure:
+                failures.append(finalize_result)
                 rejected.append(
                     f"dn: {parsed_entry.dn_str} | {finalize_result.error}",
                 )
@@ -71,9 +74,16 @@ class FlextLdifServersOudEntryParse(FlextLdifServersRfcEntry):
             f"{len(parsed_result.value)} entries "
             f"({len(processed_entries)} entries kept)"
         )
+        failure = r[p.Ldif.Entry].accumulate_errors(*failures)
+        error_data: t.JsonDict = (
+            dict(failure.error_data) if failure.error_data is not None else {}
+        )
+        error_data[c.Ldif.REJECTED_RECORDS] = list(rejected)
         return r[MutableSequence[p.Ldif.Entry]].fail(
             "\n".join([balance, *rejected]),
-            error_data={c.Ldif.REJECTED_RECORDS: list(rejected)},
+            error_code=failure.error_code,
+            error_data=error_data,
+            exception=failure.exception,
         )
 
     def _hook_finalize_entry_parse(

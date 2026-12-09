@@ -150,11 +150,13 @@ class FlextLdifServersRfcEntry(
         records = u.Ldif.split_numbered_records(ldif_content)
         entries: MutableSequence[p.Ldif.Entry] = []
         rejected: MutableSequence[str] = []
+        failures: MutableSequence[p.Result[p.Ldif.Entry]] = []
         for record in records:
             result = self._parse_entry_from_lines([line for _, line in record])
             if result.success:
                 entries.append(result.value)
                 continue
+            failures.append(result)
             line_index = (result.error_data or {}).get(c.Ldif.RECORD_LINE_INDEX)
             offending = line_index if isinstance(line_index, int) else 0
             dn_line = next(
@@ -174,9 +176,16 @@ class FlextLdifServersRfcEntry(
             f"LDIF parse rejected {len(rejected)} of {len(records)} records "
             f"({len(entries)} entries parsed)"
         )
+        failure = r[p.Ldif.Entry].accumulate_errors(*failures)
+        error_data: t.JsonDict = (
+            dict(failure.error_data) if failure.error_data is not None else {}
+        )
+        error_data[c.Ldif.REJECTED_RECORDS] = list(rejected)
         return r[MutableSequence[p.Ldif.Entry]].fail(
             "\n".join([balance, *rejected]),
-            error_data={c.Ldif.REJECTED_RECORDS: list(rejected)},
+            error_code=failure.error_code,
+            error_data=error_data,
+            exception=failure.exception,
         )
 
 
