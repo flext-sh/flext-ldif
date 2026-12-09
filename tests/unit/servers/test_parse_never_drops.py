@@ -169,6 +169,12 @@ class TestsFlextLdifParseNeverDrops:
             (result.error_data or {}).get(c.Ldif.REJECTED_RECORDS),
             eq=expected,
         )
+        tm.that(result.exception, none=True)
+        tm.that(result.error_code, none=True)
+        tm.that(
+            result.error_data,
+            eq={c.Ldif.REJECTED_RECORDS: expected},
+        )
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
