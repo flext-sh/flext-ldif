@@ -83,12 +83,19 @@ the levels OID evaluates first still decide inside their region:
   subjects the right: elsewhere they hold no OUD grant and the default denies, as the
   OID's farther denial does (derived from the measured level precedence, V3–V5; the
   case itself is not yet measured);
+- otherwise the denial splits at the grant's node by the grant's filter: `(!(F))`
+  denies everyone and `(F)` denies everyone but the granted subjects; the enclosing
+  denial excludes the node with `target!=` and is placed again inside it. This is the
+  `targetfilter` form measured for the farther grant, applied at the grant's node; the
+  nearer case itself is not yet measured (V3–V5). A filtered entry-level grant, or an
+  add, has no measured split and fails;
 - an add denial already narrowed to two or more levels below the anchor that meets a
   nearer level becomes one `subordinate` add denial per current child of the anchor,
   placed again inside the child that holds the nearer level (E11: a child created
   later gets no denial).
 
-These forms were measured on OUD 14.1.2.1; any other overlap fails.
+These region and filter forms were measured on OUD 14.1.2.1 except where the
+text marks them as derived; any other overlap fails.
 
 ## 4. Emission
 

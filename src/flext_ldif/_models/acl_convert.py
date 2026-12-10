@@ -355,6 +355,10 @@ class FlextLdifModelsAclConvert:
             FlextLdifModelsAclConvert.AclBindLeaf,
             m.Field(description="Granted subject"),
         ]
+        target_filter: Annotated[
+            str | None,
+            m.Field(description="Parenthesized OID filter of the granting rule"),
+        ] = None
 
     class AciStatement(m.FrozenModel):
         """One OUD ACI value placed on one entry."""

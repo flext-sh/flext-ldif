@@ -428,6 +428,11 @@ class FlextLdifProtocolsAclConvert:
             """Granted subject."""
             ...
 
+        @property
+        def target_filter(self) -> str | None:
+            """Parenthesized OID filter of the granting rule."""
+            ...
+
     @runtime_checkable
     class AciStatement(FlextCliProtocols.BaseModel, Protocol):
         """Structural data contract projected from the owning model."""

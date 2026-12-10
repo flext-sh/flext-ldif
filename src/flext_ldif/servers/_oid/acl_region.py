@@ -328,13 +328,16 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         self,
         decision: p.Ldif.AclDecision,
         region: p.Ldif.AclRegion,
+        handled: frozenset[tuple[str, str, int]] = frozenset(),
     ) -> p.Result[list[p.Ldif.AclNearerGrant]]:
         """Return the nearer levels' grants of the right inside the region.
 
-        An entry-level denial decides first, so nothing is nearer to it.
+        An entry-level denial decides first, so nothing is nearer to it. A
+        rule in ``handled`` is already encoded in the decision's
+        ``targetfilter`` by the filter split, so it is skipped.
 
         Returns:
-            The conflicting grants, or the failure of a filtered or partial one.
+            The conflicting grants, or the failure of a partial one.
 
         """
         result = r[list[p.Ldif.AclNearerGrant]]
@@ -343,6 +346,8 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             return result.ok(found)
         for key, level in self.nearer_levels(decision, region):
             for nearer in self.rules_at(key, level):
+                if (nearer.key, nearer.level, nearer.index) in handled:
+                    continue
                 grant = self.conflicting(decision, nearer)
                 if grant.failure:
                     return result.from_failure(grant)
@@ -351,6 +356,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
                         "key": key,
                         "level": level,
                         "leaf": leaf,
+                        "target_filter": nearer.target_filter,
                     })
                     for leaf in grant.value
                 )
@@ -360,12 +366,15 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         self,
         decision: p.Ldif.AclDecision,
         region: p.Ldif.AclRegion,
+        handled: frozenset[tuple[str, str, int]] = frozenset(),
     ) -> list[p.Ldif.AclDecision]:
         """Split a denial's attributes where a nearer grant covers only part.
 
         Each part is then either inside or outside every nearer grant of the
         right, so the nearer level decides its own attributes and the denial
-        stays whole on the others (R6b decides per attribute).
+        stays whole on the others (R6b decides per attribute). A rule in
+        ``handled`` is already encoded by the filter split, so it does not
+        split the attributes again.
 
         Returns:
             The denial itself, or one denial per attribute part.
@@ -378,6 +387,8 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         parts = [decision.form.attrs]
         for key, level in self.nearer_levels(decision, region):
             for nearer in self.rules_at(key, level):
+                if (nearer.key, nearer.level, nearer.index) in handled:
+                    continue
                 granted = self.effective_attrs(nearer)
                 if (
                     nearer.attrs is None
@@ -433,21 +444,16 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             )
         ]
 
-    def conflicting(
+    def leaf_grants(
         self,
         decision: p.Ldif.AclDecision,
         nearer: p.Ldif.AclLevelRule,
     ) -> p.Result[list[p.Ldif.AclBindLeaf]]:
-        """Return the grant leaves of one nearer rule the denial would override.
-
-        A filtered grant grants only where its filter matches, so its subjects
-        leave the whole denial when no farther ACP grants them the right
-        (``safe_globally``): elsewhere they hold no OUD grant, and the OID
-        decides by the denial or the default. Otherwise it fails. A grant on
-        part of the denied attributes is split off before (``attribute_parts``).
+        """Return the leaves of one nearer grant that meet the denial.
 
         Returns:
-            The leaves, or the failure for a filtered or partial grant.
+            The leaves, the empty list when the rule does not conflict, or
+            the failure of a partial attribute grant.
 
         """
         to_oud = FlextLdifServersOidAclToOud
@@ -474,21 +480,47 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
                 f"R5: {nearer.dn} grants {decision.resolution.right} on part of "
                 f"the attributes {rule.dn} denies; the attribute split has no rule",
             )
-        if nearer.target_filter is not None and not all(
-            self.safe_globally(decision, leaf) for leaf in leaves
+        return result.ok(leaves)
+
+    def conflicting(
+        self,
+        decision: p.Ldif.AclDecision,
+        nearer: p.Ldif.AclLevelRule,
+    ) -> p.Result[list[p.Ldif.AclBindLeaf]]:
+        """Return the grant leaves of one nearer rule the denial would override.
+
+        A filtered grant grants only where its filter matches: its subjects
+        leave the whole denial when no farther ACP grants them the right
+        (``safe_globally``), and the denial splits by the filter otherwise
+        (``filter_split``). A grant on part of the denied attributes is split
+        off before (``attribute_parts``).
+
+        Returns:
+            The leaves, or the failure for a partial grant.
+
+        """
+        result = r[list[p.Ldif.AclBindLeaf]]
+        leaves = self.leaf_grants(decision, nearer)
+        if leaves.failure:
+            return result.from_failure(leaves)
+        if (
+            nearer.target_filter is not None
+            and nearer.level != c.Ldif.AclConvertType.ORCLACI.value
+            and not all(self.safe_globally(decision, leaf) for leaf in leaves.value)
         ):
             return result.fail(
-                f"R5: filtered grant of {decision.resolution.right} at "
-                f"{nearer.dn} inside the denial of {rule.dn}, and a farther ACP "
-                "grants the right to its subjects; no rule covers it",
+                f"R5: filtered entry-level grant of {decision.resolution.right} "
+                f"at {nearer.dn} inside the denial of {decision.rule.dn}, and a "
+                "farther ACP grants the right to its subjects; no measured form "
+                "covers it",
             )
         if self.leaves_out(nearer, decision.resolution.right):
             return result.fail(
                 f"R5: grant of {decision.resolution.right} to * at {nearer.dn} "
-                f"leaves specific subjects to the denial of {rule.dn}; no rule "
-                "covers it",
+                f"leaves specific subjects to the denial of {decision.rule.dn}; "
+                "no rule covers it",
             )
-        return result.ok(leaves)
+        return result.ok(leaves.value)
 
     def safe_globally(
         self,
@@ -523,6 +555,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         self,
         decision: p.Ldif.AclDecision,
         region: p.Ldif.AclRegion,
+        handled: frozenset[tuple[str, str, int]] = frozenset(),
     ) -> p.Result[list[p.Ldif.AciStatement]]:
         """R5 region: place a denial so that nearer grants still decide.
 
@@ -531,14 +564,15 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
 
         """
         return r.traverse(
-            self.attribute_parts(decision, region),
-            lambda part: self.place_part(part, region),
+            self.attribute_parts(decision, region, handled),
+            lambda part: self.place_part(part, region, handled),
         ).map(lambda placed: [item for group in placed for item in group])
 
     def place_part(
         self,
         decision: p.Ldif.AclDecision,
         region: p.Ldif.AclRegion,
+        handled: frozenset[tuple[str, str, int]] = frozenset(),
     ) -> p.Result[list[p.Ldif.AciStatement]]:
         """Place a denial whose attributes no nearer grant covers in part.
 
@@ -547,22 +581,41 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
 
         """
         result = r[list[p.Ldif.AciStatement]]
-        conflicts = self.nearer_grants(decision, region)
+        filtered = self.filter_split(decision, region, handled)
+        if filtered is not None:
+            return filtered
+        conflicts = self.nearer_grants(decision, region, handled)
         if conflicts.failure:
             return result.from_failure(conflicts)
         if not conflicts.value:
             return result.ok([self.statement(decision, region)])
+        return self.place_widened(decision, region, conflicts.value, handled)
+
+    def place_widened(
+        self,
+        decision: p.Ldif.AclDecision,
+        region: p.Ldif.AclRegion,
+        conflicts: list[p.Ldif.AclNearerGrant],
+        handled: frozenset[tuple[str, str, int]],
+    ) -> p.Result[list[p.Ldif.AciStatement]]:
+        """Exclude the globally safe leaves, then split the rest of the region.
+
+        Returns:
+            The placed statements, or the region failure naming the levels.
+
+        """
+        result = r[list[p.Ldif.AciStatement]]
         widened = self.widen(
             decision,
             [
                 grant.leaf
-                for grant in conflicts.value
+                for grant in conflicts
                 if self.safe_globally(decision, grant.leaf)
             ],
         )
         if widened is None:
             return result.ok([])
-        remaining = self.nearer_grants(widened, region)
+        remaining = self.nearer_grants(widened, region, handled)
         if remaining.failure:
             return result.from_failure(remaining)
         if not remaining.value:
@@ -575,17 +628,214 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         )
         return (
             self.split_by_child(
-                widened, region, sorted({grant.key for grant in remaining.value})
+                widened,
+                region,
+                sorted({grant.key for grant in remaining.value}),
+                handled,
             )
             if deep_add
-            else self.split_region(widened, region, remaining.value)
+            else self.split_region(widened, region, remaining.value, handled)
         )
+
+    def filter_split(
+        self,
+        decision: p.Ldif.AclDecision,
+        region: p.Ldif.AclRegion,
+        handled: frozenset[tuple[str, str, int]],
+    ) -> p.Result[list[p.Ldif.AciStatement]] | None:
+        """R5 complement split by a nearer filtered grant at the region anchor.
+
+        A filtered grant grants the right only where its filter matches. Its
+        subjects leave the whole denial when no farther ACP grants them the
+        right (``safe_globally``); otherwise the denial splits by the filter:
+        outside it everyone is denied, inside it everyone but the granted
+        subjects. The measured OUD form is the ``targetfilter`` pair (see
+        ``docs/specs/oid-oud-acl-conversion.md``, R5).
+
+        Returns:
+            The split statements, ``None`` when no rule needs the split, or
+            the failure of a partial grant.
+
+        """
+        matched = self.filter_rules(decision, region, handled)
+        if matched.failure:
+            return r[list[p.Ldif.AciStatement]].from_failure(matched)
+        identity, groups = matched.value
+        if not groups:
+            return None
+        return self.filter_branches(
+            decision, region, handled | frozenset(identity), groups
+        )
+
+    def filter_rules(
+        self,
+        decision: p.Ldif.AclDecision,
+        region: p.Ldif.AclRegion,
+        handled: frozenset[tuple[str, str, int]],
+    ) -> p.Result[
+        tuple[set[tuple[str, str, int]], dict[str, list[p.Ldif.AclBindLeaf]]]
+    ]:
+        """Return the unsafe filtered rules at the anchor, grouped by filter.
+
+        Returns:
+            The rule identities and their leaves by filter, or the failure of
+            a partial or ``*`` grant.
+
+        """
+        result = r[
+            tuple[set[tuple[str, str, int]], dict[str, list[p.Ldif.AclBindLeaf]]]
+        ]
+        constants = FlextLdifConstantsServersOid
+        acp = c.Ldif.AclConvertType.ORCLACI.value
+        right = decision.resolution.right
+        identities: set[tuple[str, str, int]] = set()
+        groups: dict[str, list[p.Ldif.AclBindLeaf]] = {}
+        for key, level in self.nearer_levels(decision, region):
+            if key != region.anchor:
+                continue
+            for nearer in self.rules_at(key, level):
+                identity = (nearer.key, nearer.level, nearer.index)
+                if (
+                    identity in handled
+                    or nearer.level != acp
+                    or nearer.target_filter is None
+                ):
+                    continue
+                leaves = self.leaf_grants(decision, nearer)
+                if leaves.failure:
+                    return result.from_failure(leaves)
+                if not leaves.value or all(
+                    self.safe_globally(decision, leaf) for leaf in leaves.value
+                ):
+                    continue
+                if self.leaves_out(nearer, right):
+                    return result.fail(
+                        f"R5: grant of {right} to * at {nearer.dn} leaves "
+                        f"specific subjects to the denial of {decision.rule.dn}; "
+                        "no rule covers it",
+                    )
+                if right == constants.ACL_RIGHT_ADD:
+                    return result.fail(
+                        f"R5: filtered grant of add at {nearer.dn} inside the "
+                        f"denial of {decision.rule.dn}, and a farther ACP grants "
+                        "the right to its subjects; no measured form covers it",
+                    )
+                groups.setdefault(nearer.target_filter, []).extend(leaves.value)
+                identities.add(identity)
+        if len(groups) > constants.ACL_OVERRIDE_FILTER_CLASSES_MAX:
+            return result.fail(
+                f"R5: {len(groups)} different filters lift the denial of "
+                f"{decision.rule.dn}; no measured form covers more than "
+                f"{constants.ACL_OVERRIDE_FILTER_CLASSES_MAX}",
+            )
+        return result.ok((identities, groups))
+
+    def filter_branches(
+        self,
+        decision: p.Ldif.AclDecision,
+        region: p.Ldif.AclRegion,
+        handled: frozenset[tuple[str, str, int]],
+        groups: dict[str, list[p.Ldif.AclBindLeaf]],
+    ) -> p.Result[list[p.Ldif.AciStatement]]:
+        """Place one denial per truth assignment of the anchor's filters.
+
+        Returns:
+            The split statements, or the failure of a branch.
+
+        """
+        result = r[list[p.Ldif.AciStatement]]
+        matchers = sorted(groups.items())
+        own = decision.form.targetfilter
+        statements: list[p.Ldif.AciStatement] = []
+        for mask in range(1 << len(matchers)):
+            lifted = self.filter_lift(decision, matchers, mask)
+            if lifted is None:
+                continue
+            terms = [
+                matcher if mask >> index & 1 else f"(!{matcher})"
+                for index, (matcher, _) in enumerate(matchers)
+            ]
+            every = [*([] if own is None else [own]), *terms]
+            targetfilter = every[0] if len(every) == 1 else f"(&{''.join(every)})"
+            branch = lifted.model_copy(
+                update={
+                    "form": lifted.form.model_copy(
+                        update={"targetfilter": targetfilter},
+                    ),
+                },
+            )
+            placed = self.place(branch, region, handled)
+            if placed.failure:
+                return placed
+            statements.extend(placed.value)
+        return result.ok(statements)
+
+    def filter_lift(
+        self,
+        decision: p.Ldif.AclDecision,
+        matchers: list[tuple[str, list[p.Ldif.AclBindLeaf]]],
+        mask: int,
+    ) -> p.Ldif.AclDecision | None:
+        """Exclude the leaves of every filter the branch matches.
+
+        Returns:
+            The lifted decision, or ``None`` when nothing is left.
+
+        """
+        lifted = decision
+        for index, (_, leaves) in enumerate(matchers):
+            if not mask >> index & 1:
+                continue
+            excluded = self.widen(lifted, leaves)
+            if excluded is None:
+                return None
+            lifted = excluded
+        return lifted
+
+    @staticmethod
+    def maximal_boundaries(
+        subtrees: Sequence[str],
+        conflicts: list[p.Ldif.AclNearerGrant],
+    ) -> list[str]:
+        """Return the outermost nodes that must anchor the region split.
+
+        A deeper unfiltered ACP wins over the ones above it, so only the
+        deepest subtree matters; a filtered ACP anywhere on the path splits
+        first at its own node, so it also bounds the region even above a
+        deeper unfiltered ACP.
+
+        Returns:
+            The boundary keys that are not below another boundary.
+
+        """
+        to_oud = FlextLdifServersOidAclToOud
+        deepest = [
+            key
+            for key in subtrees
+            if not any(
+                other != key and to_oud.is_ancestor_or_self(other, key)
+                for other in subtrees
+            )
+        ]
+        filtered = sorted({
+            grant.key for grant in conflicts if grant.target_filter is not None
+        })
+        boundaries = sorted({*deepest, *filtered})
+        return [
+            key
+            for key in boundaries
+            if not any(
+                other != key and to_oud.is_ancestor_or_self(other, key)
+                for other in boundaries
+            )
+        ]
 
     def split_region(
         self,
         decision: p.Ldif.AclDecision,
         region: p.Ldif.AclRegion,
         conflicts: list[p.Ldif.AclNearerGrant],
+        handled: frozenset[tuple[str, str, int]] = frozenset(),
     ) -> p.Result[list[p.Ldif.AciStatement]]:
         """R5 region split with the measured OUD forms.
 
@@ -599,20 +849,13 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         keys = sorted({grant.key for grant in conflicts})
         if region.anchor in keys:
             at_anchor = [grant for grant in conflicts if grant.key == region.anchor]
-            return self.split_at_anchor(decision, region, at_anchor)
+            return self.split_at_anchor(decision, region, at_anchor, handled)
         subtrees = [
             key
             for key in keys
             if any(grant.key == key and grant.level == acp for grant in conflicts)
         ]
-        maximal = [
-            key
-            for key in subtrees
-            if not any(
-                other != key and to_oud.is_ancestor_or_self(other, key)
-                for other in subtrees
-            )
-        ]
+        maximal = self.maximal_boundaries(subtrees, conflicts)
         points = [
             key
             for key in keys
@@ -622,7 +865,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         is_add = decision.resolution.right == constants.ACL_RIGHT_ADD
         targeted = bool(region.target) or region.scope == constants.AclScope.DEPTH_TWO
         if len(maximal) > 1 and not targeted and not is_add:
-            return self.split_by_child(decision, region, keys)
+            return self.split_by_child(decision, region, keys, handled)
         if len(maximal) > 1 or (maximal and targeted) or (points and is_add):
             return r[list[p.Ldif.AciStatement]].fail(
                 f"R5: denial of {decision.resolution.right} at {decision.rule.dn} "
@@ -650,7 +893,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
                 *statements,
             ])
         at_node = [grant for grant in conflicts if grant.key == maximal[0]]
-        below = self.split_below(outside, region, at_node)
+        below = self.split_below(outside, region, at_node, handled)
         if below.failure:
             return below
         return r[list[p.Ldif.AciStatement]].ok([*below.value, *statements])
@@ -660,6 +903,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         decision: p.Ldif.AclDecision,
         region: p.Ldif.AclRegion,
         keys: Sequence[str],
+        handled: frozenset[tuple[str, str, int]] = frozenset(),
     ) -> p.Result[list[p.Ldif.AciStatement]]:
         """E11 (operator decision "Split by child"): one denial per current child.
 
@@ -722,10 +966,13 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             grants = self.acp_grants_at(decision, child)
             if grants.failure:
                 return result.from_failure(grants)
-            pushed = self.widen(decision, grants.value)
+            pushed = self.widen(
+                decision,
+                [leaf for leaf, filtered in grants.value if not filtered],
+            )
             if pushed is None:
                 continue
-            inner = self.place(pushed, child_region)
+            inner = self.place(pushed, child_region, handled)
             if inner.failure:
                 return inner
             statements.extend(inner.value)
@@ -747,15 +994,21 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         self,
         decision: p.Ldif.AclDecision,
         key: str,
-    ) -> p.Result[list[p.Ldif.AclBindLeaf]]:
-        """Return the subjects the ACP at ``key`` grants the decision's right to."""
-        leaves: list[p.Ldif.AclBindLeaf] = []
+    ) -> p.Result[list[tuple[p.Ldif.AclBindLeaf, bool]]]:
+        """Return the ACP leaves at ``key`` and whether the rule is filtered.
+
+        A filtered leaf is encoded by ``filter_split`` at the node, so the
+        caller excludes only the unfiltered ones before placing it again.
+        """
+        leaves: list[tuple[p.Ldif.AclBindLeaf, bool]] = []
         for nearer in self.rules_at(key, c.Ldif.AclConvertType.ORCLACI.value):
             granted = self.conflicting(decision, nearer)
             if granted.failure:
-                return r[list[p.Ldif.AclBindLeaf]].from_failure(granted)
-            leaves.extend(granted.value)
-        return r[list[p.Ldif.AclBindLeaf]].ok(leaves)
+                return r[list[tuple[p.Ldif.AclBindLeaf, bool]]].from_failure(granted)
+            leaves.extend(
+                (leaf, nearer.target_filter is not None) for leaf in granted.value
+            )
+        return r[list[tuple[p.Ldif.AclBindLeaf, bool]]].ok(leaves)
 
     def without_entries(
         self,
@@ -789,6 +1042,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         decision: p.Ldif.AclDecision,
         region: p.Ldif.AclRegion,
         at_node: list[p.Ldif.AclNearerGrant],
+        handled: frozenset[tuple[str, str, int]] = frozenset(),
     ) -> p.Result[list[p.Ldif.AciStatement]]:
         """The anchor's own entry-level ACI decides first (base or onelevel).
 
@@ -811,7 +1065,9 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             if is_add
             else (constants.AclScope.SUBORDINATE, constants.AclScope.BASE)
         )
-        inner = self.place(decision, region.model_copy(update={"scope": inner_scope}))
+        inner = self.place(
+            decision, region.model_copy(update={"scope": inner_scope}), handled
+        )
         if inner.failure:
             return inner
         entry = c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
@@ -831,12 +1087,14 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         decision: p.Ldif.AclDecision,
         region: p.Ldif.AclRegion,
         at_node: list[p.Ldif.AclNearerGrant],
+        handled: frozenset[tuple[str, str, int]] = frozenset(),
     ) -> p.Result[list[p.Ldif.AciStatement]]:
         """A nearer ACP below the anchor: exclude its region, then push down.
 
         The anchor statement excludes the node with ``target!=`` (its
         subtree, or its descendants for add); the denial is placed again at
-        the node without the subjects the node's ACP grants.
+        the node without the subjects the node's unfiltered ACP grants. A
+        filtered grant is split by its filter at the node (``filter_split``).
 
         Returns:
             The anchor statement plus the pushed placement.
@@ -858,7 +1116,11 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         )
         pushed = self.widen(
             decision,
-            [grant.leaf for grant in at_node if grant.level == acp],
+            [
+                grant.leaf
+                for grant in at_node
+                if grant.level == acp and grant.target_filter is None
+            ],
         )
         if pushed is None:
             return r[list[p.Ldif.AciStatement]].ok([anchor_statement])
@@ -868,6 +1130,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
                 anchor=node,
                 scope=constants.AclScope.SUBORDINATE if is_add else None,
             ),
+            handled,
         )
         if inner.failure:
             return inner
