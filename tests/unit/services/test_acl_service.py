@@ -12,8 +12,8 @@ from collections import UserDict
 from tests import c, m, p, t, tm, u
 
 
-class TestsFlextLdifAclService:
-    """Cover ACL behavior through the public ldif facade."""
+class TestsFlextLdifAclAdService:
+    """Cover AD ACL behavior through the public ldif facade."""
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -48,6 +48,10 @@ class TestsFlextLdifAclService:
         acl = tm.ok(api.parse_acl_string(sddl, server_type=server_type))
         writer = tm.ok(api.acl(server_type))
         tm.that(tm.ok(writer.write(acl)), eq=f"nTSecurityDescriptor: {sddl}")
+
+
+class TestsFlextLdifAclService:
+    """Cover ACL behavior through the public ldif facade."""
 
     @staticmethod
     def test_parse_openldap1_constructs_permission_values(
