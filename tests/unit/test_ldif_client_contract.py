@@ -16,6 +16,7 @@ class TestsFlextLdifClientContract:
     """The public facade structurally satisfies ``p.Ldif.LdifClient``."""
 
     @staticmethod
+    @c.Tests.MARK.slow
     def test_uppercase_namespace_reads_existing_nested_environment_keys() -> None:
         """Existing environment keys configure the actual uppercase settings field."""
         encoding = "latin-1"
