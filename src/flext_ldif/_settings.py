@@ -19,6 +19,7 @@ from typing import Annotated, ClassVar
 
 from flext_cli import FlextCliSettings
 from flext_core import FlextSettings, m, t
+from pydantic_settings import SettingsConfigDict
 
 
 class FlextLdifSettings(FlextCliSettings, FlextSettings):
@@ -36,7 +37,7 @@ class FlextLdifSettings(FlextCliSettings, FlextSettings):
             m.Field(description="Enable strict LDIF validation rules"),
         ] = True
 
-    model_config: ClassVar[t.SettingsConfigDict] = m.SettingsConfigDict(
+    model_config: ClassVar[t.SettingsConfigDict] = SettingsConfigDict(
         env_prefix="FLEXT_LDIF_",
         extra="ignore",
     )
