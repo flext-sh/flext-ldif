@@ -33,7 +33,7 @@ class TestsFlextLdifClientContract:
                         "client.settings.Ldif.ldif_strict_validation)"
                     ),
                 ),
-                options=m.Cli.ProcessOptions(
+                m.Cli.RunRequest(
                     env={
                         "FLEXT_LDIF_LDIF__LDIF_ENCODING": encoding,
                         "FLEXT_LDIF_LDIF__LDIF_STRICT_VALIDATION": (
