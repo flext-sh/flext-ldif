@@ -13,8 +13,6 @@
   "files.autoSave": "afterDelay",
   "files.exclude": {
     "**/*.bak": true,
-    "**/*.bkp": true,
-    "**/*.bkp.*": true,
     "**/*.egg-info": true,
     "**/*.orig": true,
     "**/*.rej": true,
@@ -22,7 +20,6 @@
     "**/.archive": true,
     "**/.beads": true,
     "**/.benchmarks": true,
-    "**/.bkp": true,
     "**/.cache": true,
     "**/.dolt": true,
     "**/.dolt_dropped_databases": true,
@@ -61,8 +58,6 @@
   },
   "files.watcherExclude": {
     "**/*.bak": true,
-    "**/*.bkp": true,
-    "**/*.bkp.*": true,
     "**/*.egg-info/**": true,
     "**/*.orig": true,
     "**/*.rej": true,
@@ -70,7 +65,6 @@
     "**/.archive/**": true,
     "**/.beads/**": true,
     "**/.benchmarks/**": true,
-    "**/.bkp/**": true,
     "**/.cache/**": true,
     "**/.dolt/**": true,
     "**/.dolt_dropped_databases/**": true,
@@ -125,7 +119,7 @@
     "-m",
     "mypy"
   ],
-  "pyrefly.lspPath": "../.venv/bin/pyrefly",
+  "pyrefly.lspPath": "${workspaceFolder}/../.venv/bin/pyrefly",
   "python-envs.workspaceSearchPaths": [
     "./.venv"
   ],
@@ -190,8 +184,6 @@
   ],
   "search.exclude": {
     "**/*.bak": true,
-    "**/*.bkp": true,
-    "**/*.bkp.*": true,
     "**/*.egg-info": true,
     "**/*.orig": true,
     "**/*.rej": true,
@@ -199,7 +191,6 @@
     "**/.archive": true,
     "**/.beads": true,
     "**/.benchmarks": true,
-    "**/.bkp": true,
     "**/.cache": true,
     "**/.dolt": true,
     "**/.dolt_dropped_databases": true,
