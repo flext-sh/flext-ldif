@@ -240,6 +240,23 @@ class FlextLdifConstantsBase:
     SCHEMA_TRAILING_PAREN_RE: ClassVar[t.RegexPattern] = re.compile(r"\)\s*$")
     SCHEMA_LEADING_PAREN_RE: ClassVar[t.RegexPattern] = re.compile(r"^\s*\(")
     WHITESPACE_TRAILING_RE: ClassVar[t.RegexPattern] = re.compile(r"(\s+)$")
+    # Schema formatting analysis: field-order probes, in definition order.
+    SCHEMA_FIELD_ORDER_RE: ClassVar[Mapping[str, t.RegexPattern]] = MappingProxyType({
+        field_name: re.compile(field_pattern, re.IGNORECASE)
+        for field_name, field_pattern in (
+            ("OID", SCHEMA_OID_CAPTURE),
+            ("NAME", "NAME"),
+            ("DESC", "DESC"),
+            ("EQUALITY", "EQUALITY"),
+            ("SUBSTR", "SUBSTR"),
+            ("ORDERING", "ORDERING"),
+            ("SYNTAX", "SYNTAX"),
+            ("SUP", "SUP"),
+            ("SINGLE-VALUE", "SINGLE-VALUE"),
+            ("OBSOLETE", "OBSOLETE"),
+            ("X-ORIGIN", "X-ORIGIN"),
+        )
+    })
     WHITESPACE_LEADING_RE: ClassVar[t.RegexPattern] = re.compile(r"(\s*)")
     OID_CAPTURE_NUMERIC_RE: ClassVar[t.RegexPattern] = re.compile(
         r"\(\s*([0-9.]+)(\s*)",
