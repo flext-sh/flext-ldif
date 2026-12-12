@@ -18,21 +18,10 @@ if TYPE_CHECKING:
     from flext_ldif._utilities._validation.rfc import FlextLdifUtilitiesValidationRfc
 
 
-__all__: tuple[str, ...] = (
-    "FlextLdifUtilitiesValidationLdifValue",
-    "FlextLdifUtilitiesValidationRfc",
-)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesValidationLdifValue": ".ldif_value",
+    "FlextLdifUtilitiesValidationRfc": ".rfc",
+}
+__all__ = ("FlextLdifUtilitiesValidationLdifValue", "FlextLdifUtilitiesValidationRfc")
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesValidationLdifValue": ".ldif_value",
-        "FlextLdifUtilitiesValidationRfc": ".rfc",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesValidationLdifValue",
-        "FlextLdifUtilitiesValidationRfc",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

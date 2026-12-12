@@ -24,7 +24,19 @@ if TYPE_CHECKING:
     from flext_ldif._utilities._dn.validate import FlextLdifUtilitiesDNValidate
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesDNChars": ".chars",
+    "FlextLdifUtilitiesDNClean": ".clean",
+    "FlextLdifUtilitiesDNEscape": ".escape",
+    "FlextLdifUtilitiesDNHierarchy": ".hierarchy",
+    "FlextLdifUtilitiesDNNormalize": ".normalize",
+    "FlextLdifUtilitiesDNParse": ".parse",
+    "FlextLdifUtilitiesDNRdn": ".rdn",
+    "FlextLdifUtilitiesDNRebase": ".rebase",
+    "FlextLdifUtilitiesDNTransform": ".transform",
+    "FlextLdifUtilitiesDNValidate": ".validate",
+}
+__all__ = (
     "FlextLdifUtilitiesDNChars",
     "FlextLdifUtilitiesDNClean",
     "FlextLdifUtilitiesDNEscape",
@@ -37,32 +49,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifUtilitiesDNValidate",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesDNChars": ".chars",
-        "FlextLdifUtilitiesDNClean": ".clean",
-        "FlextLdifUtilitiesDNEscape": ".escape",
-        "FlextLdifUtilitiesDNHierarchy": ".hierarchy",
-        "FlextLdifUtilitiesDNNormalize": ".normalize",
-        "FlextLdifUtilitiesDNParse": ".parse",
-        "FlextLdifUtilitiesDNRdn": ".rdn",
-        "FlextLdifUtilitiesDNRebase": ".rebase",
-        "FlextLdifUtilitiesDNTransform": ".transform",
-        "FlextLdifUtilitiesDNValidate": ".validate",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesDNChars",
-        "FlextLdifUtilitiesDNClean",
-        "FlextLdifUtilitiesDNEscape",
-        "FlextLdifUtilitiesDNHierarchy",
-        "FlextLdifUtilitiesDNNormalize",
-        "FlextLdifUtilitiesDNParse",
-        "FlextLdifUtilitiesDNRdn",
-        "FlextLdifUtilitiesDNRebase",
-        "FlextLdifUtilitiesDNTransform",
-        "FlextLdifUtilitiesDNValidate",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
