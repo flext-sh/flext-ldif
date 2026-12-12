@@ -21,24 +21,31 @@ class TestsFlextLdifClientContract:
         """Existing environment keys configure the actual uppercase settings field."""
         encoding = "latin-1"
         result = tm.ok(
-            u.Cli.run((
-                sys.executable,
-                "-c",
+            u.Cli.run(
                 (
-                    "from flext_ldif import ldif, settings; "
-                    "client = ldif(); "
-                    "print(client.settings.Ldif is settings.Ldif, "
-                    "client.settings.Ldif.ldif_encoding, "
-                    "client.settings.Ldif.ldif_strict_validation)"
-                ),
-            ), m.Cli.RunRequest(**dict(m.Cli.ProcessOptions(
-                env={
-                    "FLEXT_LDIF_LDIF__LDIF_ENCODING": encoding,
-                    "FLEXT_LDIF_LDIF__LDIF_STRICT_VALIDATION": (
-                        c.ParserBooleanToken.FALSE
+                    sys.executable,
+                    "-c",
+                    (
+                        "from flext_ldif import ldif, settings; "
+                        "client = ldif(); "
+                        "print(client.settings.Ldif is settings.Ldif, "
+                        "client.settings.Ldif.ldif_encoding, "
+                        "client.settings.Ldif.ldif_strict_validation)"
                     ),
-                },
-            )))),
+                ),
+                m.Cli.RunRequest(
+                    **dict(
+                        m.Cli.ProcessOptions(
+                            env={
+                                "FLEXT_LDIF_LDIF__LDIF_ENCODING": encoding,
+                                "FLEXT_LDIF_LDIF__LDIF_STRICT_VALIDATION": (
+                                    c.ParserBooleanToken.FALSE
+                                ),
+                            },
+                        )
+                    )
+                ),
+            ),
         )
         tm.that(result.stdout, eq=f"True {encoding} False\n")
 
