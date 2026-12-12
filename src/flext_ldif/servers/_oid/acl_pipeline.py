@@ -71,11 +71,13 @@ class FlextLdifServersOidAclPipeline:
                         return result.from_failure(built)
                     level.append(built.value[0])
                     events.extend(built.value[1])
-                rules.extend(
+                merged, merge_events = (
                     FlextLdifServersOidAclAssemble.merge_identical_objects(
                         FlextLdifServersOidAclAssemble.append_to_all(level),
-                    ),
+                    )
                 )
+                rules.extend(merged)
+                events.extend(merge_events)
         render = FlextLdifServersOidAclRender(rules, suffix=suffix, directory=directory)
         emitted = render.emit()
         if emitted.failure:

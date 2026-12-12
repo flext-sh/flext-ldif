@@ -34,14 +34,27 @@ class FlextLdifServersOidAclAssemble:
     """Build the typed OID policy levels the OUD ACI emitter consumes."""
 
     @staticmethod
-    def _event(rule: str, dn: str, detail: str) -> p.Ldif.AclConversionEvent:
-        """Return one operator-review event."""
-        return m.Ldif.AclConversionEvent(rule=rule, dn=dn, detail=detail)
+    def _event(
+        rule: str,
+        detail: str,
+        *,
+        dn: str,
+        level: str,
+        index: int,
+    ) -> p.Ldif.AclConversionEvent:
+        """Return one operator-review event at its source ACL origin."""
+        return m.Ldif.AclConversionEvent(
+            rule=rule,
+            dn=dn,
+            detail=detail,
+            origin_level=level,
+            origin_index=index,
+        )
 
     @classmethod
     def _clause(
         cls,
-        dn: str,
+        origin: tuple[str, str, int],
         position: int,
         subject: p.Ldif.OidAclSubject,
         directory: p.Ldif.AclDirectory,
@@ -50,6 +63,7 @@ class FlextLdifServersOidAclAssemble:
     ) -> p.Result[tuple[p.Ldif.AclClause, tuple[p.Ldif.AclConversionEvent, ...]]]:
         """Convert one by-clause: its OUD subject and its OID rights.
 
+        ``origin`` is the source value's carrier DN, attribute and position.
         A subject that matches no OUD session (E4 ``guidattr``) cannot keep a
         denial, so a ``guidattr`` clause that denies fails; a ``SuperUser``
         clause is the inherent exception E8 (the OUD account bypasses ACIs).
@@ -59,6 +73,7 @@ class FlextLdifServersOidAclAssemble:
             The clause and its events, or the first failure.
 
         """
+        dn, level, index = origin
         constants = FlextLdifConstantsServersOid
         result = r[tuple[p.Ldif.AclClause, tuple[p.Ldif.AclConversionEvent, ...]]]
         where = dn or "<root DSE>"
@@ -94,20 +109,24 @@ class FlextLdifServersOidAclAssemble:
             events = (
                 cls._event(
                     outcome,
-                    dn,
                     f"clause {position} {subject.subject_type} "
                     f"{subject.value!r} matches no OUD session",
+                    dn=dn,
+                    level=level,
+                    index=index,
                 ),
             )
         elif bind_leaf.kind == constants.AclLeafKind.GROUPATTR:
             events = (
                 cls._event(
                     outcome,
-                    dn,
                     f"clause {position} groupattr=({subject.value}): OID honours "
                     "only the security groups the attribute names, OUD GROUPDN "
                     "honours every group; the spec records no exception for this "
                     "gap (operator review)",
+                    dn=dn,
+                    level=level,
+                    index=index,
                 ),
             )
         return result.ok((
@@ -162,15 +181,23 @@ class FlextLdifServersOidAclAssemble:
             events.append(
                 cls._event(
                     FlextLdifConstantsServersOid.AclRule.E3,
-                    dn,
                     "DenyGroupOverride also blocks the OID superuser; OUD "
                     "bypass-acl holders skip every ACI",
+                    dn=dn,
+                    level=level,
+                    index=index,
                 ),
             )
         is_entry = rule.target_type == c.Ldif.AclTargetType.ENTRY
         clauses: list[p.Ldif.AclClause] = []
         for position, subject in enumerate(rule.subjects, 1):
-            clause = cls._clause(dn, position, subject, directory, is_entry=is_entry)
+            clause = cls._clause(
+                (dn, level, index),
+                position,
+                subject,
+                directory,
+                is_entry=is_entry,
+            )
             if clause.failure:
                 return result.fail(clause.error or where)
             clauses.append(clause.value[0])
@@ -237,18 +264,21 @@ class FlextLdifServersOidAclAssemble:
             )
         return tuple(extended)
 
-    @staticmethod
+    @classmethod
     def merge_identical_objects(
+        cls,
         rules: Sequence[p.Ldif.AclLevelRule],
-    ) -> tuple[p.Ldif.AclLevelRule, ...]:
+    ) -> tuple[tuple[p.Ldif.AclLevelRule, ...], tuple[p.Ldif.AclConversionEvent, ...]]:
         """R6b: ACIs of one level with an identical object string are one ACI.
 
         The object is the target, the filter and the object keywords (OID-30
         §30.1.6.3). The merged clauses keep source order; under R6a the order
-        decides nothing, so the merge has a single result.
+        decides nothing, so the merge has a single result. Each merged value
+        after the first emits no statement of its own: an R6b event at its
+        origin names the position whose statements carry its clauses.
 
         Returns:
-            The merged rules in source order.
+            The merged rules in source order and the R6b events.
 
         """
         groups: dict[tuple[str, str | None], list[p.Ldif.AclLevelRule]] = {}
@@ -263,15 +293,17 @@ class FlextLdifServersOidAclAssemble:
             )
             groups.setdefault((identity, rule.target_filter), []).append(rule)
         merged: list[p.Ldif.AclLevelRule] = []
+        events: list[p.Ldif.AclConversionEvent] = []
         for members in groups.values():
             if len(members) == 1:
                 merged.append(members[0])
                 continue
             clauses = [clause for member in members for clause in member.clauses]
+            target = min(member.index for member in members)
             merged.append(
                 members[0].model_copy(
                     update={
-                        "index": min(member.index for member in members),
+                        "index": target,
                         "clauses": tuple(
                             clause.model_copy(update={"index": position})
                             for position, clause in enumerate(clauses, 1)
@@ -279,7 +311,23 @@ class FlextLdifServersOidAclAssemble:
                     },
                 ),
             )
-        return tuple(sorted(merged, key=lambda item: item.index))
+            events.extend(
+                cls._event(
+                    FlextLdifConstantsServersOid.AclRule.R6B,
+                    f"object identical to {member.level} position {target}: its "
+                    "clauses join that ACI, whose statements carry origin_index "
+                    f"{target}",
+                    dn=member.dn,
+                    level=member.level,
+                    index=member.index,
+                )
+                for member in members
+                if member.index != target
+            )
+        return (
+            tuple(sorted(merged, key=lambda item: item.index)),
+            tuple(sorted(events, key=lambda item: item.origin_index)),
+        )
 
     @staticmethod
     def resolve(
