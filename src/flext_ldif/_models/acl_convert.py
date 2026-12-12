@@ -408,6 +408,14 @@ class FlextLdifModelsAclConvert:
         rule: Annotated[str, m.Field(description="Rule or exception identifier")]
         dn: Annotated[str, m.Field(description="Source ACL carrier DN")]
         detail: Annotated[str, m.Field(description="What the rule decided")]
+        origin_level: Annotated[
+            str,
+            m.Field(description="Source ACL attribute"),
+        ]
+        origin_index: Annotated[
+            int,
+            m.Field(description="Source ACI position at its level"),
+        ]
 
     class AclDirectoryConversion(m.FrozenModel):
         """OID→OUD ACL conversion of a whole directory.
