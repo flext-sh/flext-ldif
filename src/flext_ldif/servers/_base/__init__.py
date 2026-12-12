@@ -37,7 +37,24 @@ if TYPE_CHECKING:
     from flext_ldif.servers._base.server_type import FlextLdifServersBaseMro
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifConstantsServersBase": ".server_constants",
+    "FlextLdifServerMethods": ".mixins",
+    "FlextLdifServersBaseEntry": ".entry",
+    "FlextLdifServersBaseExecuteParams": ".execute_params",
+    "FlextLdifServersBaseIo": ".server_io",
+    "FlextLdifServersBaseMro": ".server_type",
+    "FlextLdifServersBaseSchema": ".schema",
+    "FlextLdifServersBaseSchemaAcl": ".acl",
+    "FlextLdifServersBaseSchemaMetadata": ".schema_metadata",
+    "FlextLdifServersBaseSchemaValues": ".schema_values",
+    "FlextLdifServersDialectSchema": ".dialect_schema",
+    "FlextLdifServersEntryLineEmitter": ".entry_lines",
+    "FlextLdifServersEntryWriteBodyEmitter": ".entry_write_body",
+    "FlextLdifServersEntryWriteContext": ".entry_write",
+    "FlextLdifServersEntryWriteOptions": ".entry_write_options",
+}
+__all__ = (
     "FlextLdifConstantsServersBase",
     "FlextLdifServerMethods",
     "FlextLdifServersBaseEntry",
@@ -55,25 +72,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifServersEntryWriteOptions",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifConstantsServersBase": ".server_constants",
-        "FlextLdifServerMethods": ".mixins",
-        "FlextLdifServersBaseEntry": ".entry",
-        "FlextLdifServersBaseExecuteParams": ".execute_params",
-        "FlextLdifServersBaseIo": ".server_io",
-        "FlextLdifServersBaseMro": ".server_type",
-        "FlextLdifServersBaseSchema": ".schema",
-        "FlextLdifServersBaseSchemaAcl": ".acl",
-        "FlextLdifServersBaseSchemaMetadata": ".schema_metadata",
-        "FlextLdifServersBaseSchemaValues": ".schema_values",
-        "FlextLdifServersDialectSchema": ".dialect_schema",
-        "FlextLdifServersEntryLineEmitter": ".entry_lines",
-        "FlextLdifServersEntryWriteBodyEmitter": ".entry_write_body",
-        "FlextLdifServersEntryWriteContext": ".entry_write",
-        "FlextLdifServersEntryWriteOptions": ".entry_write_options",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

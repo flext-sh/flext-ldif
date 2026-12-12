@@ -21,7 +21,14 @@ if TYPE_CHECKING:
     from flext_ldif._utilities._parser.values import FlextLdifUtilitiesParserValues
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesParserMetadata": ".metadata",
+    "FlextLdifUtilitiesParserRecord": ".record",
+    "FlextLdifUtilitiesParserRecords": ".records",
+    "FlextLdifUtilitiesParserSchemaFields": ".schema_fields",
+    "FlextLdifUtilitiesParserValues": ".values",
+}
+__all__ = (
     "FlextLdifUtilitiesParserMetadata",
     "FlextLdifUtilitiesParserRecord",
     "FlextLdifUtilitiesParserRecords",
@@ -29,22 +36,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifUtilitiesParserValues",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesParserMetadata": ".metadata",
-        "FlextLdifUtilitiesParserRecord": ".record",
-        "FlextLdifUtilitiesParserRecords": ".records",
-        "FlextLdifUtilitiesParserSchemaFields": ".schema_fields",
-        "FlextLdifUtilitiesParserValues": ".values",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesParserMetadata",
-        "FlextLdifUtilitiesParserRecord",
-        "FlextLdifUtilitiesParserRecords",
-        "FlextLdifUtilitiesParserSchemaFields",
-        "FlextLdifUtilitiesParserValues",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

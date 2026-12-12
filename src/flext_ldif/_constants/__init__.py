@@ -26,7 +26,19 @@ if TYPE_CHECKING:
     from flext_ldif._constants.str_enums import FlextLdifConstantsStrEnums
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifConstantsAclConvert": ".acl_convert",
+    "FlextLdifConstantsAclConvertOud": ".base",
+    "FlextLdifConstantsBase": ".base",
+    "FlextLdifConstantsBaseParts": ".enums",
+    "FlextLdifConstantsEnums": ".base",
+    "FlextLdifConstantsServersBase": ".servers_base",
+    "FlextLdifConstantsServersOid": ".servers_oid",
+    "FlextLdifConstantsServersOud": ".servers_oud",
+    "FlextLdifConstantsServersRfc": ".servers_rfc",
+    "FlextLdifConstantsStrEnums": ".str_enums",
+}
+__all__ = (
     "FlextLdifConstantsAclConvert",
     "FlextLdifConstantsAclConvertOud",
     "FlextLdifConstantsBase",
@@ -39,30 +51,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifConstantsStrEnums",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifConstantsAclConvert": ".acl_convert",
-        "FlextLdifConstantsAclConvertOud": ".base",
-        "FlextLdifConstantsBase": ".base",
-        "FlextLdifConstantsBaseParts": ".enums",
-        "FlextLdifConstantsEnums": ".base",
-        "FlextLdifConstantsServersBase": ".servers_base",
-        "FlextLdifConstantsServersOid": ".servers_oid",
-        "FlextLdifConstantsServersOud": ".servers_oud",
-        "FlextLdifConstantsServersRfc": ".servers_rfc",
-        "FlextLdifConstantsStrEnums": ".str_enums",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifConstantsAclConvert",
-        "FlextLdifConstantsBase",
-        "FlextLdifConstantsBaseParts",
-        "FlextLdifConstantsServersBase",
-        "FlextLdifConstantsServersOid",
-        "FlextLdifConstantsServersOud",
-        "FlextLdifConstantsServersRfc",
-        "FlextLdifConstantsStrEnums",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
