@@ -68,7 +68,51 @@ if TYPE_CHECKING:
     from flext_ldif._protocols.values import FlextLdifProtocolsValues
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifLdifProtocolsGeneratedModelsAclEntryConversion": (
+        ".generated_models_ldif_aclentryconversion"
+    ),
+    "FlextLdifLdifProtocolsGeneratedModelsEntryDetectionMarkers": (
+        ".generated_models_ldif_entrydetectionmarkers"
+    ),
+    "FlextLdifLdifProtocolsGeneratedModelsEntryStatistics": (
+        ".generated_models_ldif_entrystatistics"
+    ),
+    "FlextLdifLdifProtocolsGeneratedModelsSchemaElement": (
+        ".generated_models_ldif_schemaelement"
+    ),
+    "FlextLdifLdifProtocolsGeneratedModelsServerMetadata": (
+        ".generated_models_ldif_servermetadata"
+    ),
+    "FlextLdifLdifProtocolsGeneratedModelsValidationMetadata": (
+        ".generated_models_ldif_validationmetadata"
+    ),
+    "FlextLdifProtocolsAclConvert": ".acl_convert",
+    "FlextLdifProtocolsBase": ".base",
+    "FlextLdifProtocolsClient": ".client",
+    "FlextLdifProtocolsCollections": ".collections",
+    "FlextLdifProtocolsComposite": ".composite",
+    "FlextLdifProtocolsDomain": ".domain",
+    "FlextLdifProtocolsDomainAcl": ".domain_acl",
+    "FlextLdifProtocolsDomainAttributes": ".domain_attributes",
+    "FlextLdifProtocolsDomainDn": ".domain_dn",
+    "FlextLdifProtocolsDomainEntry": ".domain_entry",
+    "FlextLdifProtocolsDomainEntryChange": ".domain_entry_change",
+    "FlextLdifProtocolsDomainEntryChangeValue": ".domain_entry_change_value",
+    "FlextLdifProtocolsDomainEntryControl": ".domain_entry_control",
+    "FlextLdifProtocolsDomainEntryStatistics": ".domain_entry_statistics",
+    "FlextLdifProtocolsDomainMetadata": ".domain_metadata",
+    "FlextLdifProtocolsDomainSchema": ".domain_schema",
+    "FlextLdifProtocolsElements": ".elements",
+    "FlextLdifProtocolsEvents": ".events",
+    "FlextLdifProtocolsLdap3": ".ldap3",
+    "FlextLdifProtocolsProcessing": ".processing",
+    "FlextLdifProtocolsResults": ".results",
+    "FlextLdifProtocolsResultsStatistics": ".results_statistics",
+    "FlextLdifProtocolsSettings": ".settings",
+    "FlextLdifProtocolsValues": ".values",
+}
+__all__ = (
     "FlextLdifLdifProtocolsGeneratedModelsAclEntryConversion",
     "FlextLdifLdifProtocolsGeneratedModelsEntryDetectionMarkers",
     "FlextLdifLdifProtocolsGeneratedModelsEntryStatistics",
@@ -101,77 +145,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifProtocolsValues",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifLdifProtocolsGeneratedModelsAclEntryConversion": (
-            ".generated_models_ldif_aclentryconversion"
-        ),
-        "FlextLdifLdifProtocolsGeneratedModelsEntryDetectionMarkers": (
-            ".generated_models_ldif_entrydetectionmarkers"
-        ),
-        "FlextLdifLdifProtocolsGeneratedModelsEntryStatistics": (
-            ".generated_models_ldif_entrystatistics"
-        ),
-        "FlextLdifLdifProtocolsGeneratedModelsSchemaElement": (
-            ".generated_models_ldif_schemaelement"
-        ),
-        "FlextLdifLdifProtocolsGeneratedModelsServerMetadata": (
-            ".generated_models_ldif_servermetadata"
-        ),
-        "FlextLdifLdifProtocolsGeneratedModelsValidationMetadata": (
-            ".generated_models_ldif_validationmetadata"
-        ),
-        "FlextLdifProtocolsAclConvert": ".acl_convert",
-        "FlextLdifProtocolsBase": ".base",
-        "FlextLdifProtocolsClient": ".client",
-        "FlextLdifProtocolsCollections": ".collections",
-        "FlextLdifProtocolsComposite": ".composite",
-        "FlextLdifProtocolsDomain": ".domain",
-        "FlextLdifProtocolsDomainAcl": ".domain_acl",
-        "FlextLdifProtocolsDomainAttributes": ".domain_attributes",
-        "FlextLdifProtocolsDomainDn": ".domain_dn",
-        "FlextLdifProtocolsDomainEntry": ".domain_entry",
-        "FlextLdifProtocolsDomainEntryChange": ".domain_entry_change",
-        "FlextLdifProtocolsDomainEntryChangeValue": ".domain_entry_change_value",
-        "FlextLdifProtocolsDomainEntryControl": ".domain_entry_control",
-        "FlextLdifProtocolsDomainEntryStatistics": ".domain_entry_statistics",
-        "FlextLdifProtocolsDomainMetadata": ".domain_metadata",
-        "FlextLdifProtocolsDomainSchema": ".domain_schema",
-        "FlextLdifProtocolsElements": ".elements",
-        "FlextLdifProtocolsEvents": ".events",
-        "FlextLdifProtocolsLdap3": ".ldap3",
-        "FlextLdifProtocolsProcessing": ".processing",
-        "FlextLdifProtocolsResults": ".results",
-        "FlextLdifProtocolsResultsStatistics": ".results_statistics",
-        "FlextLdifProtocolsSettings": ".settings",
-        "FlextLdifProtocolsValues": ".values",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifProtocolsAclConvert",
-        "FlextLdifProtocolsBase",
-        "FlextLdifProtocolsClient",
-        "FlextLdifProtocolsCollections",
-        "FlextLdifProtocolsComposite",
-        "FlextLdifProtocolsDomain",
-        "FlextLdifProtocolsDomainAcl",
-        "FlextLdifProtocolsDomainAttributes",
-        "FlextLdifProtocolsDomainDn",
-        "FlextLdifProtocolsDomainEntry",
-        "FlextLdifProtocolsDomainEntryChange",
-        "FlextLdifProtocolsDomainEntryChangeValue",
-        "FlextLdifProtocolsDomainEntryControl",
-        "FlextLdifProtocolsDomainEntryStatistics",
-        "FlextLdifProtocolsDomainMetadata",
-        "FlextLdifProtocolsDomainSchema",
-        "FlextLdifProtocolsElements",
-        "FlextLdifProtocolsEvents",
-        "FlextLdifProtocolsLdap3",
-        "FlextLdifProtocolsProcessing",
-        "FlextLdifProtocolsResults",
-        "FlextLdifProtocolsResultsStatistics",
-        "FlextLdifProtocolsSettings",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

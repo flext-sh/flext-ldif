@@ -18,21 +18,10 @@ if TYPE_CHECKING:
     from flext_ldif._utilities._transformers.dn import FlextLdifUtilitiesTransformersDn
 
 
-__all__: tuple[str, ...] = (
-    "FlextLdifUtilitiesTransformersAttrs",
-    "FlextLdifUtilitiesTransformersDn",
-)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesTransformersAttrs": ".attrs",
+    "FlextLdifUtilitiesTransformersDn": ".dn",
+}
+__all__ = ("FlextLdifUtilitiesTransformersAttrs", "FlextLdifUtilitiesTransformersDn")
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesTransformersAttrs": ".attrs",
-        "FlextLdifUtilitiesTransformersDn": ".dn",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesTransformersAttrs",
-        "FlextLdifUtilitiesTransformersDn",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

@@ -36,7 +36,30 @@ if TYPE_CHECKING:
     from flext_ldif.servers.tivoli import FlextLdifServersTivoli
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifConstantsServersOid": ".oid",
+    "FlextLdifServersAd": ".ad",
+    "FlextLdifServersApache": ".apache",
+    "FlextLdifServersBase": ".base",
+    "FlextLdifServersBaseSchema": ".base",
+    "FlextLdifServersDs389": ".ds389",
+    "FlextLdifServersNovell": ".novell",
+    "FlextLdifServersOid": ".oid",
+    "FlextLdifServersOidAclAssemble": ".oid",
+    "FlextLdifServersOidAclConvert": ".oid",
+    "FlextLdifServersOidAclPipeline": ".oid",
+    "FlextLdifServersOidAclRender": ".oid",
+    "FlextLdifServersOidAclToOud": ".oid",
+    "FlextLdifServersOidEntry": ".oid",
+    "FlextLdifServersOidSchema": ".oid",
+    "FlextLdifServersOpenldap": ".openldap",
+    "FlextLdifServersOpenldap1": ".openldap1",
+    "FlextLdifServersOpenldap1Entry": ".openldap1_entry",
+    "FlextLdifServersOud": ".oud",
+    "FlextLdifServersRfc": ".rfc",
+    "FlextLdifServersTivoli": ".tivoli",
+}
+__all__ = (
     "FlextLdifConstantsServersOid",
     "FlextLdifServersAd",
     "FlextLdifServersApache",
@@ -60,31 +83,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifServersTivoli",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifConstantsServersOid": ".oid",
-        "FlextLdifServersAd": ".ad",
-        "FlextLdifServersApache": ".apache",
-        "FlextLdifServersBase": ".base",
-        "FlextLdifServersBaseSchema": ".base",
-        "FlextLdifServersDs389": ".ds389",
-        "FlextLdifServersNovell": ".novell",
-        "FlextLdifServersOid": ".oid",
-        "FlextLdifServersOidAclAssemble": ".oid",
-        "FlextLdifServersOidAclConvert": ".oid",
-        "FlextLdifServersOidAclPipeline": ".oid",
-        "FlextLdifServersOidAclRender": ".oid",
-        "FlextLdifServersOidAclToOud": ".oid",
-        "FlextLdifServersOidEntry": ".oid",
-        "FlextLdifServersOidSchema": ".oid",
-        "FlextLdifServersOpenldap": ".openldap",
-        "FlextLdifServersOpenldap1": ".openldap1",
-        "FlextLdifServersOpenldap1Entry": ".openldap1_entry",
-        "FlextLdifServersOud": ".oud",
-        "FlextLdifServersRfc": ".rfc",
-        "FlextLdifServersTivoli": ".tivoli",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

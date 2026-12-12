@@ -15,12 +15,9 @@ if TYPE_CHECKING:
     from flext_ldif._utilities._oid.operations import FlextLdifUtilitiesOIDOperations
 
 
-__all__: tuple[str, ...] = ("FlextLdifUtilitiesOIDOperations",)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesOIDOperations": ".operations",
+}
+__all__ = ("FlextLdifUtilitiesOIDOperations",)
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextLdifUtilitiesOIDOperations": ".operations"},
-    public_exports=__all__,
-    deferred_members=("FlextLdifUtilitiesOIDOperations",),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
