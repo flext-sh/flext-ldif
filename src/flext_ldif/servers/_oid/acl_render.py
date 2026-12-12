@@ -42,9 +42,17 @@ from flext_ldif.servers._oid import (
 class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
     """Emit and render the OUD ACI statements of an indexed OID policy."""
 
-    def _event(self, rule: str, dn: str, detail: str) -> None:
-        """Record one operator-review event."""
-        self.events.append(m.Ldif.AclConversionEvent(rule=rule, dn=dn, detail=detail))
+    def _event(self, rule: str, origin: p.Ldif.AclLevelRule, detail: str) -> None:
+        """Record one operator-review event at the origin of a level rule."""
+        self.events.append(
+            m.Ldif.AclConversionEvent(
+                rule=rule,
+                dn=origin.dn,
+                detail=detail,
+                origin_level=origin.level,
+                origin_index=origin.index,
+            ),
+        )
 
     def is_privilege(self, leaf: p.Ldif.AclBindLeaf) -> bool:
         """Return whether a group leaf is a source privilege group (Q5)."""
@@ -199,7 +207,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
                     )
         self._event(
             constants.AclRule.R5,
-            rule.dn,
+            rule,
             f"{where}: denial of add kept whole; privilege group(s) granted "
             f"add under filter(s) {filters} match no existing parent; a "
             "matching parent created after the migration is not overridden",
@@ -486,7 +494,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
         if resolution.right == constants.ACL_RIGHT_PROXY and not deny:
             self._event(
                 constants.AclRule.R4C,
-                rule.dn,
+                rule,
                 f"{rule.level} {rule.index}.{resolution.clause}: proxy kept with "
                 "the source scope, evaluated on the impersonated identity's entry "
                 "(conversion rules R4, pending runtime measurement); the "
@@ -588,7 +596,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
                 parents.append(key)
         self._event(
             constants.AclRule.E7,
-            rule.dn,
+            rule,
             f"{rule.level} {rule.index}.{resolution.clause}: "
             f"{'denial' if deny else 'grant'} of add under filter {filter_text} "
             f"placed onelevel on {len(parents)} existing parent(s) the filter "
@@ -705,7 +713,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             if rights != form.rights:
                 self._event(
                     constants.AclRule.R1,
-                    rule.dn,
+                    rule,
                     f"{rule.level} {rule.index}.{resolution.clause}: "
                     f"{resolution.right} needs browse, which no level decides "
                     "for the subject; nothing granted",
@@ -771,7 +779,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
         if not rule.key:
             self._event(
                 constants.AclRule.R9,
-                rule.dn,
+                rule,
                 f"root DSE denial {rule.index}.{resolution.clause} of "
                 f"{resolution.right} emits nothing",
             )
@@ -927,7 +935,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
         if len(grants) > 1:
             self._event(
                 FlextLdifConstantsServersOid.AclRule.E6,
-                rule.dn,
+                rule,
                 f"overlapping filters {sorted(grants)} decide in OID in a "
                 "non-deterministic order",
             )
@@ -1031,7 +1039,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
         for rule in self.rules_at("", entry):
             self._event(
                 constants.AclRule.R9,
-                rule.dn,
+                rule,
                 f"root DSE orclentrylevelaci {rule.index} governs the root DSE "
                 "only; OUD global ACIs own it (not relocated)",
             )
