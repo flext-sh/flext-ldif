@@ -355,6 +355,10 @@ class FlextLdifModelsAclConvert:
             FlextLdifModelsAclConvert.AclBindLeaf,
             m.Field(description="Granted subject"),
         ]
+        target_filter: Annotated[
+            str | None,
+            m.Field(description="Parenthesized OID filter of the granting rule"),
+        ] = None
 
     class AciStatement(m.FrozenModel):
         """One OUD ACI value placed on one entry."""
@@ -404,6 +408,14 @@ class FlextLdifModelsAclConvert:
         rule: Annotated[str, m.Field(description="Rule or exception identifier")]
         dn: Annotated[str, m.Field(description="Source ACL carrier DN")]
         detail: Annotated[str, m.Field(description="What the rule decided")]
+        origin_level: Annotated[
+            str,
+            m.Field(description="Source ACL attribute"),
+        ]
+        origin_index: Annotated[
+            int,
+            m.Field(description="Source ACI position at its level"),
+        ]
 
     class AclDirectoryConversion(m.FrozenModel):
         """OID→OUD ACL conversion of a whole directory.

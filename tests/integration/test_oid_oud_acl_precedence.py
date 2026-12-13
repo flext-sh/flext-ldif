@@ -13,8 +13,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar
 
-from flext_ldif import FlextLdif
-from tests import c, m, tm
+from tests import tm, u
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -40,37 +39,10 @@ class TestsFlextLdifOidOudAclPrecedence:
             Success, the failure text, and the ``aci`` values of ``cn=t``.
 
         """
-        input_dir = tmp_path / "input"
-        output_dir = tmp_path / "output"
-        input_dir.mkdir()
-        output_dir.mkdir()
-        (input_dir / "acl.ldif").write_text(
-            f"{cls.BASE}orclaci: {acl}\n", encoding="utf-8"
-        )
-        result = (
-            FlextLdif()
-            .migration_pipeline(
-                input_dir=input_dir,
-                output_dir=output_dir,
-                settings=m.Ldif.TransformConfig.servers(
-                    source_server=c.Tests.OID,
-                    target_server=c.Tests.OUD,
-                    base_dn="dc=ctbc",
-                ),
-                options=m.Ldif.MigrateOptions(output_filename="acls.ldif"),
-            )
-            .execute()
-        )
+        result = u.Tests.migrate_oid_to_oud(tmp_path, f"{cls.BASE}orclaci: {acl}\n")
         if result.failure:
             return False, result.error or "", []
-        acis: list[str] = []
-        dn = ""
-        for line in (output_dir / "acls.ldif").read_text(encoding="utf-8").splitlines():
-            if line.startswith("dn: "):
-                dn = line.removeprefix("dn: ")
-            elif line.startswith("aci: ") and dn == "cn=t,dc=ctbc":
-                acis.append(line.removeprefix("aci: "))
-        return True, "", acis
+        return True, "", u.Tests.acis_by_dn(result.value).get("cn=t,dc=ctbc", [])
 
     def test_specific_denial_beats_a_group_grant(self, tmp_path: Path) -> None:
         """C1: the member's denial is not lifted by the group's grant."""

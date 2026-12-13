@@ -47,7 +47,36 @@ if TYPE_CHECKING:
     from flext_ldif.services.writer import FlextLdifWriter
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifAcl": ".acl",
+    "FlextLdifAnalysis": ".analysis",
+    "FlextLdifCategorization": ".categorization",
+    "FlextLdifCategorizationFiltering": ".categorization_filtering",
+    "FlextLdifCategorizationRules": ".categorization_rules",
+    "FlextLdifConversion": ".conversion",
+    "FlextLdifConversionAcl": ".conversion_acl",
+    "FlextLdifConversionAclPreserve": ".conversion_acl_preserve",
+    "FlextLdifConversionEntry": ".conversion_entry",
+    "FlextLdifConversionMetadata": ".conversion_metadata",
+    "FlextLdifConversionSchema": ".conversion_schema",
+    "FlextLdifConversionSchemaEntry": ".conversion_schema_entry",
+    "FlextLdifConversionSupport": ".conversion_support",
+    "FlextLdifDetector": ".detector",
+    "FlextLdifDetectorScoring": ".detector_scoring",
+    "FlextLdifEntries": ".entries",
+    "FlextLdifFacade": ".facade",
+    "FlextLdifFilters": ".filters",
+    "FlextLdifMigrationPipeline": ".migration",
+    "FlextLdifParser": ".parser",
+    "FlextLdifProcessing": ".processing",
+    "FlextLdifProcessingPipeline": ".pipeline",
+    "FlextLdifServer": ".server",
+    "FlextLdifStatistics": ".statistics",
+    "FlextLdifTransformer": ".transformers",
+    "FlextLdifValidation": ".validation",
+    "FlextLdifWriter": ".writer",
+}
+__all__ = (
     "FlextLdifAcl",
     "FlextLdifAnalysis",
     "FlextLdifCategorization",
@@ -77,37 +106,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifWriter",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifAcl": ".acl",
-        "FlextLdifAnalysis": ".analysis",
-        "FlextLdifCategorization": ".categorization",
-        "FlextLdifCategorizationFiltering": ".categorization_filtering",
-        "FlextLdifCategorizationRules": ".categorization_rules",
-        "FlextLdifConversion": ".conversion",
-        "FlextLdifConversionAcl": ".conversion_acl",
-        "FlextLdifConversionAclPreserve": ".conversion_acl_preserve",
-        "FlextLdifConversionEntry": ".conversion_entry",
-        "FlextLdifConversionMetadata": ".conversion_metadata",
-        "FlextLdifConversionSchema": ".conversion_schema",
-        "FlextLdifConversionSchemaEntry": ".conversion_schema_entry",
-        "FlextLdifConversionSupport": ".conversion_support",
-        "FlextLdifDetector": ".detector",
-        "FlextLdifDetectorScoring": ".detector_scoring",
-        "FlextLdifEntries": ".entries",
-        "FlextLdifFacade": ".facade",
-        "FlextLdifFilters": ".filters",
-        "FlextLdifMigrationPipeline": ".migration",
-        "FlextLdifParser": ".parser",
-        "FlextLdifProcessing": ".processing",
-        "FlextLdifProcessingPipeline": ".pipeline",
-        "FlextLdifServer": ".server",
-        "FlextLdifStatistics": ".statistics",
-        "FlextLdifTransformer": ".transformers",
-        "FlextLdifValidation": ".validation",
-        "FlextLdifWriter": ".writer",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

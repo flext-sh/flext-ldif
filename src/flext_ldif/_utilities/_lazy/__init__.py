@@ -15,12 +15,9 @@ if TYPE_CHECKING:
     from flext_ldif._utilities._lazy.tree import FlextLdifUtilitiesLazyTree
 
 
-__all__: tuple[str, ...] = ("FlextLdifUtilitiesLazyTree",)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesLazyTree": ".tree",
+}
+__all__ = ("FlextLdifUtilitiesLazyTree",)
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextLdifUtilitiesLazyTree": ".tree"},
-    public_exports=__all__,
-    deferred_members=("FlextLdifUtilitiesLazyTree",),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

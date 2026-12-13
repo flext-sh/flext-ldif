@@ -428,6 +428,11 @@ class FlextLdifProtocolsAclConvert:
             """Granted subject."""
             ...
 
+        @property
+        def target_filter(self) -> str | None:
+            """Parenthesized OID filter of the granting rule."""
+            ...
+
     @runtime_checkable
     class AciStatement(FlextCliProtocols.BaseModel, Protocol):
         """Structural data contract projected from the owning model."""
@@ -519,6 +524,16 @@ class FlextLdifProtocolsAclConvert:
         @property
         def detail(self) -> str:
             """What the rule decided."""
+            ...
+
+        @property
+        def origin_level(self) -> str:
+            """Source ACL attribute."""
+            ...
+
+        @property
+        def origin_index(self) -> int:
+            """Source ACI position at its level."""
             ...
 
     @runtime_checkable

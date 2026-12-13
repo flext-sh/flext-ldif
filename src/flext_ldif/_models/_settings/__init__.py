@@ -28,7 +28,17 @@ if TYPE_CHECKING:
     )
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifModelsSettingsAcl": ".acl",
+    "FlextLdifModelsSettingsCriteria": ".criteria",
+    "FlextLdifModelsSettingsMigrate": ".migrate",
+    "FlextLdifModelsSettingsMisc": ".misc",
+    "FlextLdifModelsSettingsNormalization": ".normalization",
+    "FlextLdifModelsSettingsProcessing": ".processing",
+    "FlextLdifModelsSettingsRules": ".rules",
+    "FlextLdifModelsSettingsValidation": ".validation",
+}
+__all__ = (
     "FlextLdifModelsSettingsAcl",
     "FlextLdifModelsSettingsCriteria",
     "FlextLdifModelsSettingsMigrate",
@@ -39,28 +49,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifModelsSettingsValidation",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifModelsSettingsAcl": ".acl",
-        "FlextLdifModelsSettingsCriteria": ".criteria",
-        "FlextLdifModelsSettingsMigrate": ".migrate",
-        "FlextLdifModelsSettingsMisc": ".misc",
-        "FlextLdifModelsSettingsNormalization": ".normalization",
-        "FlextLdifModelsSettingsProcessing": ".processing",
-        "FlextLdifModelsSettingsRules": ".rules",
-        "FlextLdifModelsSettingsValidation": ".validation",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifModelsSettingsAcl",
-        "FlextLdifModelsSettingsCriteria",
-        "FlextLdifModelsSettingsMigrate",
-        "FlextLdifModelsSettingsMisc",
-        "FlextLdifModelsSettingsNormalization",
-        "FlextLdifModelsSettingsProcessing",
-        "FlextLdifModelsSettingsRules",
-        "FlextLdifModelsSettingsValidation",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

@@ -15,8 +15,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar
 
-from flext_ldif import FlextLdif
-from tests import c, m, tm
+from tests import tm, u
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -64,33 +63,12 @@ class TestsFlextLdifOidOudAclFilteredAdd:
             DN to the ``aci`` values that decide add.
 
         """
-        input_dir = tmp_path / "input"
-        output_dir = tmp_path / "output"
-        input_dir.mkdir()
-        output_dir.mkdir()
-        (input_dir / "acl.ldif").write_text(content, encoding="utf-8")
-        tm.ok(
-            FlextLdif()
-            .migration_pipeline(
-                input_dir=input_dir,
-                output_dir=output_dir,
-                settings=m.Ldif.TransformConfig.servers(
-                    source_server=c.Tests.OID,
-                    target_server=c.Tests.OUD,
-                    base_dn="dc=ctbc",
-                ),
-                options=m.Ldif.MigrateOptions(output_filename="acls.ldif"),
+        return dict(
+            u.Tests.acis_by_dn(
+                tm.ok(u.Tests.migrate_oid_to_oud(tmp_path, content)),
+                "(add)",
             )
-            .execute(),
         )
-        found: dict[str, list[str]] = {}
-        dn = ""
-        for line in (output_dir / "acls.ldif").read_text(encoding="utf-8").splitlines():
-            if line.startswith("dn: "):
-                dn = line.removeprefix("dn: ")
-            elif line.startswith("aci: ") and "(add)" in line:
-                found.setdefault(dn, []).append(line.removeprefix("aci: "))
-        return found
 
     def test_filtered_add_lands_on_every_matching_parent(self, tmp_path: Path) -> None:
         """Matching parents and descendants get the add; others get nothing."""

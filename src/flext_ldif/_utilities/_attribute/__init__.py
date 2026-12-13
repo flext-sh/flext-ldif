@@ -17,12 +17,9 @@ if TYPE_CHECKING:
     )
 
 
-__all__: tuple[str, ...] = ("FlextLdifUtilitiesAttributeValidation",)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesAttributeValidation": ".validation",
+}
+__all__ = ("FlextLdifUtilitiesAttributeValidation",)
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextLdifUtilitiesAttributeValidation": ".validation"},
-    public_exports=__all__,
-    deferred_members=("FlextLdifUtilitiesAttributeValidation",),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
