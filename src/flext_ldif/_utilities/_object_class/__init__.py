@@ -15,12 +15,9 @@ if TYPE_CHECKING:
     from flext_ldif._utilities._object_class.fix import FlextLdifUtilitiesObjectClassFix
 
 
-__all__: tuple[str, ...] = ("FlextLdifUtilitiesObjectClassFix",)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesObjectClassFix": ".fix",
+}
+__all__ = ("FlextLdifUtilitiesObjectClassFix",)
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"FlextLdifUtilitiesObjectClassFix": ".fix"},
-    public_exports=__all__,
-    deferred_members=("FlextLdifUtilitiesObjectClassFix",),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

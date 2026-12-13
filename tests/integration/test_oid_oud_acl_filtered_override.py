@@ -14,8 +14,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar
 
-from flext_ldif import FlextLdif
-from tests import c, m, tm
+from tests import tm, u
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -45,25 +44,7 @@ class TestsFlextLdifOidOudAclFilteredOverride:
 
     @staticmethod
     def _migrate(tmp_path: Path, content: str) -> p.Result[object]:
-        input_dir = tmp_path / "input"
-        output_dir = tmp_path / "output"
-        input_dir.mkdir()
-        output_dir.mkdir()
-        (input_dir / "acl.ldif").write_text(content, encoding="utf-8")
-        return (
-            FlextLdif()
-            .migration_pipeline(
-                input_dir=input_dir,
-                output_dir=output_dir,
-                settings=m.Ldif.TransformConfig.servers(
-                    source_server=c.Tests.OID,
-                    target_server=c.Tests.OUD,
-                    base_dn="dc=ctbc",
-                ),
-                options=m.Ldif.MigrateOptions(output_filename="acls.ldif"),
-            )
-            .execute()
-        )
+        return u.Tests.migrate_oid_to_oud(tmp_path, content)
 
     def test_denial_splits_by_the_farther_filter(self, tmp_path: Path) -> None:
         """Browse and delete are denied to the group only outside the filter."""

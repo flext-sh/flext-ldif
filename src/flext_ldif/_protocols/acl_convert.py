@@ -526,6 +526,16 @@ class FlextLdifProtocolsAclConvert:
             """What the rule decided."""
             ...
 
+        @property
+        def origin_level(self) -> str:
+            """Source ACL attribute."""
+            ...
+
+        @property
+        def origin_index(self) -> int:
+            """Source ACI position at its level."""
+            ...
+
     @runtime_checkable
     class AclDirectoryConversion(FlextCliProtocols.BaseModel, Protocol):
         """Structural data contract projected from the owning model."""

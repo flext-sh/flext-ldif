@@ -15,11 +15,9 @@ if TYPE_CHECKING:
     from tests.unit.typings import TestsFlextLdifTypingsUnit
 
 
-__all__: tuple[str, ...] = ("TestsFlextLdifTypingsUnit",)
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "TestsFlextLdifTypingsUnit": ".typings",
+}
+__all__ = ("TestsFlextLdifTypingsUnit",)
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {"TestsFlextLdifTypingsUnit": ".typings"},
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

@@ -32,7 +32,19 @@ if TYPE_CHECKING:
     )
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesEntryAccess": ".access",
+    "FlextLdifUtilitiesEntryAnalysis": ".analysis",
+    "FlextLdifUtilitiesEntryAttrValidation": ".attr_validation",
+    "FlextLdifUtilitiesEntryBoolean": ".boolean",
+    "FlextLdifUtilitiesEntryCriteria": ".criteria",
+    "FlextLdifUtilitiesEntryMatching": ".matching",
+    "FlextLdifUtilitiesEntryOidRfc": ".oid_rfc",
+    "FlextLdifUtilitiesEntryRfcViolations": ".rfc_violations",
+    "FlextLdifUtilitiesEntryServerRules": ".server_rules",
+    "FlextLdifUtilitiesEntryValidation": ".validation",
+}
+__all__ = (
     "FlextLdifUtilitiesEntryAccess",
     "FlextLdifUtilitiesEntryAnalysis",
     "FlextLdifUtilitiesEntryAttrValidation",
@@ -45,32 +57,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifUtilitiesEntryValidation",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesEntryAccess": ".access",
-        "FlextLdifUtilitiesEntryAnalysis": ".analysis",
-        "FlextLdifUtilitiesEntryAttrValidation": ".attr_validation",
-        "FlextLdifUtilitiesEntryBoolean": ".boolean",
-        "FlextLdifUtilitiesEntryCriteria": ".criteria",
-        "FlextLdifUtilitiesEntryMatching": ".matching",
-        "FlextLdifUtilitiesEntryOidRfc": ".oid_rfc",
-        "FlextLdifUtilitiesEntryRfcViolations": ".rfc_violations",
-        "FlextLdifUtilitiesEntryServerRules": ".server_rules",
-        "FlextLdifUtilitiesEntryValidation": ".validation",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesEntryAccess",
-        "FlextLdifUtilitiesEntryAnalysis",
-        "FlextLdifUtilitiesEntryAttrValidation",
-        "FlextLdifUtilitiesEntryBoolean",
-        "FlextLdifUtilitiesEntryCriteria",
-        "FlextLdifUtilitiesEntryMatching",
-        "FlextLdifUtilitiesEntryOidRfc",
-        "FlextLdifUtilitiesEntryRfcViolations",
-        "FlextLdifUtilitiesEntryServerRules",
-        "FlextLdifUtilitiesEntryValidation",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
