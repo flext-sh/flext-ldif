@@ -125,7 +125,6 @@ class FlextLdifUtilitiesMetadataSchemaAnalysis:
     @staticmethod
     def _build_schema_format_model(
         definition: str,
-        combined: t.Ldif.MutableMetadataMapping,
     ) -> m.Ldif.SchemaFormatDetails:
         """Build SchemaFormatDetails model from combined details.
 
@@ -133,6 +132,9 @@ class FlextLdifUtilitiesMetadataSchemaAnalysis:
             The resulting ``m.Ldif.SchemaFormatDetails``.
 
         """
+        combined = FlextLdifUtilitiesMetadataSchemaAnalysis._extract_all_schema_details(
+            definition,
+        )
         known_fields = {
             "original_string_complete",
             "quotes",
@@ -168,12 +170,8 @@ class FlextLdifUtilitiesMetadataSchemaAnalysis:
             The resulting ``m.Ldif.SchemaFormatDetails``.
 
         """
-        combined = FlextLdifUtilitiesMetadataSchemaAnalysis._extract_all_schema_details(
-            definition,
-        )
         return FlextLdifUtilitiesMetadataSchemaAnalysis._build_schema_format_model(
             definition,
-            combined,
         )
 
     @staticmethod
@@ -184,13 +182,9 @@ class FlextLdifUtilitiesMetadataSchemaAnalysis:
         """Preserve complete schema formatting details for round-trip."""
         # The builder already returns the validated model; it is assigned
         # as built instead of being validated a second time.
-        target: m.Ldif.ServerMetadata = metadata
-        target.schema_format_details = (
+        metadata.schema_format_details = (
             FlextLdifUtilitiesMetadataSchemaAnalysis._build_schema_format_model(
                 definition,
-                FlextLdifUtilitiesMetadataSchemaAnalysis._extract_all_schema_details(
-                    definition,
-                ),
             )
         )
 

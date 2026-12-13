@@ -131,7 +131,7 @@ src/flext_ldif/
 
 ### Direct Module Usage
 
-````python
+````text
 # Domain model usage
 
 # Application service usage

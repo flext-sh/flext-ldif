@@ -986,6 +986,8 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
                     f"{[self.dn_of(key) for key in keys]}; a child created later "
                     "gets no denial"
                 ),
+                origin_level=decision.rule.level,
+                origin_index=decision.rule.index,
             ),
         )
         return result.ok(statements)

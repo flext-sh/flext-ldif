@@ -10,10 +10,13 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from typing import Annotated, ClassVar, Final, cast
+from typing import TYPE_CHECKING, Annotated, ClassVar, Final, cast
 
-from flext_ldif import FlextLdifModels
+from flext_ldif import FlextLdif, FlextLdifModels
 from tests import c, m, p, t, tm
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 class TestsFlextLdifSchemaExpectations(FlextLdifModels.BaseModel):
@@ -298,6 +301,52 @@ class TestsSchemaAclAssertionsMixin:
         # `method` is typed to return exactly these three models, so the
         # isinstance narrowing above is total and no fallthrough exists.
         return value
+
+    @staticmethod
+    def migrate_oid_to_oud(tmp_path: Path, content: str) -> p.Result[str]:
+        """Migrate one OID LDIF fixture to OUD through the public pipeline.
+
+        Returns:
+            The written ``acls.ldif`` text, or the pipeline failure.
+
+        """
+        input_dir = tmp_path / "input"
+        output_dir = tmp_path / "output"
+        input_dir.mkdir()
+        output_dir.mkdir()
+        (input_dir / "acl.ldif").write_text(content, encoding="utf-8")
+        return (
+            FlextLdif()
+            .migration_pipeline(
+                input_dir=input_dir,
+                output_dir=output_dir,
+                settings=m.Ldif.TransformConfig.servers(
+                    source_server=c.Tests.OID,
+                    target_server=c.Tests.OUD,
+                    base_dn="dc=ctbc",
+                ),
+                options=m.Ldif.MigrateOptions(output_filename="acls.ldif"),
+            )
+            .execute()
+            .map(lambda _: (output_dir / "acls.ldif").read_text(encoding="utf-8"))
+        )
+
+    @staticmethod
+    def acis_by_dn(written: str, marker: str = "") -> Mapping[str, list[str]]:
+        """Group the written ``aci`` values containing ``marker`` by entry DN.
+
+        Returns:
+            Each output DN mapped to its matching ``aci`` values, in order.
+
+        """
+        found: dict[str, list[str]] = {}
+        dn = ""
+        for line in written.splitlines():
+            if line.startswith("dn: "):
+                dn = line.removeprefix("dn: ")
+            elif line.startswith("aci: ") and marker in line:
+                found.setdefault(dn, []).append(line.removeprefix("aci: "))
+        return found
 
     @staticmethod
     def acl_parse_and_unwrap(
