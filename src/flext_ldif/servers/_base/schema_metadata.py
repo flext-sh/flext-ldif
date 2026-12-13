@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, MutableMapping, MutableSequence
 
-from flext_ldif import c, m, p, r, t, u
+from flext_ldif import c, m, p, t, u
 
 
 class FlextLdifServersBaseSchemaMetadata:
@@ -161,25 +161,13 @@ class FlextLdifServersBaseSchemaMetadata:
         """Validate OID and track result in metadata extensions."""
         if not oid_value:
             return
-
-        def default_oid_error(error: str) -> str:
-            return error or f"{oid_name} OID validation failed"
-
-        oid_validate_result = (
-            r[bool]
-            .from_result(u.Ldif.validate_format(oid_value))
-            .map_error(default_oid_error)
-        )
+        # validate_format fails with its own message or succeeds with True;
+        # its result is read directly, without re-wrapping it.
+        oid_validate_result = u.Ldif.validate_format(oid_value)
         if oid_validate_result.failure:
             metadata_extensions["syntax_validation_error"] = (
                 f"{oid_name.capitalize()} OID validation "
                 f"failed: {oid_validate_result.error}"
-            )
-            metadata_extensions["syntax_oid_valid"] = False
-        elif not oid_validate_result.value:
-            metadata_extensions["syntax_validation_error"] = (
-                f"Invalid {oid_name} OID format: {oid_value} "
-                f"(must be numeric dot-separated format)"
             )
             metadata_extensions["syntax_oid_valid"] = False
         else:

@@ -213,27 +213,27 @@ class FlextLdifServersOidSchema(
             return result
         attr_data = result.value
         target_values = self._capture_attribute_values(attr_data)
-        if not attr_data.metadata:
-            attr_data = attr_data.model_copy(
-                update={"metadata": self.create_metadata(attr_definition.strip())},
-            )
         current_metadata = attr_data.metadata
-        if current_metadata is not None:
-            extensions = dict(current_metadata.extensions)
-            extensions[c.Ldif.SCHEMA_ORIGINAL_FORMAT] = attr_definition.strip()
-            extensions[c.Ldif.SCHEMA_ORIGINAL_STRING_COMPLETE] = attr_definition
-            extensions[c.Ldif.SCHEMA_SOURCE_SERVER] = "oid"
-            updated_metadata = m.Ldif.ServerMetadata.model_validate(
-                {
-                    **current_metadata.model_dump(),
-                    "extensions": extensions,
-                },
+        if current_metadata is None:
+            created_metadata = m.Ldif.ServerMetadata.model_validate(
+                self.create_metadata(attr_definition.strip()),
             )
-            u.Ldif.preserve_schema_formatting(updated_metadata, attr_definition)
-            attr_data = attr_data.model_copy(
-                update={"metadata": updated_metadata},
-            )
-            self._add_target_metadata(attr_data, target_values)
+            u.Ldif.preserve_schema_formatting(created_metadata, attr_definition)
+            current_metadata = created_metadata
+        # The RFC parse already validated this metadata and analysed the
+        # definition's formatting; only the OID extensions are added here.
+        extensions = dict(current_metadata.extensions)
+        extensions[c.Ldif.SCHEMA_ORIGINAL_FORMAT] = attr_definition.strip()
+        extensions[c.Ldif.SCHEMA_ORIGINAL_STRING_COMPLETE] = attr_definition
+        extensions[c.Ldif.SCHEMA_SOURCE_SERVER] = "oid"
+        attr_data = attr_data.model_copy(
+            update={
+                "metadata": current_metadata.model_copy(
+                    update={"extensions": extensions},
+                ),
+            },
+        )
+        self._add_target_metadata(attr_data, target_values)
         return r[p.Ldif.SchemaAttribute].ok(attr_data)
 
     @override

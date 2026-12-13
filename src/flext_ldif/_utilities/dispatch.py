@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Callable, MutableSequence, Sequence
+from collections.abc import Callable, Mapping, MutableSequence, Sequence
 from typing import ClassVar, TypeGuard, overload
 
 from flext_cli import u
@@ -145,11 +145,13 @@ class FlextLdifUtilitiesDispatch:
             else:
                 hook_definition = ""
             parsed_value = parse_parts_hook(hook_definition)
-            if isinstance(parsed_value, p.Result):
-                result = parsed_value
-            else:
+            # Mapping is a native ABC check; the p.Result runtime protocol
+            # check walks every protocol member per call.
+            if isinstance(parsed_value, Mapping):
                 converted: t.Ldif.MutableMetadataMapping = dict(parsed_value)
                 result = r[t.Ldif.MutableMetadataMapping].ok(converted)
+            else:
+                result = parsed_value
         return result
 
     @staticmethod
