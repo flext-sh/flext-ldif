@@ -38,7 +38,43 @@ if TYPE_CHECKING:
     from flext_ldif.utilities import FlextLdifUtilities, u
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdif": ".api",
+    "FlextLdifConfig": "._config",
+    "FlextLdifConstants": ".constants",
+    "FlextLdifModels": ".models",
+    "FlextLdifProtocols": ".protocols",
+    "FlextLdifServiceBase": ".base",
+    "FlextLdifSettings": "._settings",
+    "FlextLdifShared": ".shared",
+    "FlextLdifTypes": ".typings",
+    "FlextLdifUtilities": ".utilities",
+    "FlextLdifVersion": ".__version__",
+    "__author__": ".__version__",
+    "__author_email__": ".__version__",
+    "__description__": ".__version__",
+    "__license__": ".__version__",
+    "__title__": ".__version__",
+    "__url__": ".__version__",
+    "__version__": ".__version__",
+    "__version_info__": ".__version__",
+    "c": ".constants",
+    "config": "._config",
+    "d": "flext_cli",
+    "e": "flext_cli",
+    "h": "flext_cli",
+    "ldif": ".api",
+    "m": ".models",
+    "main": ".cli",
+    "p": ".protocols",
+    "r": "flext_cli",
+    "s": ".base",
+    "settings": "._settings",
+    "t": ".typings",
+    "u": ".utilities",
+    "x": "flext_cli",
+}
+__all__ = (
     "FlextLdif",
     "FlextLdifConfig",
     "FlextLdifConstants",
@@ -75,46 +111,4 @@ __all__: tuple[str, ...] = (
     "x",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdif": ".api",
-        "FlextLdifConfig": "._config",
-        "FlextLdifConstants": ".constants",
-        "FlextLdifModels": ".models",
-        "FlextLdifProtocols": ".protocols",
-        "FlextLdifServiceBase": ".base",
-        "FlextLdifSettings": "._settings",
-        "FlextLdifShared": ".shared",
-        "FlextLdifTypes": ".typings",
-        "FlextLdifUtilities": ".utilities",
-        "FlextLdifVersion": ".__version__",
-        "__author__": ".__version__",
-        "__author_email__": ".__version__",
-        "__description__": ".__version__",
-        "__license__": ".__version__",
-        "__title__": ".__version__",
-        "__url__": ".__version__",
-        "__version_info__": ".__version__",
-        "c": ".constants",
-        "config": "._config",
-        "d": "flext_cli",
-        "e": "flext_cli",
-        "h": "flext_cli",
-        "ldif": ".api",
-        "m": ".models",
-        "main": ".cli",
-        "p": ".protocols",
-        "r": "flext_cli",
-        "s": ".base",
-        "settings": "._settings",
-        "t": ".typings",
-        "u": ".utilities",
-        "x": "flext_cli",
-    },
-    public_exports=__all__,
-)
-
-if not TYPE_CHECKING:
-    from flext_ldif.__version__ import __version__
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

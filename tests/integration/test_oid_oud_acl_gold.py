@@ -47,6 +47,7 @@ class TestsFlextLdifOidOudAclGold:
                 "aci_dump_gold.ldif",
                 "dc=example,dc=invalid",
                 id="aci-dump",
+                marks=c.Tests.MARK.slow,
             ),
         ],
     )

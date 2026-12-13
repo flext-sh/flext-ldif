@@ -31,7 +31,26 @@ if TYPE_CHECKING:
     from flext_ldif.servers._oud.transform import FlextLdifServersOudTransform
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifConstantsServersOud": ".server_constants",
+    "FlextLdifServersOudAci": ".aci",
+    "FlextLdifServersOudAciProcess": ".aci_process",
+    "FlextLdifServersOudAcl": ".acl",
+    "FlextLdifServersOudAclExtract": ".acl_extract",
+    "FlextLdifServersOudAclMetadata": ".acl_metadata",
+    "FlextLdifServersOudAclSubject": ".acl_subject",
+    "FlextLdifServersOudAclWrite": ".acl_write",
+    "FlextLdifServersOudComments": ".comments",
+    "FlextLdifServersOudCommentsAcl": ".comments_acl",
+    "FlextLdifServersOudEntry": ".entry",
+    "FlextLdifServersOudEntryParse": ".entry_parse",
+    "FlextLdifServersOudHelpers": ".helpers",
+    "FlextLdifServersOudSchema": ".schema",
+    "FlextLdifServersOudSchemaWrite": ".schema_write",
+    "FlextLdifServersOudTransform": ".transform",
+    "FlextLdifUtilitiesServersOud": ".server_utilities",
+}
+__all__ = (
     "FlextLdifConstantsServersOud",
     "FlextLdifServersOudAci",
     "FlextLdifServersOudAciProcess",
@@ -51,27 +70,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifUtilitiesServersOud",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifConstantsServersOud": ".server_constants",
-        "FlextLdifServersOudAci": ".aci",
-        "FlextLdifServersOudAciProcess": ".aci_process",
-        "FlextLdifServersOudAcl": ".acl",
-        "FlextLdifServersOudAclExtract": ".acl_extract",
-        "FlextLdifServersOudAclMetadata": ".acl_metadata",
-        "FlextLdifServersOudAclSubject": ".acl_subject",
-        "FlextLdifServersOudAclWrite": ".acl_write",
-        "FlextLdifServersOudComments": ".comments",
-        "FlextLdifServersOudCommentsAcl": ".comments_acl",
-        "FlextLdifServersOudEntry": ".entry",
-        "FlextLdifServersOudEntryParse": ".entry_parse",
-        "FlextLdifServersOudHelpers": ".helpers",
-        "FlextLdifServersOudSchema": ".schema",
-        "FlextLdifServersOudSchemaWrite": ".schema_write",
-        "FlextLdifServersOudTransform": ".transform",
-        "FlextLdifUtilitiesServersOud": ".server_utilities",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

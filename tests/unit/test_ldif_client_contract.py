@@ -8,14 +8,14 @@ from __future__ import annotations
 
 import sys
 
-from flext_ldif import settings
-from tests import c, ldif, m, p, tm, u
+from tests import c, ldif, m, p, settings, tm, u
 
 
 class TestsFlextLdifClientContract:
     """The public facade structurally satisfies ``p.Ldif.LdifClient``."""
 
     @staticmethod
+    @c.Tests.MARK.slow
     def test_uppercase_namespace_reads_existing_nested_environment_keys() -> None:
         """Existing environment keys configure the actual uppercase settings field."""
         encoding = "latin-1"
@@ -32,13 +32,13 @@ class TestsFlextLdifClientContract:
                         "client.settings.Ldif.ldif_strict_validation)"
                     ),
                 ),
-                options=m.Cli.ProcessOptions(
+                m.Cli.RunRequest(
                     env={
                         "FLEXT_LDIF_LDIF__LDIF_ENCODING": encoding,
                         "FLEXT_LDIF_LDIF__LDIF_STRICT_VALIDATION": (
                             c.ParserBooleanToken.FALSE
                         ),
-                    },
+                    }
                 ),
             ),
         )

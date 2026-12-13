@@ -17,24 +17,15 @@ if TYPE_CHECKING:
     from flext_ldif._utilities._writer.schema import FlextLdifUtilitiesWriterSchema
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesWriterChars": ".chars",
+    "FlextLdifUtilitiesWriterFold": ".fold",
+    "FlextLdifUtilitiesWriterSchema": ".schema",
+}
+__all__ = (
     "FlextLdifUtilitiesWriterChars",
     "FlextLdifUtilitiesWriterFold",
     "FlextLdifUtilitiesWriterSchema",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesWriterChars": ".chars",
-        "FlextLdifUtilitiesWriterFold": ".fold",
-        "FlextLdifUtilitiesWriterSchema": ".schema",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesWriterChars",
-        "FlextLdifUtilitiesWriterFold",
-        "FlextLdifUtilitiesWriterSchema",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

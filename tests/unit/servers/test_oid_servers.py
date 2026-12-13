@@ -158,6 +158,27 @@ class TestsFlextLdifOidServers:
         tm.ok(attr.single_value)
 
     @staticmethod
+    def test_parse_attribute_preserves_oid_definition_and_source(
+        schema: p.Ldif.SchemaServer,
+    ) -> None:
+        """OID normalization keeps the original definition and its formatting."""
+        definition = (
+            "( 2.16.840.1.113894.1.1.327  NAME 'orclDASUIType' "
+            "DESC 'UI type via DAS' EQUALITY caseIgnoreSubstringsMatch "
+            "SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 SINGLE-VALUE )"
+        )
+        attribute = schema.parse_attribute(definition).unwrap()
+        metadata = tm.not_none(attribute.metadata)
+        details = tm.not_none(metadata.schema_format_details)
+        tm.that(details.original_string_complete, eq=definition)
+        tm.that(metadata.extensions[c.Ldif.SCHEMA_SOURCE_SERVER], eq="oid")
+        tm.that(
+            metadata.extensions[c.Ldif.SCHEMA_ORIGINAL_STRING_COMPLETE],
+            eq=definition,
+        )
+        tm.that(attribute.equality, eq="caseIgnoreMatch")
+
+    @staticmethod
     def test_parse_attribute_without_oid_fails_with_error_message(
         schema: p.Ldif.SchemaServer,
     ) -> None:

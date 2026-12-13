@@ -35,7 +35,28 @@ if TYPE_CHECKING:
     from flext_ldif._utilities.writer import FlextLdifUtilitiesWriter
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesACL": ".acl",
+    "FlextLdifUtilitiesAttribute": ".attribute",
+    "FlextLdifUtilitiesCollectionLdif": ".collection_ldif",
+    "FlextLdifUtilitiesDN": ".dn",
+    "FlextLdifUtilitiesDispatch": ".dispatch",
+    "FlextLdifUtilitiesEntry": ".entry",
+    "FlextLdifUtilitiesEvents": ".events",
+    "FlextLdifUtilitiesLazy": ".lazy",
+    "FlextLdifUtilitiesMetadata": ".metadata",
+    "FlextLdifUtilitiesOID": ".oid",
+    "FlextLdifUtilitiesObjectClass": ".object_class",
+    "FlextLdifUtilitiesParser": ".parser",
+    "FlextLdifUtilitiesPipeline": ".pipeline",
+    "FlextLdifUtilitiesSchema": ".schema",
+    "FlextLdifUtilitiesServer": ".server",
+    "FlextLdifUtilitiesServersOud": ".flext_ldif_servers_oud_utilities",
+    "FlextLdifUtilitiesTransformers": ".transformers",
+    "FlextLdifUtilitiesValidation": ".validation",
+    "FlextLdifUtilitiesWriter": ".writer",
+}
+__all__ = (
     "FlextLdifUtilitiesACL",
     "FlextLdifUtilitiesAttribute",
     "FlextLdifUtilitiesCollectionLdif",
@@ -57,50 +78,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifUtilitiesWriter",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesACL": ".acl",
-        "FlextLdifUtilitiesAttribute": ".attribute",
-        "FlextLdifUtilitiesCollectionLdif": ".collection_ldif",
-        "FlextLdifUtilitiesDN": ".dn",
-        "FlextLdifUtilitiesDispatch": ".dispatch",
-        "FlextLdifUtilitiesEntry": ".entry",
-        "FlextLdifUtilitiesEvents": ".events",
-        "FlextLdifUtilitiesLazy": ".lazy",
-        "FlextLdifUtilitiesMetadata": ".metadata",
-        "FlextLdifUtilitiesOID": ".oid",
-        "FlextLdifUtilitiesObjectClass": ".object_class",
-        "FlextLdifUtilitiesParser": ".parser",
-        "FlextLdifUtilitiesPipeline": ".pipeline",
-        "FlextLdifUtilitiesSchema": ".schema",
-        "FlextLdifUtilitiesServer": ".server",
-        "FlextLdifUtilitiesServersOud": ".flext_ldif_servers_oud_utilities",
-        "FlextLdifUtilitiesTransformers": ".transformers",
-        "FlextLdifUtilitiesValidation": ".validation",
-        "FlextLdifUtilitiesWriter": ".writer",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesACL",
-        "FlextLdifUtilitiesAttribute",
-        "FlextLdifUtilitiesCollectionLdif",
-        "FlextLdifUtilitiesDN",
-        "FlextLdifUtilitiesDispatch",
-        "FlextLdifUtilitiesEntry",
-        "FlextLdifUtilitiesEvents",
-        "FlextLdifUtilitiesLazy",
-        "FlextLdifUtilitiesMetadata",
-        "FlextLdifUtilitiesOID",
-        "FlextLdifUtilitiesObjectClass",
-        "FlextLdifUtilitiesParser",
-        "FlextLdifUtilitiesPipeline",
-        "FlextLdifUtilitiesSchema",
-        "FlextLdifUtilitiesServer",
-        "FlextLdifUtilitiesServersOud",
-        "FlextLdifUtilitiesTransformers",
-        "FlextLdifUtilitiesValidation",
-        "FlextLdifUtilitiesWriter",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
