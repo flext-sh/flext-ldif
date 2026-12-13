@@ -82,6 +82,7 @@ class TestsFlextLdifTransformersService:
     @c.Tests.MARK.parametrize(
         ("source_server", "target_server"),
         [(c.Ldif.ServerTypes.OID, c.Ldif.ServerTypes.OUD), ("oid", "oud")],
+        ids=["enum", "text"],
     )
     def test_oid_to_oud_converts_orclaci_to_aci_for_enum_and_string_inputs(
         server: p.Ldif.ServerRegistry,

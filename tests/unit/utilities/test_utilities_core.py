@@ -202,7 +202,9 @@ class TestsFlextLdifUtilitiesObjectClass:
     """Public in-place ObjectClass repair behavior."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize("kind", ["AUXILIARY", c.Ldif.SchemaKind.AUXILIARY])
+    @c.Tests.MARK.parametrize(
+        "kind", ["AUXILIARY", c.Ldif.SchemaKind.AUXILIARY], ids=["text", "enum"]
+    )
     def test_fix_missing_sup_sets_top_for_auxiliary_without_sup(
         kind: str,
     ) -> None:
