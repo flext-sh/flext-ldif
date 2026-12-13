@@ -21,7 +21,16 @@ if TYPE_CHECKING:
     from flext_ldif.servers._rfc.server_constants import FlextLdifConstantsServersRfc
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifConstantsServersRfc": ".server_constants",
+    "FlextLdifServersRfcAcl": ".acl",
+    "FlextLdifServersRfcEntry": ".entry",
+    "FlextLdifServersRfcSchema": ".schema",
+    "FlextLdifServersRfcSchemaParse": ".schema_parse",
+    "FlextLdifServersRfcSchemaValues": ".schema_values",
+    "FlextLdifServersRfcSchemaWrite": ".schema_write",
+}
+__all__ = (
     "FlextLdifConstantsServersRfc",
     "FlextLdifServersRfcAcl",
     "FlextLdifServersRfcEntry",
@@ -31,17 +40,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifServersRfcSchemaWrite",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifConstantsServersRfc": ".server_constants",
-        "FlextLdifServersRfcAcl": ".acl",
-        "FlextLdifServersRfcEntry": ".entry",
-        "FlextLdifServersRfcSchema": ".schema",
-        "FlextLdifServersRfcSchemaParse": ".schema_parse",
-        "FlextLdifServersRfcSchemaValues": ".schema_values",
-        "FlextLdifServersRfcSchemaWrite": ".schema_write",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

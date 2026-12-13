@@ -69,7 +69,9 @@ retains and uses Testmon; a direct test-runner invocation is invalid evidence.
 ## Documentation ownership
 
 Root guides are the writable source for generated member guides. Update the root source,
-then use `make check`; never hand-edit generated copies.
+then use `make check`; never hand-edit the generated member pages, which link the
+branch-matched root guide instead of copying it
+(ADR-010).
 
 ## Related guides
 

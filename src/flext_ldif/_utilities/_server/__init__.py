@@ -19,24 +19,15 @@ if TYPE_CHECKING:
     )
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesServerConfig": ".config",
+    "FlextLdifUtilitiesServerDetect": ".detect",
+    "FlextLdifUtilitiesServerServerType": ".server_type",
+}
+__all__ = (
     "FlextLdifUtilitiesServerConfig",
     "FlextLdifUtilitiesServerDetect",
     "FlextLdifUtilitiesServerServerType",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesServerConfig": ".config",
-        "FlextLdifUtilitiesServerDetect": ".detect",
-        "FlextLdifUtilitiesServerServerType": ".server_type",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesServerConfig",
-        "FlextLdifUtilitiesServerDetect",
-        "FlextLdifUtilitiesServerServerType",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

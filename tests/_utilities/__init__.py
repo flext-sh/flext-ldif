@@ -23,7 +23,16 @@ if TYPE_CHECKING:
     )
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "PARSE_DISPATCH": ".utilities_schema",
+    "TestsFlextLdifEntryBuilders": ".utilities_entries",
+    "TestsFlextLdifLdapClient": ".utilities_ldap",
+    "TestsFlextLdifSchemaExpectations": ".utilities_schema",
+    "TestsSchemaAclAssertionsMixin": ".utilities_schema",
+    "assert_field_eq": ".utilities_schema",
+    "assert_must_contain": ".utilities_schema",
+}
+__all__ = (
     "PARSE_DISPATCH",
     "TestsFlextLdifEntryBuilders",
     "TestsFlextLdifLdapClient",
@@ -33,22 +42,4 @@ __all__: tuple[str, ...] = (
     "assert_must_contain",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "PARSE_DISPATCH": ".utilities_schema",
-        "TestsFlextLdifEntryBuilders": ".utilities_entries",
-        "TestsFlextLdifLdapClient": ".utilities_ldap",
-        "TestsFlextLdifSchemaExpectations": ".utilities_schema",
-        "TestsSchemaAclAssertionsMixin": ".utilities_schema",
-        "assert_field_eq": ".utilities_schema",
-        "assert_must_contain": ".utilities_schema",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "TestsFlextLdifEntryBuilders",
-        "TestsFlextLdifLdapClient",
-        "TestsSchemaAclAssertionsMixin",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

@@ -21,7 +21,14 @@ if TYPE_CHECKING:
     from flext_ldif._utilities._schema.parse import FlextLdifUtilitiesSchemaParse
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesSchemaBuild": ".build",
+    "FlextLdifUtilitiesSchemaExtract": ".extract",
+    "FlextLdifUtilitiesSchemaFormat": ".format",
+    "FlextLdifUtilitiesSchemaNormalize": ".normalize",
+    "FlextLdifUtilitiesSchemaParse": ".parse",
+}
+__all__ = (
     "FlextLdifUtilitiesSchemaBuild",
     "FlextLdifUtilitiesSchemaExtract",
     "FlextLdifUtilitiesSchemaFormat",
@@ -29,22 +36,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifUtilitiesSchemaParse",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesSchemaBuild": ".build",
-        "FlextLdifUtilitiesSchemaExtract": ".extract",
-        "FlextLdifUtilitiesSchemaFormat": ".format",
-        "FlextLdifUtilitiesSchemaNormalize": ".normalize",
-        "FlextLdifUtilitiesSchemaParse": ".parse",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesSchemaBuild",
-        "FlextLdifUtilitiesSchemaExtract",
-        "FlextLdifUtilitiesSchemaFormat",
-        "FlextLdifUtilitiesSchemaNormalize",
-        "FlextLdifUtilitiesSchemaParse",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
