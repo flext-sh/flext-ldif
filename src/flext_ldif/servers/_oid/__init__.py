@@ -39,7 +39,30 @@ if TYPE_CHECKING:
     from flext_ldif.servers._oid.server_constants import FlextLdifConstantsServersOid
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifConstantsServersOid": ".server_constants",
+    "FlextLdifServersOidAcl": ".acl",
+    "FlextLdifServersOidAclAssemble": ".acl_assemble",
+    "FlextLdifServersOidAclConvert": ".acl_convert",
+    "FlextLdifServersOidAclFormat": ".acl_format",
+    "FlextLdifServersOidAclParse": ".acl_parse",
+    "FlextLdifServersOidAclPipeline": ".acl_pipeline",
+    "FlextLdifServersOidAclRegion": ".acl_region",
+    "FlextLdifServersOidAclRender": ".acl_render",
+    "FlextLdifServersOidAclScope": ".acl_scope",
+    "FlextLdifServersOidAclSubject": ".acl_subjects",
+    "FlextLdifServersOidAclToOud": ".acl_convert_oud",
+    "FlextLdifServersOidAclWrite": ".acl_write",
+    "FlextLdifServersOidEntry": ".entry",
+    "FlextLdifServersOidEntryBoolean": ".entry_boolean",
+    "FlextLdifServersOidEntryMetadata": ".entry_metadata",
+    "FlextLdifServersOidEntryNormalize": ".entry_normalize",
+    "FlextLdifServersOidEntryParse": ".entry_parse",
+    "FlextLdifServersOidEntryRestore": ".entry_restore",
+    "FlextLdifServersOidSchema": ".schema",
+    "FlextLdifServersOidSchemaNormalize": ".schema_normalize",
+}
+__all__ = (
     "FlextLdifConstantsServersOid",
     "FlextLdifServersOidAcl",
     "FlextLdifServersOidAclAssemble",
@@ -63,31 +86,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifServersOidSchemaNormalize",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifConstantsServersOid": ".server_constants",
-        "FlextLdifServersOidAcl": ".acl",
-        "FlextLdifServersOidAclAssemble": ".acl_assemble",
-        "FlextLdifServersOidAclConvert": ".acl_convert",
-        "FlextLdifServersOidAclFormat": ".acl_format",
-        "FlextLdifServersOidAclParse": ".acl_parse",
-        "FlextLdifServersOidAclPipeline": ".acl_pipeline",
-        "FlextLdifServersOidAclRegion": ".acl_region",
-        "FlextLdifServersOidAclRender": ".acl_render",
-        "FlextLdifServersOidAclScope": ".acl_scope",
-        "FlextLdifServersOidAclSubject": ".acl_subjects",
-        "FlextLdifServersOidAclToOud": ".acl_convert_oud",
-        "FlextLdifServersOidAclWrite": ".acl_write",
-        "FlextLdifServersOidEntry": ".entry",
-        "FlextLdifServersOidEntryBoolean": ".entry_boolean",
-        "FlextLdifServersOidEntryMetadata": ".entry_metadata",
-        "FlextLdifServersOidEntryNormalize": ".entry_normalize",
-        "FlextLdifServersOidEntryParse": ".entry_parse",
-        "FlextLdifServersOidEntryRestore": ".entry_restore",
-        "FlextLdifServersOidSchema": ".schema",
-        "FlextLdifServersOidSchemaNormalize": ".schema_normalize",
-    },
-    public_exports=__all__,
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

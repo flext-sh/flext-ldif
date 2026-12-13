@@ -8,8 +8,7 @@ from __future__ import annotations
 
 import sys
 
-from flext_ldif import settings
-from tests import c, ldif, m, p, tm, u
+from tests import c, ldif, m, p, settings, tm, u
 
 
 class TestsFlextLdifClientContract:
@@ -34,16 +33,12 @@ class TestsFlextLdifClientContract:
                     ),
                 ),
                 m.Cli.RunRequest(
-                    **dict(
-                        m.Cli.ProcessOptions(
-                            env={
-                                "FLEXT_LDIF_LDIF__LDIF_ENCODING": encoding,
-                                "FLEXT_LDIF_LDIF__LDIF_STRICT_VALIDATION": (
-                                    c.ParserBooleanToken.FALSE
-                                ),
-                            },
-                        )
-                    )
+                    env={
+                        "FLEXT_LDIF_LDIF__LDIF_ENCODING": encoding,
+                        "FLEXT_LDIF_LDIF__LDIF_STRICT_VALIDATION": (
+                            c.ParserBooleanToken.FALSE
+                        ),
+                    }
                 ),
             ),
         )

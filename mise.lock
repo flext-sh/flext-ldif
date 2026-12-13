@@ -144,32 +144,32 @@ url_api = "https://api.github.com/repos/direnv/direnv/releases/assets/627455613"
 provenance = "github-attestations"
 
 [[tools."github:jdx/mise"]]
-version = "2026.11.11"
+version = "2026.12.1"
 backend = "github:jdx/mise"
-specifiers = ["2026.11.11"]
+specifiers = ["2026.12.1"]
 
 [tools."github:jdx/mise"."platforms.linux-x64"]
-checksum = "sha256:3b9df6f3199b00b3968bb31f5c684e80c160468a00e3db822257cf4e97a7f506"
-url = "https://github.com/jdx/mise/releases/download/v2026.11.11/mise-v2026.11.11-linux-x64.tar.zst"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/772273424"
+checksum = "sha256:0c31303cbc93e803e8e798a013cd4429cc86bdd742f7145b526745d0a9c98961"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.1/mise-v2026.12.1-linux-x64.tar.zst"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/821927880"
 provenance = "github-attestations"
 
 [tools."github:jdx/mise"."platforms.linux-x64-musl"]
-checksum = "sha256:18946f3892d2d67a4dc50d1f417a91a80a0a1e0393c8ef9cd411ef383a41ffe2"
-url = "https://github.com/jdx/mise/releases/download/v2026.11.11/mise-v2026.11.11-linux-x64-musl.tar.zst"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/772273349"
+checksum = "sha256:a3ab815759544ceebaf4e49ea90e71847cfe5c4c11285d0b7c056ae7c09d7743"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.1/mise-v2026.12.1-linux-x64-musl.tar.zst"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/821927747"
 provenance = "github-attestations"
 
 [tools."github:jdx/mise"."platforms.macos-arm64"]
-checksum = "sha256:47a5ea179a2ac27b07aaae42769b45cd46c09429261979930474a10b268438ec"
-url = "https://github.com/jdx/mise/releases/download/v2026.11.11/mise-v2026.11.11-macos-arm64.tar.zst"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/772273540"
+checksum = "sha256:5216307c82739beb60f55b26511c5195ed79289e09970a2aa1917ad483895cc4"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.1/mise-v2026.12.1-macos-arm64.tar.zst"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/821928110"
 provenance = "github-attestations"
 
 [tools."github:jdx/mise"."platforms.windows-x64"]
-checksum = "sha256:f4fcad8e9ca83ba81b709f2636a860f2b7d8c39af17115944493aab8c4ca6fab"
-url = "https://github.com/jdx/mise/releases/download/v2026.11.11/mise-v2026.11.11-windows-x64.zip"
-url_api = "https://api.github.com/repos/jdx/mise/releases/assets/772273736"
+checksum = "sha256:7f1fe5e4d1d0af60111bd954508033c39e6ad2a4364e83d93a26dcf504b40cd5"
+url = "https://github.com/jdx/mise/releases/download/v2026.12.1/mise-v2026.12.1-windows-x64.zip"
+url_api = "https://api.github.com/repos/jdx/mise/releases/assets/821928481"
 provenance = "github-attestations"
 
 [[tools."github:kucherenko/jscpd"]]
@@ -263,32 +263,32 @@ url_api = "https://api.github.com/repos/microsoft/waza/releases/assets/819879661
 provenance = "github-attestations"
 
 [[tools."github:qltysh/qlty"]]
-version = "0.676.0"
+version = "0.677.0"
 backend = "github:qltysh/qlty"
 specifiers = ["latest"]
 
 [tools."github:qltysh/qlty"."platforms.linux-x64"]
-checksum = "sha256:582cd133d508b21a22467295ab4e978470ca28c3d18c2cd8b42f48ad764bef4a"
-url = "https://github.com/qltysh/qlty/releases/download/v0.676.0/qlty-x86_64-unknown-linux-gnu.tar.xz"
-url_api = "https://api.github.com/repos/qltysh/qlty/releases/assets/817829253"
+checksum = "sha256:ce32911d5751b31d837a01f3c2b3fdd9faaeaddf06ae2f7c9524b6d83ce38b1a"
+url = "https://github.com/qltysh/qlty/releases/download/v0.677.0/qlty-x86_64-unknown-linux-gnu.tar.xz"
+url_api = "https://api.github.com/repos/qltysh/qlty/releases/assets/823857981"
 provenance = "github-attestations"
 
 [tools."github:qltysh/qlty"."platforms.linux-x64-musl"]
-checksum = "sha256:3e9c1f61d3749766389458f983c7d1b4a57e37a5751359f4eb35dbfad4f1cc60"
-url = "https://github.com/qltysh/qlty/releases/download/v0.676.0/qlty-x86_64-unknown-linux-musl.tar.xz"
-url_api = "https://api.github.com/repos/qltysh/qlty/releases/assets/817829271"
+checksum = "sha256:af3e4bbc023e006f76ca69b4ef62d7c30c545522594084f1459d58f71eb8a271"
+url = "https://github.com/qltysh/qlty/releases/download/v0.677.0/qlty-x86_64-unknown-linux-musl.tar.xz"
+url_api = "https://api.github.com/repos/qltysh/qlty/releases/assets/823858010"
 provenance = "github-attestations"
 
 [tools."github:qltysh/qlty"."platforms.macos-arm64"]
-checksum = "sha256:40474e56a4f0a462180ec92476cc9d17a2a46a48f6cb04dbfc9d22264890ea3d"
-url = "https://github.com/qltysh/qlty/releases/download/v0.676.0/qlty-aarch64-apple-darwin.tar.xz"
-url_api = "https://api.github.com/repos/qltysh/qlty/releases/assets/817829074"
+checksum = "sha256:6263aaed12ebf866a5e1bb89015b5065cfe2b26b037735ec8783b106ebfa7f73"
+url = "https://github.com/qltysh/qlty/releases/download/v0.677.0/qlty-aarch64-apple-darwin.tar.xz"
+url_api = "https://api.github.com/repos/qltysh/qlty/releases/assets/823857866"
 provenance = "github-attestations"
 
 [tools."github:qltysh/qlty"."platforms.windows-x64"]
-checksum = "sha256:d700dd155733ef9378fd67ba08e92e044ac88d8f97ef4ed9fc03eb781780e53b"
-url = "https://github.com/qltysh/qlty/releases/download/v0.676.0/qlty-x86_64-pc-windows-msvc.zip"
-url_api = "https://api.github.com/repos/qltysh/qlty/releases/assets/817829200"
+checksum = "sha256:24e4c6b97647894ba12b7a513067ec1a0c865b0df013b31ca869923d6e2254c0"
+url = "https://github.com/qltysh/qlty/releases/download/v0.677.0/qlty-x86_64-pc-windows-msvc.zip"
+url_api = "https://api.github.com/repos/qltysh/qlty/releases/assets/823857954"
 provenance = "github-attestations"
 
 [[tools.gitleaks]]

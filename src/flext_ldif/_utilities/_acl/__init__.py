@@ -19,7 +19,14 @@ if TYPE_CHECKING:
     from flext_ldif._utilities._acl.permissions import FlextLdifUtilitiesACLPermissions
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesACLExtensions": ".extensions",
+    "FlextLdifUtilitiesACLExtract": ".extract",
+    "FlextLdifUtilitiesACLFormat": ".format",
+    "FlextLdifUtilitiesACLParse": ".parse",
+    "FlextLdifUtilitiesACLPermissions": ".permissions",
+}
+__all__ = (
     "FlextLdifUtilitiesACLExtensions",
     "FlextLdifUtilitiesACLExtract",
     "FlextLdifUtilitiesACLFormat",
@@ -27,22 +34,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifUtilitiesACLPermissions",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesACLExtensions": ".extensions",
-        "FlextLdifUtilitiesACLExtract": ".extract",
-        "FlextLdifUtilitiesACLFormat": ".format",
-        "FlextLdifUtilitiesACLParse": ".parse",
-        "FlextLdifUtilitiesACLPermissions": ".permissions",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesACLExtensions",
-        "FlextLdifUtilitiesACLExtract",
-        "FlextLdifUtilitiesACLFormat",
-        "FlextLdifUtilitiesACLParse",
-        "FlextLdifUtilitiesACLPermissions",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

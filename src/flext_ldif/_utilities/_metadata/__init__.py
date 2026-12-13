@@ -40,7 +40,19 @@ if TYPE_CHECKING:
     )
 
 
-__all__: tuple[str, ...] = (
+_LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
+    "FlextLdifUtilitiesMetadataBuilders": ".builders",
+    "FlextLdifUtilitiesMetadataEntryStats": ".entry_stats",
+    "FlextLdifUtilitiesMetadataJsonCore": ".json_core",
+    "FlextLdifUtilitiesMetadataMatch": ".match",
+    "FlextLdifUtilitiesMetadataNameDesc": ".name_desc",
+    "FlextLdifUtilitiesMetadataPrefix": ".prefix",
+    "FlextLdifUtilitiesMetadataSchemaAnalysis": ".schema_analysis",
+    "FlextLdifUtilitiesMetadataSpacing": ".spacing",
+    "FlextLdifUtilitiesMetadataSyntaxOrigin": ".syntax_origin",
+    "FlextLdifUtilitiesMetadataTracking": ".tracking",
+}
+__all__ = (
     "FlextLdifUtilitiesMetadataBuilders",
     "FlextLdifUtilitiesMetadataEntryStats",
     "FlextLdifUtilitiesMetadataJsonCore",
@@ -53,32 +65,4 @@ __all__: tuple[str, ...] = (
     "FlextLdifUtilitiesMetadataTracking",
 )
 
-install_lazy_exports(
-    __name__,
-    globals(),
-    {
-        "FlextLdifUtilitiesMetadataBuilders": ".builders",
-        "FlextLdifUtilitiesMetadataEntryStats": ".entry_stats",
-        "FlextLdifUtilitiesMetadataJsonCore": ".json_core",
-        "FlextLdifUtilitiesMetadataMatch": ".match",
-        "FlextLdifUtilitiesMetadataNameDesc": ".name_desc",
-        "FlextLdifUtilitiesMetadataPrefix": ".prefix",
-        "FlextLdifUtilitiesMetadataSchemaAnalysis": ".schema_analysis",
-        "FlextLdifUtilitiesMetadataSpacing": ".spacing",
-        "FlextLdifUtilitiesMetadataSyntaxOrigin": ".syntax_origin",
-        "FlextLdifUtilitiesMetadataTracking": ".tracking",
-    },
-    public_exports=__all__,
-    deferred_members=(
-        "FlextLdifUtilitiesMetadataBuilders",
-        "FlextLdifUtilitiesMetadataEntryStats",
-        "FlextLdifUtilitiesMetadataJsonCore",
-        "FlextLdifUtilitiesMetadataMatch",
-        "FlextLdifUtilitiesMetadataNameDesc",
-        "FlextLdifUtilitiesMetadataPrefix",
-        "FlextLdifUtilitiesMetadataSchemaAnalysis",
-        "FlextLdifUtilitiesMetadataSpacing",
-        "FlextLdifUtilitiesMetadataSyntaxOrigin",
-        "FlextLdifUtilitiesMetadataTracking",
-    ),
-)
+install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)
