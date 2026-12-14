@@ -52,7 +52,7 @@ FLEXT-LDIF integrates with the broader FLEXT ecosystem:
 ```bash
 # Run from the active workspace root
 make setup
-make test
+ai-hub run -- make test
 ```
 
 ### Development Commands
@@ -61,15 +61,15 @@ Run the canonical lifecycle from the active workspace root, not this member dire
 
 ```bash
 make setup
-make check
-make mod
-make check
-make check
-make check
-make check
-make check
-make test
-make build
+ai-hub run -- make check
+ai-hub run -- make mod
+ai-hub run -- make check
+ai-hub run -- make check
+ai-hub run -- make check
+ai-hub run -- make check
+ai-hub run -- make check
+ai-hub run -- make test
+ai-hub run -- make build
 ```
 
 The workspace dispatcher owns the environment, test selection, retained Testmon cache,
@@ -202,23 +202,23 @@ FLEXT-LDIF provides a command-line interface for common operations:
 
 ```bash
 # Parse and validate LDIF file
-python -m flext_ldif parse directory.ldif
+ai-hub run -- python -m flext_ldif parse directory.ldif
 
 # Get statistics about LDIF file
-python -m flext_ldif analyze directory.ldif
+ai-hub run -- python -m flext_ldif analyze directory.ldif
 
 # Filter entries by type
-python -m flext_ldif filter --type person directory.ldif
+ai-hub run -- python -m flext_ldif filter --type person directory.ldif
 ```
 
 #### CLI Help
 
 ```bash
 # Get help for all commands
-python -m flext_ldif --help
+ai-hub run -- python -m flext_ldif --help
 
 # Get help for specific command
-python -m flext_ldif parse --help
+ai-hub run -- python -m flext_ldif parse --help
 ```
 
 ### Common Use Cases

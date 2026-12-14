@@ -26,7 +26,7 @@ Run the canonical bootstrap and discover the live command grammar:
 
 ```bash
 make setup
-make help
+ai-hub run -- make help
 ```
 
 Use only the root verbs printed by `make help`. Package directories do not own a

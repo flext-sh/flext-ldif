@@ -29,7 +29,7 @@ Discover and prepare the declared command surface before changing code:
 
 ```bash
 make setup
-make help
+ai-hub run -- make help
 ```
 
 Use only verbs printed by `make help`. Do not add undeclared project, file,

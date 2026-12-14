@@ -43,7 +43,7 @@ projects that catalog; this guide records the invariants every declared verb kee
 ## Discover commands
 
 ```bash
-make help
+ai-hub run -- make help
 ```
 
 Help is available before provisioning. It lists the operations and named inputs
