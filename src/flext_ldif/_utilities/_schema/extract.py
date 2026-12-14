@@ -7,12 +7,11 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableSequence
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import FlextLdifModels, c, p, r
-from flext_ldif._utilities import FlextLdifUtilitiesParser
+from flext_ldif import FlextLdifModels, _utilities, c, p, r
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -24,7 +23,7 @@ class FlextLdifUtilitiesSchemaExtract:
     @staticmethod
     def schema_definition_identifiers(definition: str) -> frozenset[str]:
         """Return the RFC OID and case-insensitive NAME aliases."""
-        oid = FlextLdifUtilitiesParser.extract_oid(definition).unwrap()
+        oid = _utilities.FlextLdifUtilitiesParser.extract_oid(definition).unwrap()
         names = c.Ldif.SCHEMA_NAME_MULTIPLE_RE.search(definition)
         if names is not None:
             return frozenset((
@@ -34,12 +33,10 @@ class FlextLdifUtilitiesSchemaExtract:
                     for name in c.Ldif.QUOTED_NAME_TRIPLE_RE.finditer(names.group(0))
                 ),
             ))
-        name = FlextLdifUtilitiesParser.extract_optional_field(
+        name = _utilities.FlextLdifUtilitiesParser.extract_optional_field(
             definition, c.Ldif.SCHEMA_NAME
         )
         return frozenset((oid,) if name is None else (oid, name.casefold()))
-
-    logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
 
     @staticmethod
     def extract_attribute_flags(attr_definition: str) -> tuple[bool, bool]:
@@ -51,11 +48,11 @@ class FlextLdifUtilitiesSchemaExtract:
             The resulting ``tuple[bool, bool]``.
 
         """
-        single_value = FlextLdifUtilitiesParser.extract_boolean_flag(
+        single_value = _utilities.FlextLdifUtilitiesParser.extract_boolean_flag(
             attr_definition,
             c.Ldif.SCHEMA_SINGLE_VALUE,
         )
-        no_user_modification = FlextLdifUtilitiesParser.extract_boolean_flag(
+        no_user_modification = _utilities.FlextLdifUtilitiesParser.extract_boolean_flag(
             attr_definition,
             c.Ldif.SCHEMA_NO_USER_MODIFICATION,
         )
@@ -73,13 +70,13 @@ class FlextLdifUtilitiesSchemaExtract:
             The resulting ``tuple[str | None, str | None, str | None]``.
 
         """
-        equality = FlextLdifUtilitiesParser.extract_optional_field(
+        equality = _utilities.FlextLdifUtilitiesParser.extract_optional_field(
             attr_definition, c.Ldif.SCHEMA_EQUALITY
         )
-        substr = FlextLdifUtilitiesParser.extract_optional_field(
+        substr = _utilities.FlextLdifUtilitiesParser.extract_optional_field(
             attr_definition, c.Ldif.SCHEMA_SUBSTR
         )
-        ordering = FlextLdifUtilitiesParser.extract_optional_field(
+        ordering = _utilities.FlextLdifUtilitiesParser.extract_optional_field(
             attr_definition, c.Ldif.SCHEMA_ORDERING
         )
         return (equality, substr, ordering)
@@ -94,10 +91,10 @@ class FlextLdifUtilitiesSchemaExtract:
             The resulting ``tuple[str | None, str | None]``.
 
         """
-        sup = FlextLdifUtilitiesParser.extract_optional_field(
+        sup = _utilities.FlextLdifUtilitiesParser.extract_optional_field(
             attr_definition, c.Ldif.SCHEMA_SUP
         )
-        usage = FlextLdifUtilitiesParser.extract_optional_field(
+        usage = _utilities.FlextLdifUtilitiesParser.extract_optional_field(
             attr_definition, c.Ldif.SCHEMA_USAGE
         )
         return (sup, usage)
@@ -182,7 +179,7 @@ class FlextLdifUtilitiesSchemaExtract:
         definition: str,
         definition_label: str,
     ) -> p.Result[tuple[str, str, str | None]]:
-        oid_result = FlextLdifUtilitiesParser.extract_oid(definition)
+        oid_result = _utilities.FlextLdifUtilitiesParser.extract_oid(definition)
         if oid_result.failure:
             error = oid_result.error or "unknown OID extraction error"
             return r[tuple[str, str, str | None]].fail(
@@ -193,13 +190,13 @@ class FlextLdifUtilitiesSchemaExtract:
                 f"RFC {definition_label} parsing failed: unknown result state",
             )
         oid = oid_result.value
-        name_raw = FlextLdifUtilitiesParser.extract_optional_field(
+        name_raw = _utilities.FlextLdifUtilitiesParser.extract_optional_field(
             definition,
             c.Ldif.SCHEMA_NAME,
             default=oid,
         )
         name: str = name_raw if name_raw is not None else oid
-        desc = FlextLdifUtilitiesParser.extract_optional_field(
+        desc = _utilities.FlextLdifUtilitiesParser.extract_optional_field(
             definition, c.Ldif.SCHEMA_DESC
         )
         return r[tuple[str, str, str | None]].ok((oid, name, desc))
@@ -229,7 +226,7 @@ class FlextLdifUtilitiesSchemaExtract:
                     try:
                         items.append(model_type.model_validate(result.value))
                     except c.Ldif.EXC_LDIF_PARSE as exc:
-                        FlextLdifUtilitiesSchemaExtract.logger.warning(
+                        u.fetch_logger(__name__).warning(
                             f"Skipping unparseable schema item on {line!r}: {exc}",
                         )
                         continue

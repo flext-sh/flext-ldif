@@ -7,13 +7,12 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableMapping, MutableSequence
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import FlextLdifModels, c, p, r, t
-from flext_ldif._utilities import FlextLdifUtilitiesOID, FlextLdifUtilitiesParser
-from flext_ldif._utilities._schema import FlextLdifUtilitiesSchemaExtract
+from flext_ldif import FlextLdifModels, _utilities, c, p, r, t
+from flext_ldif._utilities import _schema
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -21,8 +20,6 @@ if TYPE_CHECKING:
 
 class FlextLdifUtilitiesSchemaParse:
     """Parse RFC 4512 schema definitions from strings and LDIF content."""
-
-    _module_logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
 
     @staticmethod
     def _convert_metadata_extensions(
@@ -49,7 +46,7 @@ class FlextLdifUtilitiesSchemaParse:
             str,
             bool | MutableSequence[str] | str | None,
         ] = {}
-        validate_result = FlextLdifUtilitiesOID.validate_format(syntax)
+        validate_result = _utilities.FlextLdifUtilitiesOID.validate_format(syntax)
         if validate_result.failure:
             syntax_extensions[c.Ldif.SYNTAX_VALIDATION_ERROR] = (
                 f"Syntax OID validation failed: {validate_result.error}"
@@ -79,7 +76,9 @@ class FlextLdifUtilitiesSchemaParse:
             The resulting ``t.Ldif.MutableMetadataMapping``.
 
         """
-        extensions_raw = FlextLdifUtilitiesParser.extract_extensions(definition)
+        extensions_raw = (_utilities.FlextLdifUtilitiesParser).extract_extensions(
+            definition
+        )
         extensions: t.Ldif.MutableMetadataMapping = {}
         for key, val in extensions_raw.items():
             val_payload: t.JsonValueList = list(val)
@@ -172,7 +171,7 @@ class FlextLdifUtilitiesSchemaParse:
                 ),
             )
 
-        items = FlextLdifUtilitiesSchemaExtract.extract_schema_items_from_lines(
+        items = _schema.FlextLdifUtilitiesSchemaExtract.extract_schema_items_from_lines(
             ldif_content,
             _model_callback,
             "attributetypes:",
@@ -212,7 +211,7 @@ class FlextLdifUtilitiesSchemaParse:
                 ),
             )
 
-        items = FlextLdifUtilitiesSchemaExtract.extract_schema_items_from_lines(
+        items = _schema.FlextLdifUtilitiesSchemaExtract.extract_schema_items_from_lines(
             ldif_content,
             _model_oc_callback,
             "objectclasses:",
@@ -234,7 +233,9 @@ class FlextLdifUtilitiesSchemaParse:
             The resulting ``p.Result[t.Ldif.MutableMetadataMapping]``.
 
         """
-        basic_fields = FlextLdifUtilitiesSchemaExtract.extract_schema_basic_fields(
+        basic_fields = (
+            _schema.FlextLdifUtilitiesSchemaExtract
+        ).extract_schema_basic_fields(
             definition=attr_definition,
             definition_label=c.Ldif.SchemaItemKind.ATTRIBUTE.value,
         )
@@ -278,20 +279,20 @@ class FlextLdifUtilitiesSchemaParse:
             The resulting ``tuple[str, t.Ldif.MutableMetadataMapping]``.
 
         """
-        syntax, length = FlextLdifUtilitiesSchemaExtract.extract_attribute_syntax(
-            attr_definition
-        )
+        syntax, length = (
+            _schema.FlextLdifUtilitiesSchemaExtract
+        ).extract_attribute_syntax(attr_definition)
         equality, substr, ordering = (
-            FlextLdifUtilitiesSchemaExtract.extract_attribute_matching_rules(
+            _schema.FlextLdifUtilitiesSchemaExtract.extract_attribute_matching_rules(
                 attr_definition,
             )
         )
         single_value, no_user_modification = (
-            FlextLdifUtilitiesSchemaExtract.extract_attribute_flags(attr_definition)
-        )
-        sup, usage = FlextLdifUtilitiesSchemaExtract.extract_attribute_sup_usage(
-            attr_definition
-        )
+            _schema.FlextLdifUtilitiesSchemaExtract
+        ).extract_attribute_flags(attr_definition)
+        sup, usage = (
+            _schema.FlextLdifUtilitiesSchemaExtract
+        ).extract_attribute_sup_usage(attr_definition)
         return syntax, {
             "syntax": syntax,
             "length": length,
@@ -341,7 +342,7 @@ class FlextLdifUtilitiesSchemaParse:
 
         """
         basic_fields_result = (
-            FlextLdifUtilitiesSchemaExtract.extract_schema_basic_fields(
+            _schema.FlextLdifUtilitiesSchemaExtract.extract_schema_basic_fields(
                 definition=oc_definition,
                 definition_label=c.Ldif.SchemaItemKind.OBJECTCLASS.value,
             )
@@ -353,11 +354,15 @@ class FlextLdifUtilitiesSchemaParse:
         oid = basic_fields_value[0]
         name = basic_fields_value[1]
         desc = basic_fields_value[2]
-        sup = FlextLdifUtilitiesSchemaExtract.extract_objectclass_sup(oc_definition)
-        kind = FlextLdifUtilitiesSchemaExtract.extract_objectclass_kind(oc_definition)
-        must, may = FlextLdifUtilitiesSchemaExtract.extract_objectclass_must_may(
+        sup = (_schema.FlextLdifUtilitiesSchemaExtract).extract_objectclass_sup(
             oc_definition
         )
+        kind = (_schema.FlextLdifUtilitiesSchemaExtract).extract_objectclass_kind(
+            oc_definition
+        )
+        must, may = (
+            _schema.FlextLdifUtilitiesSchemaExtract
+        ).extract_objectclass_must_may(oc_definition)
         extensions_raw = FlextLdifUtilitiesSchemaParse.build_metadata(oc_definition)
         extensions_converted = (
             FlextLdifUtilitiesSchemaParse._convert_metadata_extensions(extensions_raw)

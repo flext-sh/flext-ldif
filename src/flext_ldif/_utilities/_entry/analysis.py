@@ -7,17 +7,14 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, MutableMapping, MutableSequence, Sequence
-from typing import ClassVar
 
 from flext_cli import u
 
-from flext_ldif import c, p, t
+from flext_ldif import c, t
 
 
 class FlextLdifUtilitiesEntryAnalysis:
     """Analyze differences between original and converted entries."""
-
-    logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
 
     @staticmethod
     def analyze_minimal_differences(
@@ -61,7 +58,7 @@ class FlextLdifUtilitiesEntryAnalysis:
             try:
                 canonical = normalize(attr_name)
             except c.EXC_BASIC_TYPE as exc:
-                FlextLdifUtilitiesEntryAnalysis.logger.warning(
+                u.fetch_logger(__name__).warning(
                     f"Skipping attribute casing restore for {attr_name!r}: {exc}",
                 )
                 continue
