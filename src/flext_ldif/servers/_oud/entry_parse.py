@@ -12,8 +12,9 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import override
 
-from flext_ldif import c, p, r, t, u
-from flext_ldif.servers._oud import FlextLdifServersOudHelpers
+import flext_ldif
+from flext_ldif import p, t
+from flext_ldif.servers import _oud
 from flext_ldif.servers._rfc import FlextLdifServersRfcEntry
 
 
@@ -68,18 +69,18 @@ class FlextLdifServersOudEntryParse(FlextLdifServersRfcEntry):
                 continue
             processed_entries.append(finalize_result.value)
         if not rejected:
-            return r[MutableSequence[p.Ldif.Entry]].ok(processed_entries)
+            return flext_ldif.r[MutableSequence[p.Ldif.Entry]].ok(processed_entries)
         balance = (
             f"OUD post-parse rejected {len(rejected)} of "
             f"{len(parsed_result.value)} entries "
             f"({len(processed_entries)} entries kept)"
         )
-        failure = r[p.Ldif.Entry].accumulate_errors(*failures)
+        failure = flext_ldif.r[p.Ldif.Entry].accumulate_errors(*failures)
         error_data: t.JsonDict = (
             dict(failure.error_data) if failure.error_data is not None else {}
         )
-        error_data[c.Ldif.REJECTED_RECORDS] = list(rejected)
-        return r[MutableSequence[p.Ldif.Entry]].fail(
+        error_data[flext_ldif.c.Ldif.REJECTED_RECORDS] = list(rejected)
+        return flext_ldif.r[MutableSequence[p.Ldif.Entry]].fail(
             "\n".join([balance, *rejected]),
             error_code=failure.error_code,
             error_data=error_data,
@@ -97,15 +98,15 @@ class FlextLdifServersOudEntryParse(FlextLdifServersRfcEntry):
             The resulting ``p.Result[p.Ldif.Entry]``.
 
         """
-        aci_values = FlextLdifServersOudHelpers.find_aci_values(
+        aci_values = _oud.FlextLdifServersOudHelpers.find_aci_values(
             entry,
             original_attrs,
         )
         if not aci_values:
-            return r[p.Ldif.Entry].ok(entry)
+            return flext_ldif.r[p.Ldif.Entry].ok(entry)
         current_metadata = entry.metadata
         if current_metadata is None:
-            current_metadata = u.Ldif.server_metadata_for("oud")
+            current_metadata = flext_ldif.u.Ldif.server_metadata_for("oud")
             entry = entry.model_copy(update={"metadata": current_metadata})
         existing_metadata = entry.metadata
         existing_extensions = (
@@ -114,19 +115,19 @@ class FlextLdifServersOudEntryParse(FlextLdifServersRfcEntry):
         existing: t.Ldif.MutableMetadataInputMapping = (
             dict(existing_extensions) if existing_extensions else {}
         )
-        finalize_result = FlextLdifServersOudHelpers.process_aci_list_for_finalize(
+        finalize_result = _oud.FlextLdifServersOudHelpers.process_aci_list_for_finalize(
             aci_values,
             self.acl_server,
             existing,
         )
         if finalize_result.failure:
-            return r[p.Ldif.Entry].from_failure(finalize_result)
+            return flext_ldif.r[p.Ldif.Entry].from_failure(finalize_result)
         if existing and existing_metadata is not None:
             updated_metadata = existing_metadata.model_copy(
                 update={"extensions": existing},
             )
             entry = entry.model_copy(update={"metadata": updated_metadata})
-        return r[p.Ldif.Entry].ok(entry)
+        return flext_ldif.r[p.Ldif.Entry].ok(entry)
 
 
 __all__: list[str] = ["FlextLdifServersOudEntryParse"]

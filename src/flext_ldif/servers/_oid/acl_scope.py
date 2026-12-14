@@ -9,13 +9,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, m, p
-from flext_ldif.servers._oid import (
-    FlextLdifConstantsServersOid,
-    FlextLdifServersOidAclToOud,
-)
+import flext_ldif
+from flext_ldif import p
+from flext_ldif.servers import _oid
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 class FlextLdifServersOidAclScope:
@@ -24,7 +25,7 @@ class FlextLdifServersOidAclScope:
     @staticmethod
     def every_attribute() -> p.Ldif.AclAttrSet:
         """Return ``targetattr="*"`` as the negated empty set."""
-        return m.Ldif.AclAttrSet(names=frozenset(), negated=True)
+        return flext_ldif.m.Ldif.AclAttrSet(names=frozenset(), negated=True)
 
     @staticmethod
     def intersect(
@@ -32,12 +33,14 @@ class FlextLdifServersOidAclScope:
     ) -> p.Ldif.AclAttrSet:
         """Return the intersection of two attribute sets."""
         if left.negated and right.negated:
-            return m.Ldif.AclAttrSet(names=left.names | right.names, negated=True)
+            return flext_ldif.m.Ldif.AclAttrSet(
+                names=left.names | right.names, negated=True
+            )
         if left.negated:
-            return m.Ldif.AclAttrSet(names=right.names - left.names)
+            return flext_ldif.m.Ldif.AclAttrSet(names=right.names - left.names)
         if right.negated:
-            return m.Ldif.AclAttrSet(names=left.names - right.names)
-        return m.Ldif.AclAttrSet(names=left.names & right.names)
+            return flext_ldif.m.Ldif.AclAttrSet(names=left.names - right.names)
+        return flext_ldif.m.Ldif.AclAttrSet(names=left.names & right.names)
 
     @classmethod
     def overlaps(cls, left: p.Ldif.AclAttrSet, right: p.Ldif.AclAttrSet) -> bool:
@@ -53,7 +56,7 @@ class FlextLdifServersOidAclScope:
     @staticmethod
     def scope_depths(scope: str | None) -> tuple[int, int | None]:
         """Return the depth interval below the anchor a region scope covers."""
-        scopes = FlextLdifConstantsServersOid.AclScope
+        scopes = _oid.FlextLdifConstantsServersOid.AclScope
         depths: dict[str | None, tuple[int, int | None]] = {
             scopes.DEPTH_TWO: (2, None),
             scopes.BASE: (0, 0),
@@ -70,18 +73,18 @@ class FlextLdifServersOidAclScope:
             The resulting ``str``.
 
         """
-        constants = FlextLdifConstantsServersOid
-        if level == c.Ldif.AclConvertType.ORCLACI:
+        constants = _oid.FlextLdifConstantsServersOid
+        if level == flext_ldif.c.Ldif.AclConvertType.ORCLACI:
             return constants.ACL_ACP_ADD_SCOPE
         return constants.ACL_ENTRYLEVEL_ADD_SCOPE
 
     @classmethod
     def level_region(cls, level: str, right: str) -> str | None:
         """Return the OUD region one level decides for one OID right."""
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         if right == constants.ACL_RIGHT_ADD:
             return cls.add_scope(level)
-        if level == c.Ldif.AclConvertType.ORCLENTRYLEVELACI:
+        if level == flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI:
             return constants.AclScope.BASE
         return None
 
@@ -107,7 +110,7 @@ class FlextLdifServersOidAclScope:
             The resulting ``m.Ldif.AclBindRule | None``.
 
         """
-        to_oud = FlextLdifServersOidAclToOud
+        to_oud = _oid.FlextLdifServersOidAclToOud
         if any(to_oud.covers(leaf, bind.include) for leaf in bind.exclude):
             return None
         kept: list[p.Ldif.AclBindLeaf] = []
@@ -118,7 +121,7 @@ class FlextLdifServersOidAclScope:
                 continue
             kept = [other for other in kept if not to_oud.covers(leaf, other)]
             kept.append(leaf)
-        return m.Ldif.AclBindRule.model_validate({
+        return flext_ldif.m.Ldif.AclBindRule.model_validate({
             "include": bind.include,
             "exclude": tuple(kept),
         })

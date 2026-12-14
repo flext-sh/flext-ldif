@@ -14,8 +14,9 @@ from __future__ import annotations
 
 from typing import override
 
-from flext_ldif import c, m, p, r, t, u
-from flext_ldif.servers._oid import FlextLdifServersOidAclPipeline
+import flext_ldif
+from flext_ldif import c, p, t
+from flext_ldif.servers import _oid
 from flext_ldif.services import (
     FlextLdifConversionMetadata,
     FlextLdifConversionSchemaEntry,
@@ -61,14 +62,16 @@ class FlextLdifConversionEntry(
 
         """
         entry_dn = str(entry.dn) if entry.dn else ""
-        valid: bool = u.Ldif.validate_dn(entry_dn)
+        valid: bool = flext_ldif.u.Ldif.validate_dn(entry_dn)
         if not valid:
-            return r[t.Ldif.ConvertedModel].fail(
+            return flext_ldif.r[t.Ldif.ConvertedModel].fail(
                 f"Entry DN failed RFC 4514 validation: {entry_dn}",
             )
         _ = self.dn_registry.register_dn(entry_dn)
         target_server_type = self._resolve_target_server_type(target_server)
-        validated_server_type = u.Ldif.normalize_server_type(str(target_server_type))
+        validated_server_type = flext_ldif.u.Ldif.normalize_server_type(
+            str(target_server_type)
+        )
         source_server_name = source_server.server_type
         source_type_norm = source_server_name.lower()
         target_type_norm = str(target_server_type).lower()
@@ -84,7 +87,9 @@ class FlextLdifConversionEntry(
                 converted_entry,
             )
             if schema_entry_result.failure:
-                return r[t.Ldif.ConvertedModel].from_failure(schema_entry_result)
+                return flext_ldif.r[t.Ldif.ConvertedModel].from_failure(
+                    schema_entry_result
+                )
             converted_entry = schema_entry_result.value
         return self._convert_entry_payload(
             converted_entry,
@@ -104,7 +109,7 @@ class FlextLdifConversionEntry(
         """
         if target_server.server_type != c.IDENTIFIER_UNKNOWN:
             return c.Ldif.ServerTypes(
-                u.Ldif.normalize_server_type(target_server.server_type),
+                flext_ldif.u.Ldif.normalize_server_type(target_server.server_type),
             )
         return c.Ldif.ServerTypes.RFC
 
@@ -122,7 +127,7 @@ class FlextLdifConversionEntry(
         """
         metadata_for_analysis: p.Ldif.ServerMetadata | t.MutableJsonMapping | None = (
             entry.metadata
-            if isinstance(entry.metadata, (m.Ldif.ServerMetadata, dict))
+            if isinstance(entry.metadata, (flext_ldif.m.Ldif.ServerMetadata, dict))
             else None
         )
         conversion_analysis = self._analyze_metadata_for_conversion(
@@ -149,35 +154,37 @@ class FlextLdifConversionEntry(
             The resulting ``p.Result[t.Ldif.ConvertedModel]``.
 
         """
-        transformed_attributes = u.Ldif.transform_entry_attributes_between_oid_rfc(
-            converted_entry,
-            source_type_norm,
-            target_type_norm,
+        transformed_attributes = (
+            flext_ldif.u.Ldif.transform_entry_attributes_between_oid_rfc(
+                converted_entry,
+                source_type_norm,
+                target_type_norm,
+            )
         )
         if transformed_attributes is not None:
             converted_entry = converted_entry.model_copy(
                 update={
-                    "attributes": m.Ldif.Attributes.model_validate({
+                    "attributes": flext_ldif.m.Ldif.Attributes.model_validate({
                         "attributes": transformed_attributes,
                         "attribute_metadata": {},
                         "metadata": None,
                     }),
                 },
             )
-        acl_conversion = FlextLdifServersOidAclPipeline.apply_to_entry(
+        acl_conversion = _oid.FlextLdifServersOidAclPipeline.apply_to_entry(
             converted_entry,
             self.acl_conversion,
             source_server_type=source_type_norm,
             target_server_type=target_type_norm,
         )
         if acl_conversion.failure:
-            return r[t.Ldif.ConvertedModel].from_failure(acl_conversion)
+            return flext_ldif.r[t.Ldif.ConvertedModel].from_failure(acl_conversion)
         converted_entry = self._transform_entry_dn(
             acl_conversion.value,
             source_type_norm,
             target_type_norm,
         )
-        return r[t.Ldif.ConvertedModel].ok(converted_entry)
+        return flext_ldif.r[t.Ldif.ConvertedModel].ok(converted_entry)
 
     @staticmethod
     def _transform_entry_dn(
@@ -191,7 +198,7 @@ class FlextLdifConversionEntry(
             The resulting ``m.Ldif.Entry``.
 
         """
-        transformed_dn = u.Ldif.transform_schema_dn_between_oid_rfc(
+        transformed_dn = flext_ldif.u.Ldif.transform_schema_dn_between_oid_rfc(
             converted_entry,
             source_type_norm,
             target_type_norm,
@@ -199,7 +206,7 @@ class FlextLdifConversionEntry(
         if transformed_dn is None:
             return converted_entry
         updated_entry: p.Ldif.Entry = converted_entry.model_copy(
-            update={"dn": m.Ldif.DN(value=transformed_dn, metadata={})},
+            update={"dn": flext_ldif.m.Ldif.DN(value=transformed_dn, metadata={})},
         )
         return updated_entry
 

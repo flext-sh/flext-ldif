@@ -6,15 +6,17 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
-from typing import ClassVar, override
+from collections.abc import Mapping
+from typing import TYPE_CHECKING, override
 
-from flext_ldif import c, m, p, r, t, u
-from flext_ldif.servers._oid import (
-    FlextLdifConstantsServersOid,
-    FlextLdifServersOidSchemaNormalize,
-)
+import flext_ldif
+from flext_ldif import p, t
+from flext_ldif.servers import _oid
+from flext_ldif.servers._oid import FlextLdifServersOidSchemaNormalize
 from flext_ldif.servers._rfc import FlextLdifServersRfcSchema
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class FlextLdifServersOidSchema(
@@ -22,8 +24,6 @@ class FlextLdifServersOidSchema(
     FlextLdifServersRfcSchema,
 ):
     """Oracle Internet Directory (OID) schema servers implementation."""
-
-    _module_logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
 
     @staticmethod
     def _add_target_metadata(
@@ -40,13 +40,13 @@ class FlextLdifServersOidSchema(
         if not attr_data.metadata:
             return
         if target_values["syntax_oid"]:
-            attr_data.metadata.extensions[c.Ldif.SCHEMA_TARGET_SYNTAX_OID] = (
-                target_values["syntax_oid"]
-            )
+            attr_data.metadata.extensions[
+                flext_ldif.c.Ldif.SCHEMA_TARGET_SYNTAX_OID
+            ] = target_values["syntax_oid"]
         if target_values["name"]:
-            attr_data.metadata.extensions[c.Ldif.SCHEMA_TARGET_ATTRIBUTE_NAME] = (
-                target_values["name"]
-            )
+            attr_data.metadata.extensions[
+                flext_ldif.c.Ldif.SCHEMA_TARGET_ATTRIBUTE_NAME
+            ] = target_values["name"]
         target_rules: t.JsonDict = {}
         if target_values["equality"]:
             target_rules["equality"] = target_values["equality"]
@@ -57,12 +57,12 @@ class FlextLdifServersOidSchema(
         if target_rules:
             # mro-wgwh.5 (agent: kimi-coder) — extensions is a plain mapping now:
             # subscript assignment instead of DynamicMetadata setattr.
-            attr_data.metadata.extensions[c.Ldif.SCHEMA_TARGET_MATCHING_RULES] = (
-                target_rules
-            )
-        attr_data.metadata.extensions[c.Ldif.META_TRANSFORMATION_TIMESTAMP] = (
-            u.generate_iso_timestamp()
-        )
+            attr_data.metadata.extensions[
+                flext_ldif.c.Ldif.SCHEMA_TARGET_MATCHING_RULES
+            ] = target_rules
+        attr_data.metadata.extensions[
+            flext_ldif.c.Ldif.META_TRANSFORMATION_TIMESTAMP
+        ] = flext_ldif.u.generate_iso_timestamp()
 
     @staticmethod
     def _capture_attribute_values(
@@ -103,12 +103,12 @@ class FlextLdifServersOidSchema(
 
         """
         try:
-            return r[T].ok(normalize(item))
-        except c.Ldif.EXC_LDIF_PARSE as e:
-            FlextLdifServersOidSchema._module_logger.exception(
+            return flext_ldif.r[T].ok(normalize(item))
+        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
+            flext_ldif.u.fetch_logger(__name__).exception(
                 f"OID post-parse {item_kind} hook failed",
             )
-            return r[T].fail_op(f"OID post-parse {item_kind} hook", e)
+            return flext_ldif.r[T].fail_op(f"OID post-parse {item_kind} hook", e)
 
     @staticmethod
     def _guarded_parse[T](
@@ -129,11 +129,11 @@ class FlextLdifServersOidSchema(
         """
         try:
             return parse(definition)
-        except c.Ldif.EXC_LDIF_PARSE as e:
-            FlextLdifServersOidSchema._module_logger.exception(
+        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
+            flext_ldif.u.fetch_logger(__name__).exception(
                 f"OID {item_kind} parsing failed",
             )
-            return r[T].fail_op(f"OID {item_kind} parsing", e)
+            return flext_ldif.r[T].fail_op(f"OID {item_kind} parsing", e)
 
     @override
     def _hook_post_parse_attribute(
@@ -215,17 +215,19 @@ class FlextLdifServersOidSchema(
         target_values = self._capture_attribute_values(attr_data)
         current_metadata = attr_data.metadata
         if current_metadata is None:
-            created_metadata = m.Ldif.ServerMetadata.model_validate(
+            created_metadata = flext_ldif.m.Ldif.ServerMetadata.model_validate(
                 self.create_metadata(attr_definition.strip()),
             )
-            u.Ldif.preserve_schema_formatting(created_metadata, attr_definition)
+            flext_ldif.u.Ldif.preserve_schema_formatting(
+                created_metadata, attr_definition
+            )
             current_metadata = created_metadata
         # The RFC parse already validated this metadata and analysed the
         # definition's formatting; only the OID extensions are added here.
         extensions = dict(current_metadata.extensions)
-        extensions[c.Ldif.SCHEMA_ORIGINAL_FORMAT] = attr_definition.strip()
-        extensions[c.Ldif.SCHEMA_ORIGINAL_STRING_COMPLETE] = attr_definition
-        extensions[c.Ldif.SCHEMA_SOURCE_SERVER] = "oid"
+        extensions[flext_ldif.c.Ldif.SCHEMA_ORIGINAL_FORMAT] = attr_definition.strip()
+        extensions[flext_ldif.c.Ldif.SCHEMA_ORIGINAL_STRING_COMPLETE] = attr_definition
+        extensions[flext_ldif.c.Ldif.SCHEMA_SOURCE_SERVER] = "oid"
         attr_data = attr_data.model_copy(
             update={
                 "metadata": current_metadata.model_copy(
@@ -234,7 +236,7 @@ class FlextLdifServersOidSchema(
             },
         )
         self._add_target_metadata(attr_data, target_values)
-        return r[p.Ldif.SchemaAttribute].ok(attr_data)
+        return flext_ldif.r[p.Ldif.SchemaAttribute].ok(attr_data)
 
     @override
     def _parse_objectclass(
@@ -273,7 +275,7 @@ class FlextLdifServersOidSchema(
         if not result.success:
             return result
         oc_data = result.value
-        key = c.Ldif.SCHEMA_ORIGINAL_FORMAT
+        key = flext_ldif.c.Ldif.SCHEMA_ORIGINAL_FORMAT
         if not oc_data.metadata:
             oc_data = oc_data.model_copy(
                 update={"metadata": self.create_metadata(oc_definition.strip())},
@@ -283,14 +285,14 @@ class FlextLdifServersOidSchema(
             extensions = dict(current_metadata.extensions)
             if not extensions.get(key):
                 extensions[key] = oc_definition.strip()
-            extensions[c.Ldif.META_TRANSFORMATION_TIMESTAMP] = (
-                u.generate_iso_timestamp()
+            extensions[flext_ldif.c.Ldif.META_TRANSFORMATION_TIMESTAMP] = (
+                flext_ldif.u.generate_iso_timestamp()
             )
             updated_metadata = current_metadata.model_copy(
                 update={"extensions": extensions},
             )
             oc_data = oc_data.model_copy(update={"metadata": updated_metadata})
-        return r[p.Ldif.SchemaObjectClass].ok(oc_data)
+        return flext_ldif.r[p.Ldif.SchemaObjectClass].ok(oc_data)
 
     @override
     def _transform_attribute_for_write(
@@ -306,27 +308,27 @@ class FlextLdifServersOidSchema(
             The transformed attribute model.
 
         """
-        fixed_name = u.Ldif.normalize_name(attr_data.name) or attr_data.name
+        fixed_name = flext_ldif.u.Ldif.normalize_name(attr_data.name) or attr_data.name
         fixed_substr = attr_data.substr
         original_substr = fixed_substr
-        fixed_substr = u.Ldif.replace_invalid_substr_rule(
+        fixed_substr = flext_ldif.u.Ldif.replace_invalid_substr_rule(
             fixed_substr,
-            FlextLdifConstantsServersOid.INVALID_SUBSTR_RULES,
+            _oid.FlextLdifConstantsServersOid.INVALID_SUBSTR_RULES,
         )
         if fixed_substr != original_substr:
-            FlextLdifServersOidSchema._module_logger.debug(
+            flext_ldif.u.fetch_logger(__name__).debug(
                 "Replaced invalid SUBSTR rule",
                 attribute_name=attr_data.name,
                 attribute_oid=attr_data.oid,
                 original_substr=original_substr or "",
                 replacement_substr=fixed_substr or "",
             )
-        is_boolean = u.Ldif.boolean_attribute(
+        is_boolean = flext_ldif.u.Ldif.boolean_attribute(
             fixed_name,
-            set(FlextLdifConstantsServersOid.BOOLEAN_ATTRIBUTES),
+            set(_oid.FlextLdifConstantsServersOid.BOOLEAN_ATTRIBUTES),
         )
         if is_boolean:
-            FlextLdifServersOidSchema._module_logger.debug(
+            flext_ldif.u.fetch_logger(__name__).debug(
                 "Identified boolean attribute",
                 attribute_name=fixed_name,
                 attribute_oid=attr_data.oid,
@@ -351,19 +353,21 @@ class FlextLdifServersOidSchema(
         source_rules: t.JsonPayload | None = None
         if attr_copy.metadata and attr_copy.metadata.extensions:
             source_rules = attr_copy.metadata.extensions.get(
-                c.Ldif.SCHEMA_SOURCE_MATCHING_RULES,
+                flext_ldif.c.Ldif.SCHEMA_SOURCE_MATCHING_RULES,
             )
         if isinstance(source_rules, Mapping):
             return self._matching_rules_from_source(source_rules, attr_copy)
-        oid_equality, oid_substr = u.Ldif.normalize_matching_rules(
+        oid_equality, oid_substr = flext_ldif.u.Ldif.normalize_matching_rules(
             attr_copy.equality,
             attr_copy.substr,
-            replacements=FlextLdifConstantsServersOid.MATCHING_RULE_RFC_TO_OID,
-            normalized_substr_values=FlextLdifConstantsServersOid.MATCHING_RULE_RFC_TO_OID,
+            replacements=_oid.FlextLdifConstantsServersOid.MATCHING_RULE_RFC_TO_OID,
+            normalized_substr_values=(
+                _oid.FlextLdifConstantsServersOid
+            ).MATCHING_RULE_RFC_TO_OID,
         )
         oid_ordering = attr_copy.ordering
         if attr_copy.ordering:
-            mapped = FlextLdifConstantsServersOid.MATCHING_RULE_RFC_TO_OID.get(
+            mapped = _oid.FlextLdifConstantsServersOid.MATCHING_RULE_RFC_TO_OID.get(
                 attr_copy.ordering,
             )
             if mapped:
@@ -413,7 +417,7 @@ class FlextLdifServersOidSchema(
         source_syntax: t.JsonPayload | None = None
         if attr_copy.metadata and attr_copy.metadata.extensions:
             source_syntax = attr_copy.metadata.extensions.get(
-                c.Ldif.SCHEMA_SOURCE_SYNTAX_OID,
+                flext_ldif.c.Ldif.SCHEMA_SOURCE_SYNTAX_OID,
             )
         return (
             source_syntax
@@ -435,7 +439,7 @@ class FlextLdifServersOidSchema(
 
         """
         if attr_copy.metadata and attr_copy.metadata.extensions:
-            keys_to_remove = {c.Ldif.SCHEMA_ORIGINAL_FORMAT}
+            keys_to_remove = {flext_ldif.c.Ldif.SCHEMA_ORIGINAL_FORMAT}
             new_extensions: t.MutableJsonMapping = {
                 k: v
                 for k, v in attr_copy.metadata.extensions.items()

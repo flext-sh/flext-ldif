@@ -10,12 +10,15 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, p, t, u
-from flext_ldif.servers._oud import (
-    FlextLdifServersOudCommentsAcl,
-    FlextLdifServersOudTransform,
-)
+import flext_ldif
+from flext_ldif import t, u
+from flext_ldif.servers import _oud
+from flext_ldif.servers._oud import FlextLdifServersOudCommentsAcl
+
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifServersOudComments(FlextLdifServersOudCommentsAcl):
@@ -48,7 +51,9 @@ class FlextLdifServersOudComments(FlextLdifServersOudCommentsAcl):
         if not entry_data.metadata:
             return []
         original_ldif_raw = u.to_str(
-            entry_data.metadata.original_strings.get(c.Ldif.ENTRY_ORIGINAL_LDIF),
+            entry_data.metadata.original_strings.get(
+                flext_ldif.c.Ldif.ENTRY_ORIGINAL_LDIF
+            ),
         )
         if not original_ldif_raw:
             return []
@@ -97,7 +102,9 @@ class FlextLdifServersOudComments(FlextLdifServersOudCommentsAcl):
         )
         if acl_comments_dict:
             acl_attr_names = list(acl_comments_dict.keys())
-            ordered_acl_attrs = FlextLdifServersOudTransform.determine_attribute_order(
+            ordered_acl_attrs = (
+                _oud.FlextLdifServersOudTransform
+            ).determine_attribute_order(
                 acl_attr_names,
                 format_options,
             )
@@ -196,7 +203,9 @@ class FlextLdifServersOudComments(FlextLdifServersOudCommentsAcl):
             for attr_name in transformations
             if attr_name.lower() not in acl_attr_names_to_skip
         ]
-        ordered_attr_names = FlextLdifServersOudTransform.determine_attribute_order(
+        ordered_attr_names = (
+            _oud.FlextLdifServersOudTransform
+        ).determine_attribute_order(
             attr_names,
             format_options,
         )
@@ -240,7 +249,9 @@ class FlextLdifServersOudComments(FlextLdifServersOudCommentsAcl):
             if u.matches_type(attr_name, str)
             and attr_name.lower() not in acl_attr_names_to_skip
         ]
-        ordered_removed_attrs = FlextLdifServersOudTransform.determine_attribute_order(
+        ordered_removed_attrs = (
+            _oud.FlextLdifServersOudTransform
+        ).determine_attribute_order(
             removed_attr_names,
             format_options,
         )

@@ -7,16 +7,16 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, MutableSequence, Sequence
+from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import c, m, p, t
-from flext_ldif._utilities._metadata import (
-    FlextLdifUtilitiesMetadataMatch,
-    FlextLdifUtilitiesMetadataNameDesc,
-    FlextLdifUtilitiesMetadataPrefix,
-    FlextLdifUtilitiesMetadataSyntaxOrigin,
-)
+import flext_ldif
+from flext_ldif import m, t
+from flext_ldif._utilities import _metadata
+
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesMetadataSchemaAnalysis:
@@ -34,7 +34,7 @@ class FlextLdifUtilitiesMetadataSchemaAnalysis:
         """
         field_order: MutableSequence[str] = []
         field_positions: t.MutableIntMapping = {}
-        for field_name, pattern in c.Ldif.SCHEMA_FIELD_ORDER_RE.items():
+        for field_name, pattern in flext_ldif.c.Ldif.SCHEMA_FIELD_ORDER_RE.items():
             match = pattern.search(definition)
             if match:
                 field_order.append(field_name)
@@ -60,7 +60,9 @@ class FlextLdifUtilitiesMetadataSchemaAnalysis:
             pos1 = field_positions.get(field1)
             pos2 = field_positions.get(field2)
             if pos1 is not None and pos2 is not None:
-                field1_end_match = c.Ldif.SCHEMA_FIELD_ORDER_RE[field1].search(
+                field1_end_match = flext_ldif.c.Ldif.SCHEMA_FIELD_ORDER_RE[
+                    field1
+                ].search(
                     definition[pos1:],
                 )
                 if field1_end_match:
@@ -86,17 +88,17 @@ class FlextLdifUtilitiesMetadataSchemaAnalysis:
                 Mapping[str, str | bool | int | MutableSequence[str] | None],
             ]
         ] = [
-            FlextLdifUtilitiesMetadataPrefix.extract_prefix_details,
-            FlextLdifUtilitiesMetadataSyntaxOrigin.extract_oid_details,
-            FlextLdifUtilitiesMetadataSyntaxOrigin.extract_syntax_details,
-            FlextLdifUtilitiesMetadataNameDesc.extract_name_details,
-            FlextLdifUtilitiesMetadataNameDesc.extract_desc_details,
-            FlextLdifUtilitiesMetadataSyntaxOrigin.extract_x_origin_details,
-            FlextLdifUtilitiesMetadataSyntaxOrigin.extract_obsolete_details,
-            FlextLdifUtilitiesMetadataMatch.extract_leading_trailing_spaces,
-            FlextLdifUtilitiesMetadataMatch.extract_matching_rule_details,
-            FlextLdifUtilitiesMetadataMatch.extract_sup_details,
-            FlextLdifUtilitiesMetadataMatch.extract_single_value_details,
+            _metadata.FlextLdifUtilitiesMetadataPrefix.extract_prefix_details,
+            _metadata.FlextLdifUtilitiesMetadataSyntaxOrigin.extract_oid_details,
+            _metadata.FlextLdifUtilitiesMetadataSyntaxOrigin.extract_syntax_details,
+            _metadata.FlextLdifUtilitiesMetadataNameDesc.extract_name_details,
+            _metadata.FlextLdifUtilitiesMetadataNameDesc.extract_desc_details,
+            _metadata.FlextLdifUtilitiesMetadataSyntaxOrigin.extract_x_origin_details,
+            _metadata.FlextLdifUtilitiesMetadataSyntaxOrigin.extract_obsolete_details,
+            _metadata.FlextLdifUtilitiesMetadataMatch.extract_leading_trailing_spaces,
+            _metadata.FlextLdifUtilitiesMetadataMatch.extract_matching_rule_details,
+            _metadata.FlextLdifUtilitiesMetadataMatch.extract_sup_details,
+            _metadata.FlextLdifUtilitiesMetadataMatch.extract_single_value_details,
         ]
         for extractor in extractors:
             extracted_raw = extractor(definition)

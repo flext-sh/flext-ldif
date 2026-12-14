@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = "==3.13.*"
 resolution-markers = [
     "sys_platform == 'linux'",
@@ -397,7 +397,7 @@ wheels = [
 [[package]]
 name = "flext-cli"
 version = "0.12.1"
-source = { git = "https://github.com/flext-sh/flext-cli.git?rev=0.12.0-dev#fb5ada25ca417b9bea163ea4c3d8669b3ae77a89" }
+source = { git = "https://github.com/flext-sh/flext-cli.git?rev=0.12.0-dev#567c19bc0b69f181e87ea043be10c48141f4bb2b" }
 dependencies = [
     { name = "click" },
     { name = "defusedxml" },
@@ -434,8 +434,8 @@ dependencies = [
 
 [[package]]
 name = "flext-infra"
-version = "0.12.3"
-source = { git = "https://github.com/flext-sh/flext-infra.git?rev=0.12.0-dev#36af2e9544efb50201f69e7d5e8237bc96554bf5" }
+version = "0.12.5"
+source = { git = "https://github.com/flext-sh/flext-infra.git?rev=0.12.0-dev#ba988fe84fc84b8a12ea7c7e2eb7c8f119f4e172" }
 dependencies = [
     { name = "defusedxml" },
     { name = "flext-cli" },

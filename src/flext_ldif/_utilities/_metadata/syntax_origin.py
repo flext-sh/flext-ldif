@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from collections.abc import MutableMapping
 
-from flext_ldif import c, t
-from flext_ldif._utilities._metadata import FlextLdifUtilitiesMetadataSpacing
+import flext_ldif
+from flext_ldif import t
+from flext_ldif._utilities import _metadata
 
 
 class FlextLdifUtilitiesMetadataSyntaxOrigin:
@@ -29,7 +30,7 @@ class FlextLdifUtilitiesMetadataSyntaxOrigin:
             "syntax_oid": None,
             "syntax_length": None,
         }
-        syntax_match = c.Ldif.SCHEMA_SYNTAX_LOOSE_RE.search(definition)
+        syntax_match = flext_ldif.c.Ldif.SCHEMA_SYNTAX_LOOSE_RE.search(definition)
         if syntax_match:
             details["syntax_quotes"] = bool(
                 syntax_match.group(1) or syntax_match.group(3),
@@ -42,11 +43,13 @@ class FlextLdifUtilitiesMetadataSyntaxOrigin:
             syntax_pos = definition.find("SYNTAX")
             if syntax_pos >= 0:
                 after_syntax = definition[syntax_pos + 6 :]
-                spacing_match = c.Ldif.WHITESPACE_LEADING_RE.match(after_syntax)
+                spacing_match = flext_ldif.c.Ldif.WHITESPACE_LEADING_RE.match(
+                    after_syntax
+                )
                 if spacing_match:
                     details["syntax_spacing"] = spacing_match.group(1)
                 details["syntax_spacing_before"] = (
-                    FlextLdifUtilitiesMetadataSpacing.spacing_before(
+                    _metadata.FlextLdifUtilitiesMetadataSpacing.spacing_before(
                         definition, syntax_pos
                     )
                 )
@@ -63,7 +66,7 @@ class FlextLdifUtilitiesMetadataSyntaxOrigin:
 
         """
         details: t.MutableOptionalFeatureFlagMapping = {}
-        x_origin_match = c.Ldif.SCHEMA_X_ORIGIN_RE.search(definition)
+        x_origin_match = flext_ldif.c.Ldif.SCHEMA_X_ORIGIN_RE.search(definition)
         if x_origin_match:
             details["x_origin_presence"] = True
             details["x_origin_quotes"] = (
@@ -73,7 +76,7 @@ class FlextLdifUtilitiesMetadataSyntaxOrigin:
             x_origin_pos = definition.find("X-ORIGIN")
             if x_origin_pos >= 0:
                 details["x_origin_spacing_before"] = (
-                    FlextLdifUtilitiesMetadataSpacing.spacing_before(
+                    _metadata.FlextLdifUtilitiesMetadataSpacing.spacing_before(
                         definition, x_origin_pos
                     )
                 )
@@ -94,12 +97,12 @@ class FlextLdifUtilitiesMetadataSyntaxOrigin:
 
         """
         details: MutableMapping[str, bool | int | str | None] = {}
-        obsolete_match = c.Ldif.SCHEMA_OBSOLETE_RE.search(definition)
+        obsolete_match = flext_ldif.c.Ldif.SCHEMA_OBSOLETE_RE.search(definition)
         if obsolete_match:
             details["obsolete_presence"] = True
             details["obsolete_position"] = obsolete_match.start()
             details["obsolete_spacing_before"] = (
-                FlextLdifUtilitiesMetadataSpacing.spacing_before(
+                _metadata.FlextLdifUtilitiesMetadataSpacing.spacing_before(
                     definition, obsolete_match.start()
                 )
             )
@@ -117,7 +120,7 @@ class FlextLdifUtilitiesMetadataSyntaxOrigin:
 
         """
         details: t.MutableStrMapping = {}
-        oid_match = c.Ldif.OID_CAPTURE_NUMERIC_RE.search(definition)
+        oid_match = flext_ldif.c.Ldif.OID_CAPTURE_NUMERIC_RE.search(definition)
         if oid_match:
             details["oid_value"] = oid_match.group(1)
             details["oid_spacing_after"] = oid_match.group(2)

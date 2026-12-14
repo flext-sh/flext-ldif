@@ -9,9 +9,9 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import overload
 
-from flext_ldif import c, p, r, t
-from flext_ldif._utilities import FlextLdifUtilitiesEntry
-from flext_ldif._utilities._dn import FlextLdifUtilitiesDNRdn
+import flext_ldif
+from flext_ldif import _utilities, p, t
+from flext_ldif._utilities import _dn
 
 
 class FlextLdifUtilitiesDNParse:
@@ -55,7 +55,7 @@ class FlextLdifUtilitiesDNParse:
 
         """
         return list(
-            FlextLdifUtilitiesEntry.dn_components(
+            _utilities.FlextLdifUtilitiesEntry.dn_components(
                 FlextLdifUtilitiesDNParse.resolve_dn_value(dn)
             )
         )
@@ -71,14 +71,14 @@ class FlextLdifUtilitiesDNParse:
         parsed_pairs: t.MutableStrPairSequence = []
         failure_message: str | None = None
         for component in FlextLdifUtilitiesDNParse.split(dn_str):
-            parsed_component = FlextLdifUtilitiesDNRdn.parse_rdn(component)
+            parsed_component = _dn.FlextLdifUtilitiesDNRdn.parse_rdn(component)
             if parsed_component.failure:
                 failure_message = str(parsed_component.error)
                 break
             parsed_pairs.extend(parsed_component.value)
         if failure_message is None and parsed_pairs:
-            return r[t.MutableStrPairSequence].ok(parsed_pairs)
-        return r[t.MutableStrPairSequence].fail(
+            return flext_ldif.r[t.MutableStrPairSequence].ok(parsed_pairs)
+        return flext_ldif.r[t.MutableStrPairSequence].fail(
             failure_message or f"Failed to parse DN components from '{dn_str}'",
         )
 
@@ -100,7 +100,9 @@ class FlextLdifUtilitiesDNParse:
             The resulting ``p.Result[t.MutableStrPairSequence]``.
 
         """
-        result: p.Result[t.MutableStrPairSequence] = r[t.MutableStrPairSequence].fail(
+        result: p.Result[t.MutableStrPairSequence] = flext_ldif.r[
+            t.MutableStrPairSequence
+        ].fail(
             "DN cannot be None",
         )
         if dn is not None:
@@ -111,12 +113,12 @@ class FlextLdifUtilitiesDNParse:
                     if not dn_str
                     else f"Invalid DN format: missing '=' separator in '{dn_str}'"
                 )
-                result = r[t.MutableStrPairSequence].fail(error_msg)
+                result = flext_ldif.r[t.MutableStrPairSequence].fail(error_msg)
             else:
                 try:
                     result = FlextLdifUtilitiesDNParse._parse_dn_components(dn_str)
-                except c.Ldif.EXC_LDIF_PARSE as e:
-                    result = r[t.MutableStrPairSequence].fail(
+                except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
+                    result = flext_ldif.r[t.MutableStrPairSequence].fail(
                         f"DN parsing error: {e}",
                         exception=e,
                     )

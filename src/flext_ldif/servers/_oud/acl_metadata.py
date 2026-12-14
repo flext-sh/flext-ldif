@@ -11,8 +11,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-from flext_ldif import c, m, p, t, u
-from flext_ldif.servers._oud import FlextLdifConstantsServersOud
+import flext_ldif
+from flext_ldif import p, t, u
+from flext_ldif.servers import _oud
 
 
 class FlextLdifServersOudAclMetadata:
@@ -33,11 +34,11 @@ class FlextLdifServersOudAclMetadata:
         metadata = entry_data.metadata
         extensions = metadata.extensions if metadata is not None else None
         if extensions is not None:
-            base_dn_raw = extensions.get(c.Ldif.BASE_DN)
+            base_dn_raw = extensions.get(flext_ldif.c.Ldif.BASE_DN)
             base_dn = u.to_str(base_dn_raw) or base_dn
-            dn_registry_raw = extensions.get(c.Ldif.DN_REGISTRY)
+            dn_registry_raw = extensions.get(flext_ldif.c.Ldif.DN_REGISTRY)
             dn_registry = (
-                m.Ldif.DnRegistry.model_validate(dn_registry_raw)
+                flext_ldif.m.Ldif.DnRegistry.model_validate(dn_registry_raw)
                 if dn_registry_raw is not None
                 else None
             )
@@ -54,7 +55,9 @@ class FlextLdifServersOudAclMetadata:
                 "dn_registry",
                 None,
             )
-            if dn_registry is None and isinstance(dn_registry_value, m.Ldif.DnRegistry):
+            if dn_registry is None and isinstance(
+                dn_registry_value, flext_ldif.m.Ldif.DnRegistry
+            ):
                 dn_registry = dn_registry_value
         return (base_dn, dn_registry)
 
@@ -64,7 +67,7 @@ class FlextLdifServersOudAclMetadata:
         acl_metadata_extensions: t.Ldif.MutableMetadataInputMapping,
     ) -> None:
         """Extract ACL metadata from dict extensions."""
-        for src_key, dest_key in FlextLdifConstantsServersOud.ACL_KEY_MAP.items():
+        for src_key, dest_key in _oud.FlextLdifConstantsServersOud.ACL_KEY_MAP.items():
             value_raw = acl_extensions.get(src_key)
             if value_raw is not None:
                 acl_metadata_extensions[dest_key] = u.normalize_to_json_value(value_raw)
@@ -174,7 +177,7 @@ class FlextLdifServersOudAclMetadata:
         current_extensions: t.Ldif.MutableMetadataInputMapping,
     ) -> None:
         """Process parsed ACL extensions and add to current extensions."""
-        key_map = FlextLdifConstantsServersOud.PARSED_ACL_KEY_MAP
+        key_map = _oud.FlextLdifConstantsServersOud.PARSED_ACL_KEY_MAP
         for key, value in acl_extensions.items():
             final_key = FlextLdifServersOudAclMetadata._extension_target_key(
                 key,
@@ -182,7 +185,7 @@ class FlextLdifServersOudAclMetadata:
             )
             if value is None or u.primitive(value):
                 current_extensions[final_key] = value
-            elif isinstance(value, c.SEQUENCE_PAIR_TYPES):
+            elif isinstance(value, flext_ldif.c.SEQUENCE_PAIR_TYPES):
                 current_extensions[final_key] = (
                     u.Cli.JSON_VALUE_ADAPTER.validate_python([
                         item if item is None or u.primitive(item) else str(item)

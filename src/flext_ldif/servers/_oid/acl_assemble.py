@@ -20,14 +20,15 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, m, p, r
-from flext_ldif.servers._oid import (
-    FlextLdifConstantsServersOid,
-    FlextLdifServersOidAclConvert,
-    FlextLdifServersOidAclToOud,
-)
+import flext_ldif
+from flext_ldif import p
+from flext_ldif.servers import _oid
+from flext_ldif.servers._oid import FlextLdifConstantsServersOid
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 class FlextLdifServersOidAclAssemble:
@@ -43,7 +44,7 @@ class FlextLdifServersOidAclAssemble:
         index: int,
     ) -> p.Ldif.AclConversionEvent:
         """Return one operator-review event at its source ACL origin."""
-        return m.Ldif.AclConversionEvent(
+        return flext_ldif.m.Ldif.AclConversionEvent(
             rule=rule,
             dn=dn,
             detail=detail,
@@ -75,12 +76,14 @@ class FlextLdifServersOidAclAssemble:
         """
         dn, level, index = origin
         constants = FlextLdifConstantsServersOid
-        result = r[tuple[p.Ldif.AclClause, tuple[p.Ldif.AclConversionEvent, ...]]]
+        result = flext_ldif.r[
+            tuple[p.Ldif.AclClause, tuple[p.Ldif.AclConversionEvent, ...]]
+        ]
         where = dn or "<root DSE>"
-        leaf = FlextLdifServersOidAclToOud.subject_leaf(subject, directory)
+        leaf = _oid.FlextLdifServersOidAclToOud.subject_leaf(subject, directory)
         if leaf.failure:
             return result.fail(f"{where}: {leaf.error}")
-        rights = FlextLdifServersOidAclToOud.resolve_permissions(
+        rights = _oid.FlextLdifServersOidAclToOud.resolve_permissions(
             subject.permissions,
             is_entry=is_entry,
         )
@@ -101,7 +104,7 @@ class FlextLdifServersOidAclAssemble:
                 "clause that does not grant add has no conversion rule",
             )
         if constraint:
-            checked = FlextLdifServersOidAclToOud.validate_ldap_filter(constraint)
+            checked = _oid.FlextLdifServersOidAclToOud.validate_ldap_filter(constraint)
             if checked.failure:
                 return result.fail(f"{where}: {checked.error}")
         events: tuple[p.Ldif.AclConversionEvent, ...] = ()
@@ -130,7 +133,7 @@ class FlextLdifServersOidAclAssemble:
                 ),
             )
         return result.ok((
-            m.Ldif.AclClause.model_validate({
+            flext_ldif.m.Ldif.AclClause.model_validate({
                 "index": position,
                 "subject": subject,
                 "leaf": bind_leaf,
@@ -156,21 +159,23 @@ class FlextLdifServersOidAclAssemble:
             The level rule with its events, or the first failure with its DN.
 
         """
-        result = r[tuple[p.Ldif.AclLevelRule, tuple[p.Ldif.AclConversionEvent, ...]]]
+        result = flext_ldif.r[
+            tuple[p.Ldif.AclLevelRule, tuple[p.Ldif.AclConversionEvent, ...]]
+        ]
         where = dn or "<root DSE>"
-        parsed = FlextLdifServersOidAclConvert.parse_oid_acl_line(
+        parsed = _oid.FlextLdifServersOidAclConvert.parse_oid_acl_line(
             dn,
             f"{level}: {value}",
         )
         if parsed.failure:
             return result.fail(f"{where}: {parsed.error}")
         rule = parsed.value
-        checked = FlextLdifServersOidAclToOud.check_attr_target(rule)
+        checked = _oid.FlextLdifServersOidAclToOud.check_attr_target(rule)
         if checked.failure:
             return result.fail(f"{where}: {checked.error}")
         target_filter: str | None = None
         if rule.target_filter is not None:
-            validated = FlextLdifServersOidAclToOud.validate_ldap_filter(
+            validated = _oid.FlextLdifServersOidAclToOud.validate_ldap_filter(
                 rule.target_filter,
             )
             if validated.failure:
@@ -188,7 +193,7 @@ class FlextLdifServersOidAclAssemble:
                     index=index,
                 ),
             )
-        is_entry = rule.target_type == c.Ldif.AclTargetType.ENTRY
+        is_entry = rule.target_type == flext_ldif.c.Ldif.AclTargetType.ENTRY
         clauses: list[p.Ldif.AclClause] = []
         for position, subject in enumerate(rule.subjects, 1):
             clause = cls._clause(
@@ -203,13 +208,13 @@ class FlextLdifServersOidAclAssemble:
             clauses.append(clause.value[0])
             events.extend(clause.value[1])
         return result.ok((
-            m.Ldif.AclLevelRule.model_validate({
+            flext_ldif.m.Ldif.AclLevelRule.model_validate({
                 "level": level,
                 "dn": dn,
-                "key": FlextLdifServersOidAclToOud.dn_key(dn),
+                "key": _oid.FlextLdifServersOidAclToOud.dn_key(dn),
                 "index": index,
                 "rule": rule,
-                "attrs": FlextLdifServersOidAclToOud.attr_set(rule),
+                "attrs": _oid.FlextLdifServersOidAclToOud.attr_set(rule),
                 "target_filter": target_filter,
                 "clauses": tuple(clauses),
             }),
@@ -241,7 +246,9 @@ class FlextLdifServersOidAclAssemble:
         extended: list[p.Ldif.AclLevelRule] = []
         for rule in rules:
             universe = (
-                c.Ldif.ALL_ENTRY_PERMS if rule.attrs is None else c.Ldif.ALL_ATTR_PERMS
+                flext_ldif.c.Ldif.ALL_ENTRY_PERMS
+                if rule.attrs is None
+                else flext_ldif.c.Ldif.ALL_ATTR_PERMS
             )
             extra = [
                 clause.model_copy(
@@ -284,7 +291,7 @@ class FlextLdifServersOidAclAssemble:
         groups: dict[tuple[str, str | None], list[p.Ldif.AclLevelRule]] = {}
         for rule in rules:
             attrs = (
-                c.Ldif.AclTargetType.ENTRY.value
+                flext_ldif.c.Ldif.AclTargetType.ENTRY.value
                 if rule.attrs is None
                 else f"{rule.attrs.negated}:{sorted(rule.attrs.names)}"
             )
@@ -374,7 +381,7 @@ class FlextLdifServersOidAclAssemble:
                     else ()
                 )
                 resolutions.append(
-                    m.Ldif.AclResolution.model_validate({
+                    flext_ldif.m.Ldif.AclResolution.model_validate({
                         "clause": clause.index,
                         "right": right,
                         "effect": constants.AclEffect.DENY

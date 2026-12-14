@@ -6,8 +6,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif import c, p, t
-from flext_ldif._utilities._entry import FlextLdifUtilitiesEntryAccess
+from typing import TYPE_CHECKING
+
+from flext_ldif import c
+from flext_ldif._utilities import _entry
+
+if TYPE_CHECKING:
+    from flext_ldif import p, t
 
 
 class FlextLdifUtilitiesEntryMatching:
@@ -27,7 +32,9 @@ class FlextLdifUtilitiesEntryMatching:
         has_schema_attrs = bool(attrs_lower & c.Ldif.SCHEMA_CATEGORY_ATTRIBUTE_KEYS)
         dn_lower = entry.dn.value.lower() if entry.dn else ""
         has_schema_dn = any(pattern in dn_lower for pattern in c.Ldif.SCHEMA_DN_MARKERS)
-        object_classes = FlextLdifUtilitiesEntryAccess.resolve_objectclass_names(entry)
+        object_classes = (
+            _entry.FlextLdifUtilitiesEntryAccess
+        ).resolve_objectclass_names(entry)
         has_schema_objectclass = any(
             oc.lower() in c.Ldif.SCHEMA_OBJECTCLASS_MARKERS for oc in object_classes
         )

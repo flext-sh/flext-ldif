@@ -7,12 +7,16 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import Mapping, MutableSequence
+from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import FlextLdifModels, c, p, t
-from flext_ldif._utilities import FlextLdifUtilitiesMetadata, FlextLdifUtilitiesServer
-from flext_ldif._utilities._parser import FlextLdifUtilitiesParserSchemaFields
+import flext_ldif
+from flext_ldif import FlextLdifModels, _utilities, t
+from flext_ldif._utilities import _parser
+
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesParserMetadata:
@@ -88,13 +92,13 @@ class FlextLdifUtilitiesParserMetadata:
             The resulting ``FlextLdifModels.Ldif.ServerMetadata``.
 
         """
-        metadata = FlextLdifUtilitiesMetadata.server_metadata_for("rfc")
-        metadata.original_server_type = c.Ldif.ServerTypes.RFC
-        metadata.target_server_type = c.Ldif.ServerTypes.RFC
+        metadata = _utilities.FlextLdifUtilitiesMetadata.server_metadata_for("rfc")
+        metadata.original_server_type = flext_ldif.c.Ldif.ServerTypes.RFC
+        metadata.target_server_type = flext_ldif.c.Ldif.ServerTypes.RFC
         metadata.original_strings["dn_original"] = dn
         metadata.original_strings["entry_original_ldif"] = "\n".join(raw_record_lines)
         if dn_was_base64:
-            metadata.extensions[c.Ldif.META_DN_WAS_BASE64] = [True]
+            metadata.extensions[flext_ldif.c.Ldif.META_DN_WAS_BASE64] = [True]
         if comments:
             comments_payload: t.JsonValueList = list(comments)
             metadata.extensions["entry_comments"] = comments_payload
@@ -113,7 +117,9 @@ class FlextLdifUtilitiesParserMetadata:
             The resulting ``FlextLdifModels.Ldif.ServerMetadata | None``.
 
         """
-        metadata_extensions = FlextLdifUtilitiesParserSchemaFields.extract_extensions(
+        metadata_extensions = (
+            _parser.FlextLdifUtilitiesParserSchemaFields
+        ).extract_extensions(
             attr_definition,
         )
         if syntax:
@@ -127,9 +133,9 @@ class FlextLdifUtilitiesParserMetadata:
         metadata_extensions["original_format"] = [attr_definition.strip()]
         metadata_extensions["schema_original_string_complete"] = [attr_definition]
         server_type = (
-            FlextLdifUtilitiesServer.normalize_server_type(server_type)
+            _utilities.FlextLdifUtilitiesServer.normalize_server_type(server_type)
             if server_type
-            else FlextLdifUtilitiesServer.normalize_server_type("rfc")
+            else _utilities.FlextLdifUtilitiesServer.normalize_server_type("rfc")
         )
         if metadata_extensions:
             extensions_typed: t.Ldif.MutableMetadataMapping = {}

@@ -6,17 +6,18 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableMapping, MutableSequence
+from collections.abc import MutableSequence
 from pathlib import Path
-from typing import overload
+from typing import TYPE_CHECKING, overload
 
 from flext_cli import u
 
-from flext_ldif import c, p
-from flext_ldif._utilities._dn import (
-    FlextLdifUtilitiesDNNormalize,
-    FlextLdifUtilitiesDNParse,
-)
+import flext_ldif
+from flext_ldif import p
+from flext_ldif._utilities import _dn
+
+if TYPE_CHECKING:
+    from collections.abc import MutableMapping
 
 
 class FlextLdifUtilitiesDNTransform:
@@ -46,21 +47,21 @@ class FlextLdifUtilitiesDNTransform:
             The resulting ``str``.
 
         """
-        dn_str = FlextLdifUtilitiesDNParse.resolve_dn_value(value)
+        dn_str = _dn.FlextLdifUtilitiesDNParse.resolve_dn_value(value)
         if not dn_str or not source_dn or (not target_dn):
             return dn_str
-        norm_result = FlextLdifUtilitiesDNNormalize.norm(dn_str)
+        norm_result = _dn.FlextLdifUtilitiesDNNormalize.norm(dn_str)
         normalized_dn = norm_result.map_or(dn_str)
-        source_escaped = c.Ldif.escape_pattern(source_dn)
+        source_escaped = flext_ldif.c.Ldif.escape_pattern(source_dn)
         result = u.to_str(
-            c.Ldif.compile_pattern(
+            flext_ldif.c.Ldif.compile_pattern(
                 f",{source_escaped}$",
                 ignorecase=True,
             ).sub(f",{target_dn}", normalized_dn),
         )
         if result == normalized_dn:
             result = u.to_str(
-                c.Ldif.compile_pattern(
+                flext_ldif.c.Ldif.compile_pattern(
                     f"^{source_escaped}$",
                     ignorecase=True,
                 ).sub(target_dn, normalized_dn),
@@ -76,8 +77,8 @@ class FlextLdifUtilitiesDNTransform:
 
         """
         return u.to_str(
-            c.Ldif.compile_pattern(
-                c.Ldif.escape_pattern(source_dn),
+            flext_ldif.c.Ldif.compile_pattern(
+                flext_ldif.c.Ldif.escape_pattern(source_dn),
                 ignorecase=True,
             ).sub(target_dn, content),
         )
@@ -102,14 +103,16 @@ class FlextLdifUtilitiesDNTransform:
         directory = Path(str(ldif_dir))
         transformed_files: MutableSequence[str] = []
         for ldif_file in sorted(directory.glob("*.ldif")):
-            content = ldif_file.read_text(encoding=c.Ldif.DEFAULT_ENCODING)
+            content = ldif_file.read_text(encoding=flext_ldif.c.Ldif.DEFAULT_ENCODING)
             new_content = FlextLdifUtilitiesDNTransform._transform_ldif_content(
                 content,
                 source_basedn,
                 target_basedn,
             )
             if new_content != content:
-                _ = ldif_file.write_text(new_content, encoding=c.Ldif.DEFAULT_ENCODING)
+                _ = ldif_file.write_text(
+                    new_content, encoding=flext_ldif.c.Ldif.DEFAULT_ENCODING
+                )
                 transformed_files.append(ldif_file.name)
         return {
             "total_count": len(transformed_files),

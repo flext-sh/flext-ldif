@@ -6,15 +6,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping, MutableSequence
 from typing import TYPE_CHECKING
 
-from flext_ldif import c
-from flext_ldif._utilities._parser import FlextLdifUtilitiesParserSchemaFields
-from flext_ldif._utilities._schema import (
-    FlextLdifUtilitiesSchemaExtract,
-    FlextLdifUtilitiesSchemaParse,
-)
+import flext_ldif
+from flext_ldif._utilities import _parser, _schema
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, MutableSequence
+
 
 if TYPE_CHECKING:
     from flext_ldif import p, t
@@ -34,33 +33,37 @@ class FlextLdifUtilitiesSchemaNormalize:
 
         """
         fields: t.Ldif.MutableMetadataMapping = dict(
-            FlextLdifUtilitiesSchemaParse.parse_objectclass(definition)
-            if attribute.casefold() == c.Ldif.OBJECT_CLASSES.casefold()
-            else FlextLdifUtilitiesSchemaParse.parse_attribute(definition).unwrap()
+            _schema.FlextLdifUtilitiesSchemaParse.parse_objectclass(definition)
+            if attribute.casefold() == flext_ldif.c.Ldif.OBJECT_CLASSES.casefold()
+            else (_schema.FlextLdifUtilitiesSchemaParse)
+            .parse_attribute(definition)
+            .unwrap()
         )
         for name in ("metadata_extensions", "syntax_validation", "name"):
             fields.pop(name, None)
         identifiers: t.JsonValueList = [
             *sorted(
-                FlextLdifUtilitiesSchemaExtract.schema_definition_identifiers(
+                _schema.FlextLdifUtilitiesSchemaExtract.schema_definition_identifiers(
                     definition
                 )
             )
         ]
         fields["identifiers"] = identifiers
-        fields["obsolete"] = FlextLdifUtilitiesParserSchemaFields.extract_boolean_flag(
-            definition, c.Ldif.SCHEMA_OBSOLETE_RE
+        fields["obsolete"] = (
+            _parser.FlextLdifUtilitiesParserSchemaFields.extract_boolean_flag(
+                definition, flext_ldif.c.Ldif.SCHEMA_OBSOLETE_RE
+            )
         )
         fields["collective"] = (
-            FlextLdifUtilitiesParserSchemaFields.extract_boolean_flag(
-                definition, c.Ldif.SCHEMA_COLLECTIVE_RE
+            _parser.FlextLdifUtilitiesParserSchemaFields.extract_boolean_flag(
+                definition, flext_ldif.c.Ldif.SCHEMA_COLLECTIVE_RE
             )
         )
         extensions: dict[str, t.JsonValue] = {
             name.upper(): [*values]
-            for name, values in FlextLdifUtilitiesParserSchemaFields.extract_extensions(
-                definition
-            ).items()
+            for name, values in (_parser.FlextLdifUtilitiesParserSchemaFields)
+            .extract_extensions(definition)
+            .items()
             if name.upper().startswith("X-")
             and name.upper() not in {"X-SCHEMA-FILE", "X-ORIGIN"}
         }

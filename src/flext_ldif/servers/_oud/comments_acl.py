@@ -9,13 +9,15 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence, Sequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, m, p, t
-from flext_ldif.servers._oud import (
-    FlextLdifConstantsServersOud,
-    FlextLdifServersOudAclMetadata,
-)
+import flext_ldif
+from flext_ldif.servers import _oud
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence, Sequence
+
+    from flext_ldif import p, t
 
 
 class FlextLdifServersOudCommentsAcl:
@@ -54,29 +56,31 @@ class FlextLdifServersOudCommentsAcl:
         if not entry.metadata or not entry.metadata.extensions:
             return
         commented_acl_values_raw = entry.metadata.extensions.get(
-            c.Ldif.COMMENTED_ATTRIBUTE_VALUES,
+            flext_ldif.c.Ldif.COMMENTED_ATTRIBUTE_VALUES,
         )
         if commented_acl_values_raw is None:
             return
         commented_acl_values = (
-            m.Ldif.CommentedAttributeValues.model_validate_json(
+            flext_ldif.m.Ldif.CommentedAttributeValues.model_validate_json(
                 commented_acl_values_raw,
             ).root
             if isinstance(commented_acl_values_raw, str)
-            else m.Ldif.CommentedAttributeValues.model_validate(
+            else flext_ldif.m.Ldif.CommentedAttributeValues.model_validate(
                 commented_acl_values_raw,
             ).root
         )
         if not commented_acl_values:
             return
-        original_acl_attr = FlextLdifServersOudAclMetadata.resolve_original_acl_attr(
+        original_acl_attr = (
+            _oud.FlextLdifServersOudAclMetadata
+        ).resolve_original_acl_attr(
             entry,
         )
         for acl_attr_name, acl_values_raw in commented_acl_values.items():
             if acl_attr_name.lower() in acl_attr_names_to_skip:
                 continue
             acl_attr_names_to_skip.add(acl_attr_name.lower())
-            converted = FlextLdifConstantsServersOud.ACL_ATTRIBUTE_NAME
+            converted = _oud.FlextLdifConstantsServersOud.ACL_ATTRIBUTE_NAME
             original = (
                 original_acl_attr
                 if acl_attr_name.lower() == converted and original_acl_attr is not None
@@ -107,7 +111,7 @@ class FlextLdifServersOudCommentsAcl:
             is_skip_to_04 = (
                 transformation.reason and "SKIP_TO_04" in transformation.reason.upper()
             )
-            if is_skip_to_04 and attr_name.lower() in c.Ldif.ACL_ATTR_NAMES:
+            if is_skip_to_04 and attr_name.lower() in flext_ldif.c.Ldif.ACL_ATTR_NAMES:
                 acl_attr_names_to_skip.add(attr_name.lower())
                 if attr_name not in acl_comments_dict:
                     acl_comments_dict[attr_name] = []
