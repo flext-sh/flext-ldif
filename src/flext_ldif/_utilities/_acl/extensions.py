@@ -11,13 +11,12 @@ from typing import ClassVar
 
 from flext_cli import u
 
-from flext_ldif import c, p, t
+from flext_ldif import c, t
 
 
 class FlextLdifUtilitiesACLExtensions:
     """Format ACL bind rules and targets from metadata extensions."""
 
-    _module_logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
     _OPERATOR_PLACEHOLDER: ClassVar[str] = "{operator}"
 
     @staticmethod
@@ -89,7 +88,7 @@ class FlextLdifUtilitiesACLExtensions:
                 )
                 result.append(formatted_rule)
             except c.Ldif.EXC_LDIF_PARSE as e:
-                FlextLdifUtilitiesACLExtensions._module_logger.debug(
+                u.fetch_logger(__name__).debug(
                     "Skipping ACL rule processing due to error",
                     error=str(e),
                 )
@@ -118,7 +117,7 @@ class FlextLdifUtilitiesACLExtensions:
                     continue
                 result.append(format_template.format(value=str(value_raw)))
             except c.Ldif.EXC_LDIF_PARSE as e:
-                FlextLdifUtilitiesACLExtensions._module_logger.debug(
+                u.fetch_logger(__name__).debug(
                     "Skipping ACL rule processing due to error",
                     error=str(e),
                 )

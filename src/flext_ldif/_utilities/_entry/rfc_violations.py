@@ -7,15 +7,10 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import Mapping, MutableSequence
-from typing import TYPE_CHECKING, ClassVar
-
-from flext_cli import u
+from typing import TYPE_CHECKING
 
 from flext_ldif import c
-from flext_ldif._utilities._entry import (
-    FlextLdifUtilitiesEntryAttrValidation,
-    FlextLdifUtilitiesEntryValidation,
-)
+from flext_ldif._utilities import _entry
 
 if TYPE_CHECKING:
     from flext_ldif import p, t
@@ -23,8 +18,6 @@ if TYPE_CHECKING:
 
 class FlextLdifUtilitiesEntryRfcViolations:
     """RFC violation tracking and context utilities for LDIF entries."""
-
-    logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
 
     @classmethod
     def collect_rfc_violations(
@@ -42,20 +35,26 @@ class FlextLdifUtilitiesEntryRfcViolations:
         return (
             dn_value,
             [
-                *FlextLdifUtilitiesEntryValidation.validate_dn_format(dn_value),
-                *FlextLdifUtilitiesEntryValidation.validate_attributes_required(entry),
-                *FlextLdifUtilitiesEntryAttrValidation.validate_attribute_descriptions(
+                *_entry.FlextLdifUtilitiesEntryValidation.validate_dn_format(dn_value),
+                *(
+                    _entry.FlextLdifUtilitiesEntryValidation
+                ).validate_attributes_required(entry),
+                *(
+                    _entry.FlextLdifUtilitiesEntryAttrValidation
+                ).validate_attribute_descriptions(entry),
+                *_entry.FlextLdifUtilitiesEntryValidation.validate_objectclass(
+                    entry, dn_value
+                ),
+                *_entry.FlextLdifUtilitiesEntryValidation.validate_naming_attribute(
+                    entry, dn_value
+                ),
+                *(_entry.FlextLdifUtilitiesEntryAttrValidation).validate_binary_options(
                     entry
                 ),
-                *FlextLdifUtilitiesEntryValidation.validate_objectclass(
-                    entry, dn_value
-                ),
-                *FlextLdifUtilitiesEntryValidation.validate_naming_attribute(
-                    entry, dn_value
-                ),
-                *FlextLdifUtilitiesEntryAttrValidation.validate_binary_options(entry),
-                *FlextLdifUtilitiesEntryAttrValidation.validate_attribute_syntax(entry),
-                *FlextLdifUtilitiesEntryValidation.validate_changetype(entry),
+                *(
+                    _entry.FlextLdifUtilitiesEntryAttrValidation
+                ).validate_attribute_syntax(entry),
+                *_entry.FlextLdifUtilitiesEntryValidation.validate_changetype(entry),
             ],
         )
 
