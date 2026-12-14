@@ -22,9 +22,15 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence, Sequence
+from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
-from tests import c, ldif, m, p, tm, u
+import tests
+from tests import c, p, u
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
 
 _BASE_DN = "dc=example"
 
@@ -40,9 +46,9 @@ class TestsFlextLdifCategorizationRealData:
             The resulting ``m.Ldif.Entry``.
 
         """
-        return m.Ldif.Entry(
-            dn=m.Ldif.DN(value=dn),
-            attributes=m.Ldif.Attributes(
+        return tests.m.Ldif.Entry(
+            dn=tests.m.Ldif.DN(value=dn),
+            attributes=tests.m.Ldif.Attributes(
                 attributes={"objectClass": [objectclass]},
                 attribute_metadata={},
             ),
@@ -56,9 +62,9 @@ class TestsFlextLdifCategorizationRealData:
             The resulting ``m.Ldif.Entry``.
 
         """
-        return m.Ldif.Entry(
-            dn=m.Ldif.DN(value=dn),
-            attributes=m.Ldif.Attributes(
+        return tests.m.Ldif.Entry(
+            dn=tests.m.Ldif.DN(value=dn),
+            attributes=tests.m.Ldif.Attributes(
                 attributes={"aci": ['(targetattr="*")(version 3.0;acl "test";)']},
                 attribute_metadata={},
             ),
@@ -102,9 +108,9 @@ class TestsFlextLdifCategorizationRealData:
 
         """
         validated = categorization.validate_dns(list(entries))
-        tm.ok(validated)
+        tests.tm.ok(validated)
         categorized = categorization.categorize_entries(validated.value)
-        tm.ok(categorized)
+        tests.tm.ok(categorized)
         filtered = categorization.filter_by_base_dn(categorized.value)
         return (
             self._dns(filtered.get(c.Ldif.Categories.HIERARCHY)),
@@ -119,13 +125,15 @@ class TestsFlextLdifCategorizationRealData:
         hierarchy_entries: MutableSequence[p.Ldif.Entry],
     ) -> None:
         """validate_dns returns a success result preserving every valid entry."""
-        categorization = ldif.categorization(base_dn=_BASE_DN, server_type=c.Tests.OUD)
+        categorization = tests.ldif.categorization(
+            base_dn=_BASE_DN, server_type=c.Tests.OUD
+        )
 
         result = categorization.validate_dns(hierarchy_entries)
 
-        tm.ok(result)
-        tm.that(len(result.value), eq=len(hierarchy_entries))
-        tm.that(self._dns(result.value), eq=self._dns(hierarchy_entries))
+        tests.tm.ok(result)
+        tests.tm.that(len(result.value), eq=len(hierarchy_entries))
+        tests.tm.that(self._dns(result.value), eq=self._dns(hierarchy_entries))
 
     # -- categorize_entries ---------------------------------------------------
 
@@ -134,32 +142,36 @@ class TestsFlextLdifCategorizationRealData:
         hierarchy_entries: MutableSequence[p.Ldif.Entry],
     ) -> None:
         """Domains/OUs categorize as HIERARCHY, person entries as USERS."""
-        categorization = ldif.categorization(base_dn=_BASE_DN, server_type=c.Tests.OUD)
+        categorization = tests.ldif.categorization(
+            base_dn=_BASE_DN, server_type=c.Tests.OUD
+        )
         validated = categorization.validate_dns(hierarchy_entries)
-        tm.ok(validated)
+        tests.tm.ok(validated)
 
         result = categorization.categorize_entries(validated.value)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         categories = result.value
         hierarchy = self._dns(categories.get(c.Ldif.Categories.HIERARCHY))
         users = self._dns(categories.get(c.Ldif.Categories.USERS))
-        tm.that(hierarchy, has="dc=example")
-        tm.that(hierarchy, has="ou=users,dc=example")
-        tm.that(users, has="cn=user1,ou=users,dc=example")
+        tests.tm.that(hierarchy, has="dc=example")
+        tests.tm.that(hierarchy, has="ou=users,dc=example")
+        tests.tm.that(users, has="cn=user1,ou=users,dc=example")
 
     def test_categorize_entry_with_no_matching_rule_is_rejected(self) -> None:
         """An entry whose objectClass matches no category lands in REJECTED."""
-        categorization = ldif.categorization(base_dn=_BASE_DN, server_type=c.Tests.OUD)
+        categorization = tests.ldif.categorization(
+            base_dn=_BASE_DN, server_type=c.Tests.OUD
+        )
         unknown = [self._entry("cn=mystery,dc=example", "unmodeledClass")]
         validated = categorization.validate_dns(unknown)
-        tm.ok(validated)
+        tests.tm.ok(validated)
 
         result = categorization.categorize_entries(validated.value)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         rejected = self._dns(result.value.get(c.Ldif.Categories.REJECTED))
-        tm.that(rejected, has="cn=mystery,dc=example")
+        tests.tm.that(rejected, has="cn=mystery,dc=example")
 
     # -- filter_by_base_dn (substring safety) --------------------------------
 
@@ -168,19 +180,21 @@ class TestsFlextLdifCategorizationRealData:
         hierarchy_entries: MutableSequence[p.Ldif.Entry],
     ) -> None:
         """Base-DN filtering uses hierarchy, so dc=example2 never matches dc=example."""
-        categorization = ldif.categorization(base_dn=_BASE_DN, server_type=c.Tests.OUD)
+        categorization = tests.ldif.categorization(
+            base_dn=_BASE_DN, server_type=c.Tests.OUD
+        )
         hierarchy, users, rejected = self._categorize_filter_and_split(
             categorization,
             hierarchy_entries,
         )
-        tm.that(hierarchy, has="dc=example")
-        tm.that(hierarchy, has="ou=users,dc=example")
-        tm.that(users, has="cn=user1,ou=users,dc=example")
+        tests.tm.that(hierarchy, has="dc=example")
+        tests.tm.that(hierarchy, has="ou=users,dc=example")
+        tests.tm.that(users, has="cn=user1,ou=users,dc=example")
         # Substring false-positive prevention: dc=example2 subtree is rejected.
-        tm.that(rejected, has="dc=example2")
-        tm.that(rejected, has="ou=test,dc=example2")
-        tm.that(hierarchy, lacks="dc=example2")
-        tm.that(hierarchy, lacks="ou=test,dc=example2")
+        tests.tm.that(rejected, has="dc=example2")
+        tests.tm.that(rejected, has="ou=test,dc=example2")
+        tests.tm.that(hierarchy, lacks="dc=example2")
+        tests.tm.that(hierarchy, lacks="ou=test,dc=example2")
 
     def test_filter_by_base_dn_partitions_acls_by_hierarchy(self) -> None:
         """ACLs under the base DN are kept in ACL; those outside are rejected."""
@@ -190,21 +204,23 @@ class TestsFlextLdifCategorizationRealData:
             self._acl_entry("dc=example2"),
             self._acl_entry("cn=settings"),
         ]
-        categorization = ldif.categorization(base_dn=_BASE_DN, server_type=c.Tests.OUD)
+        categorization = tests.ldif.categorization(
+            base_dn=_BASE_DN, server_type=c.Tests.OUD
+        )
         validated = categorization.validate_dns(acl_entries)
-        tm.ok(validated)
+        tests.tm.ok(validated)
         categorized = categorization.categorize_entries(validated.value)
-        tm.ok(categorized)
+        tests.tm.ok(categorized)
 
         filtered = categorization.filter_by_base_dn(categorized.value)
 
         acls = self._dns(filtered.get(c.Ldif.Categories.ACL))
         rejected = self._dns(filtered.get(c.Ldif.Categories.REJECTED))
-        tm.that(acls, has="dc=example")
-        tm.that(acls, has="ou=users,dc=example")
-        tm.that(acls, lacks="dc=example2")
-        tm.that(rejected, has="dc=example2")
-        tm.that(rejected, has="cn=settings")
+        tests.tm.that(acls, has="dc=example")
+        tests.tm.that(acls, has="ou=users,dc=example")
+        tests.tm.that(acls, lacks="dc=example2")
+        tests.tm.that(rejected, has="dc=example2")
+        tests.tm.that(rejected, has="cn=settings")
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -228,7 +244,7 @@ class TestsFlextLdifCategorizationRealData:
         expected: bool,
     ) -> None:
         """The public under_base contract rejects substring false positives."""
-        tm.that(u.Ldif.under_base(dn, base_dn) is expected, truth=True)
+        tests.tm.that(u.Ldif.under_base(dn, base_dn) is expected, truth=True)
 
     # -- end-to-end pipeline --------------------------------------------------
 
@@ -244,22 +260,22 @@ class TestsFlextLdifCategorizationRealData:
             "dn: dc=example2\nobjectClass: domain\ndc: example2\n\n"
             "dn: ou=test,dc=example2\nobjectClass: organizationalUnit\nou: test\n"
         )
-        api = ldif()
+        api = tests.ldif()
 
         parsed = api.parse_ldif(value=ldif_content, server_type=c.Tests.RFC)
 
-        tm.ok(parsed)
+        tests.tm.ok(parsed)
         entries = parsed.value.entries
-        tm.that(len(entries), eq=6)
+        tests.tm.that(len(entries), eq=6)
 
         categorization = api.categorization(base_dn=_BASE_DN, server_type=c.Tests.OUD)
         hierarchy, users, rejected = self._categorize_filter_and_split(
             categorization,
             entries,
         )
-        tm.that({"dc=example", "ou=users,dc=example"} <= hierarchy, truth=True)
-        tm.that(
+        tests.tm.that({"dc=example", "ou=users,dc=example"} <= hierarchy, truth=True)
+        tests.tm.that(
             {"cn=admin,ou=users,dc=example", "cn=user1,ou=users,dc=example"} <= users,
             truth=True,
         )
-        tm.that({"dc=example2", "ou=test,dc=example2"} <= rejected, truth=True)
+        tests.tm.that({"dc=example2", "ou=test,dc=example2"} <= rejected, truth=True)

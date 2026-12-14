@@ -7,9 +7,13 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, m, p, r, s, t, u
+import flext_ldif
+from flext_ldif import p, s, t
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class FlextLdifConversionSchema(s[p.Ldif.Response], ABC):
@@ -55,7 +59,7 @@ class FlextLdifConversionSchema(s[p.Ldif.Response], ABC):
         """
         source_write = self._write_schema_source_value(item, source_schema)
         if source_write.failure:
-            return r[t.Ldif.ConvertedModel].from_failure(source_write)
+            return flext_ldif.r[t.Ldif.ConvertedModel].from_failure(source_write)
         _, field_name, source_value = source_write.value
         bridge_entry = self._schema_bridge_entry(
             source_server,
@@ -68,13 +72,15 @@ class FlextLdifConversionSchema(s[p.Ldif.Response], ABC):
             bridge_entry,
         )
         if converted_entry_result.failure:
-            return r[t.Ldif.ConvertedModel].from_failure(converted_entry_result)
+            return flext_ldif.r[t.Ldif.ConvertedModel].from_failure(
+                converted_entry_result
+            )
         converted_values = self._schema_values_from_converted(
             converted_entry_result.value,
             field_name,
         )
         if converted_values.failure:
-            return r[t.Ldif.ConvertedModel].from_failure(converted_values)
+            return flext_ldif.r[t.Ldif.ConvertedModel].from_failure(converted_values)
         return self._parse_converted_schema_item(
             target_schema,
             field_name,
@@ -111,15 +117,16 @@ class FlextLdifConversionSchema(s[p.Ldif.Response], ABC):
 
         """
         if isinstance(item, p.Ldif.SchemaAttribute):
-            item_name = c.Ldif.SchemaItemKind.ATTRIBUTE.value
-            field_name = c.Ldif.ATTRIBUTE_TYPES
+            item_name = flext_ldif.c.Ldif.SchemaItemKind.ATTRIBUTE.value
+            field_name = flext_ldif.c.Ldif.ATTRIBUTE_TYPES
             write_result = source_schema.write_attribute(item)
         else:
-            item_name = c.Ldif.SchemaItemKind.OBJECTCLASS.value
-            field_name = c.Ldif.OBJECT_CLASSES
+            item_name = flext_ldif.c.Ldif.SchemaItemKind.OBJECTCLASS.value
+            field_name = flext_ldif.c.Ldif.OBJECT_CLASSES
             write_result = source_schema.write_objectclass(item)
         return (
-            r[str]
+            flext_ldif
+            .r[str]
             .from_result(write_result)
             .map_error(self._schema_write_error(item_name))
             .map(lambda source_value: (item_name, field_name, source_value))
@@ -137,17 +144,19 @@ class FlextLdifConversionSchema(s[p.Ldif.Response], ABC):
             The resulting ``m.Ldif.Entry``.
 
         """
-        source_server_type = u.try_(
-            lambda: u.Ldif.normalize_server_type(source_server.server_type),
+        source_server_type = flext_ldif.u.try_(
+            lambda: flext_ldif.u.Ldif.normalize_server_type(source_server.server_type),
         ).map_or(None)
-        return m.Ldif.Entry.model_validate({
-            "dn": m.Ldif.DN(value="cn=schema,dc=example,dc=com", metadata={}),
-            "attributes": m.Ldif.Attributes.model_validate({
+        return flext_ldif.m.Ldif.Entry.model_validate({
+            "dn": flext_ldif.m.Ldif.DN(
+                value="cn=schema,dc=example,dc=com", metadata={}
+            ),
+            "attributes": flext_ldif.m.Ldif.Attributes.model_validate({
                 "attributes": {field_name: [source_value]},
                 "attribute_metadata": {},
                 "metadata": None,
             }),
-            "metadata": u.Ldif.server_metadata_for(source_server_type),
+            "metadata": flext_ldif.u.Ldif.server_metadata_for(source_server_type),
         })
 
     @staticmethod
@@ -161,8 +170,8 @@ class FlextLdifConversionSchema(s[p.Ldif.Response], ABC):
             The resulting ``p.Result[tuple[str, ...]]``.
 
         """
-        if not isinstance(converted_entry_value, m.Ldif.Entry):
-            return r[tuple[str, ...]].fail(
+        if not isinstance(converted_entry_value, flext_ldif.m.Ldif.Entry):
+            return flext_ldif.r[tuple[str, ...]].fail(
                 "Entry intermediary returned unexpected type: "
                 f"{type(converted_entry_value).__name__}",
             )
@@ -170,8 +179,8 @@ class FlextLdifConversionSchema(s[p.Ldif.Response], ABC):
         if attributes_model is not None:
             for attr_name, values in attributes_model.attributes.items():
                 if attr_name.lower() == field_name.lower():
-                    return r[tuple[str, ...]].ok(tuple(values))
-        return r[tuple[str, ...]].fail(
+                    return flext_ldif.r[tuple[str, ...]].ok(tuple(values))
+        return flext_ldif.r[tuple[str, ...]].fail(
             f"Converted Entry does not contain {field_name}",
         )
 
@@ -187,19 +196,19 @@ class FlextLdifConversionSchema(s[p.Ldif.Response], ABC):
             The resulting ``p.Result[t.Ldif.ConvertedModel]``.
 
         """
-        if field_name == c.Ldif.ATTRIBUTE_TYPES:
+        if field_name == flext_ldif.c.Ldif.ATTRIBUTE_TYPES:
             validated = self._validate_parsed_schema(
                 target_schema.parse_attribute(first_value),
-                m.Ldif.SchemaAttribute,
+                flext_ldif.m.Ldif.SchemaAttribute,
             )
         else:
             validated = self._validate_parsed_schema(
                 target_schema.parse_objectclass(first_value),
-                m.Ldif.SchemaObjectClass,
+                flext_ldif.m.Ldif.SchemaObjectClass,
             )
         if validated.failure:
-            return r[t.Ldif.ConvertedModel].from_failure(validated)
-        return r[t.Ldif.ConvertedModel].ok(validated.value)
+            return flext_ldif.r[t.Ldif.ConvertedModel].from_failure(validated)
+        return flext_ldif.r[t.Ldif.ConvertedModel].ok(validated.value)
 
     @staticmethod
     def _validate_parsed_schema[T: p.Ldif.SchemaElement](
@@ -219,11 +228,11 @@ class FlextLdifConversionSchema(s[p.Ldif.Response], ABC):
 
         """
         if parse_result.failure:
-            return r[T].from_failure(parse_result)
+            return flext_ldif.r[T].from_failure(parse_result)
         try:
-            return r[T].ok(model_cls.model_validate(parse_result.value))
-        except c.Ldif.EXC_LDIF_PARSE as exc:
-            return r[T].fail(str(exc), exception=exc)
+            return flext_ldif.r[T].ok(model_cls.model_validate(parse_result.value))
+        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as exc:
+            return flext_ldif.r[T].fail(str(exc), exception=exc)
 
 
 __all__: list[str] = ["FlextLdifConversionSchema"]

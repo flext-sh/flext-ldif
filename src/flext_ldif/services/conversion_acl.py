@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 
-from flext_ldif import c, m, p, r, t, u
+import flext_ldif
+from flext_ldif import c, p, t
 from flext_ldif.services import (
     FlextLdifConversionAclPreserve,
     FlextLdifConversionSupport,
@@ -62,17 +63,17 @@ class FlextLdifConversionAcl(
 
         """
         source_acl = acl.model_copy(deep=True)
-        source_server_type: c.Ldif.ServerTypes | None = u.try_(
+        source_server_type: c.Ldif.ServerTypes | None = flext_ldif.u.try_(
             lambda: (
-                u.Ldif.normalize_server_type(source_server.server_type)
+                flext_ldif.u.Ldif.normalize_server_type(source_server.server_type)
                 if source_server.server_type
                 else None
             ),
         ).map_or(None)
         rfc_entry = self._build_acl_conversion_entry(source_acl, source_server_type)
-        target_server_type: c.Ldif.ServerTypes | None = u.try_(
+        target_server_type: c.Ldif.ServerTypes | None = flext_ldif.u.try_(
             lambda: (
-                u.Ldif.normalize_server_type(target_server.server_type)
+                flext_ldif.u.Ldif.normalize_server_type(target_server.server_type)
                 if target_server.server_type != c.IDENTIFIER_UNKNOWN
                 else None
             ),
@@ -88,7 +89,7 @@ class FlextLdifConversionAcl(
                 ),
             )
             .flat_map(
-                lambda converted_acl: r[t.Ldif.ConvertedModel].ok(
+                lambda converted_acl: flext_ldif.r[t.Ldif.ConvertedModel].ok(
                     self._preserve_acl_metadata(
                         source_acl,
                         converted_acl,
@@ -110,13 +111,15 @@ class FlextLdifConversionAcl(
             The resulting ``m.Ldif.Entry``.
 
         """
-        entry_metadata = m.Ldif.ServerMetadata.model_validate(
-            u.Ldif.server_metadata_for(source_server_type),
+        entry_metadata = flext_ldif.m.Ldif.ServerMetadata.model_validate(
+            flext_ldif.u.Ldif.server_metadata_for(source_server_type),
         )
         entry_metadata.acls = [acl.raw_acl] if acl.raw_acl else list[str]()
-        entry_result = m.Ldif.Entry.create(
-            dn=m.Ldif.DN(value="cn=acl-conversion,dc=example,dc=com", metadata={}),
-            attributes=m.Ldif.Attributes(
+        entry_result = flext_ldif.m.Ldif.Entry.create(
+            dn=flext_ldif.m.Ldif.DN(
+                value="cn=acl-conversion,dc=example,dc=com", metadata={}
+            ),
+            attributes=flext_ldif.m.Ldif.Attributes(
                 attributes={},
                 attribute_metadata={},
                 metadata=None,
@@ -137,19 +140,22 @@ class FlextLdifConversionAcl(
             The resulting ``p.Result[p.Ldif.Acl]``.
 
         """
-        if not isinstance(converted_entry, m.Ldif.Entry):
-            return r[p.Ldif.Acl].fail(
+        if not isinstance(converted_entry, flext_ldif.m.Ldif.Entry):
+            return flext_ldif.r[p.Ldif.Acl].fail(
                 "Entry conversion returned unexpected type: "
                 f"{type(converted_entry).__name__}",
             )
         if converted_entry.metadata is None or not converted_entry.metadata.acls:
-            return r[p.Ldif.Acl].fail("Converted entry has no ACLs in metadata.acls")
+            return flext_ldif.r[p.Ldif.Acl].fail(
+                "Converted entry has no ACLs in metadata.acls"
+            )
         return (
-            r[p.Ldif.Acl]
+            flext_ldif
+            .r[p.Ldif.Acl]
             .from_result(
                 target_server.acl_server.parse_server(converted_entry.metadata.acls[0]),
             )
-            .flat_map(r[p.Ldif.Acl].ok)
+            .flat_map(flext_ldif.r[p.Ldif.Acl].ok)
         )
 
 

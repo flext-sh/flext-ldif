@@ -18,14 +18,15 @@ from collections.abc import MutableSequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from examples import ExamplesFlextLdifUtilities, ldif, p, u
+import examples
+from examples import ExamplesFlextLdifUtilities, p
 
 BYTES_PER_UNIT = 1024.0
 
 
 def basic_batch_processing() -> None:
     """Process entries in batches using direct API method."""
-    api: p.Ldif.LdifClient = ldif
+    api: p.Ldif.LdifClient = examples.ldif
     ldif_content = (
         "dn: cn=User1,ou=People,dc=example,dc=com\nobjectClass: person\ncn: "
         "User1\nsn: One\n\n"
@@ -49,7 +50,7 @@ def parallel_processing() -> None:
 
     Demonstrates creating entries directly via models and validating in batch.
     """
-    api: p.Ldif.LdifClient = ldif
+    api: p.Ldif.LdifClient = examples.ldif
     entries: list[p.Ldif.Entry] = [
         ExamplesFlextLdifUtilities.create_user_entry(i) for i in range(10)
     ]
@@ -62,11 +63,11 @@ def parallel_processing() -> None:
 def use_dn_utilities() -> None:
     """Use DN (Distinguished Name) utilities."""
     dn = "cn=John Doe,ou=People,dc=example,dc=com"
-    parse_result = u.Ldif.parse_dn(dn)
+    parse_result = examples.u.Ldif.parse_dn(dn)
     if parse_result.success:
         components = parse_result.value
         _ = len(components)
-    normalize_result = u.Ldif.norm(dn)
+    normalize_result = examples.u.Ldif.norm(dn)
     if normalize_result.success:
         normalized = normalize_result.value
         _ = normalized
@@ -95,14 +96,14 @@ def use_time_utilities() -> None:
 
 def use_validation_utilities() -> None:
     """Use validation utilities."""
-    oid_result = u.Ldif.validate_format("2.5.4.3")
+    oid_result = examples.u.Ldif.validate_format("2.5.4.3")
     if oid_result.success:
         _ = oid_result.value
 
 
 def use_ldif_utilities() -> None:
     """Use LDIF-specific utilities."""
-    api: p.Ldif.LdifClient = ldif
+    api: p.Ldif.LdifClient = examples.ldif
     ldif_content = (
         "dn: cn=test,dc=example,dc=com\nobjectClass: person\ncn: test\nsn: user\n"
     )
@@ -150,7 +151,7 @@ def use_file_utilities() -> None:
 
 def complete_processing_pipeline() -> None:
     """Complete pipeline using utilities and direct processing methods."""
-    api: p.Ldif.LdifClient = ldif
+    api: p.Ldif.LdifClient = examples.ldif
     ldif_content = (
         "dn: cn=Pipeline,ou=People,dc=example,dc=com\nobjectClass: "
         "person\ncn: Pipeline\nsn: User\n"
@@ -162,7 +163,7 @@ def complete_processing_pipeline() -> None:
 
     valid_entries: MutableSequence[p.Ldif.Entry] = []
     for entry in entries:
-        dn_result = u.Ldif.parse_dn(entry.dn.value if entry.dn else "")
+        dn_result = examples.u.Ldif.parse_dn(entry.dn.value if entry.dn else "")
         if dn_result.success:
             valid_entries.append(entry)
 
@@ -184,7 +185,7 @@ def access_all_utilities() -> None:
         size_bytes /= BYTES_PER_UNIT
     else:
         formatted_size = f"{size_bytes:.1f} PB"
-    dn_result = u.Ldif.parse_dn("cn=test,dc=example,dc=com")
+    dn_result = examples.u.Ldif.parse_dn("cn=test,dc=example,dc=com")
     _ = (timestamp, formatted_size, dn_result)
 
 

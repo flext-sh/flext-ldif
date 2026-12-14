@@ -6,11 +6,18 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping, MutableSequence, Sequence
+from collections.abc import Mapping, MutableSequence
+from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import FlextLdifModels, c, p, t
+import flext_ldif
+from flext_ldif import t
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesMetadataJsonCore:
@@ -26,7 +33,7 @@ class FlextLdifUtilitiesMetadataJsonCore:
         """
         if value is None:
             return ""
-        payload_json: str = FlextLdifModels.Cli.CliNormalizedJson(
+        payload_json: str = flext_ldif.FlextLdifModels.Cli.CliNormalizedJson(
             u.Cli.JSON_VALUE_ADAPTER.validate_python(u.to_jsonable_python(value)),
         ).model_dump_json()
         return payload_json
@@ -77,8 +84,8 @@ class FlextLdifUtilitiesMetadataJsonCore:
         """
         metadata_obj = getattr(model, "validation_metadata", None)
         if metadata_obj is None:
-            metadata_obj = FlextLdifModels.Metadata(attributes={})
-        if isinstance(metadata_obj, FlextLdifModels.Metadata):
+            metadata_obj = flext_ldif.FlextLdifModels.Metadata(attributes={})
+        if isinstance(metadata_obj, flext_ldif.FlextLdifModels.Metadata):
             return {
                 key: u.normalize_to_json_value(value)
                 for key, value in metadata_obj.attributes.items()
@@ -87,7 +94,7 @@ class FlextLdifUtilitiesMetadataJsonCore:
 
     @staticmethod
     def _is_metadata_scalar(value: t.JsonPayload | None) -> bool:
-        return value is None or isinstance(value, c.PRIMITIVES_TYPES)
+        return value is None or isinstance(value, flext_ldif.c.PRIMITIVES_TYPES)
 
     @staticmethod
     def _normalize_dict_list(

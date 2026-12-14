@@ -12,10 +12,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import ClassVar
+from typing import TYPE_CHECKING
 
-from tests import c, ldif, tm
+import tests
+from tests import c
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from typing import ClassVar
 
 
 class TestsFlextLdifParseNeverDrops:
@@ -43,9 +47,9 @@ class TestsFlextLdifParseNeverDrops:
         cause: str,
     ) -> None:
         """The failure names the record's first line and why it is no entry."""
-        error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
-        tm.that(error, has=f"line {line}")
-        tm.that(error, has=cause)
+        error = tests.tm.fail(tests.ldif().parse_ldif(content, server_type=server_type))
+        tests.tm.that(error, has=f"line {line}")
+        tests.tm.that(error, has=cause)
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -55,15 +59,15 @@ class TestsFlextLdifParseNeverDrops:
             f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}\n"
             "dn: cn=a,dc=example\ncn: a\nbroken line\n"
         )
-        result = ldif().parse_ldif(content, server_type=server_type)
-        error = tm.fail(result)
-        tm.that(error, has="line 7")
-        tm.that(error, has="broken line")
-        original = tm.instance(result.exception, ValueError)
-        tm.that(str(original), has="broken line")
-        tm.that(original.__traceback__, none=False)
-        tm.that(result.error_code, none=True)
-        tm.that(
+        result = tests.ldif().parse_ldif(content, server_type=server_type)
+        error = tests.tm.fail(result)
+        tests.tm.that(error, has="line 7")
+        tests.tm.that(error, has="broken line")
+        original = tests.tm.instance(result.exception, ValueError)
+        tests.tm.that(str(original), has="broken line")
+        tests.tm.that(original.__traceback__, none=False)
+        tests.tm.that(result.error_code, none=True)
+        tests.tm.that(
             (result.error_data or {}).get(c.Ldif.RECORD_LINE_INDEX),
             eq=2,
         )
@@ -76,9 +80,9 @@ class TestsFlextLdifParseNeverDrops:
             "dn: cn=a,dc=example\nobjectClass: top\ncn: a\n"
             f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}"
         )
-        error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
-        tm.that(error, has="line 4")
-        tm.that(error, has="cn=b,dc=example")
+        error = tests.tm.fail(tests.ldif().parse_ldif(content, server_type=server_type))
+        tests.tm.that(error, has="line 4")
+        tests.tm.that(error, has="cn=b,dc=example")
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -89,8 +93,8 @@ class TestsFlextLdifParseNeverDrops:
         content = (
             "dn: cn=a,dc=example\ndescription: folded\n  value\ncn: a\nbroken line\n"
         )
-        error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
-        tm.that(error, has="line 5")
+        error = tests.tm.fail(tests.ldif().parse_ldif(content, server_type=server_type))
+        tests.tm.that(error, has="line 5")
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -106,8 +110,10 @@ class TestsFlextLdifParseNeverDrops:
             "\n"
             "# trailing comment\n"
         )
-        entries = tm.ok(ldif().parse_ldif(content, server_type=server_type)).entries
-        tm.that(
+        entries = tests.tm.ok(
+            tests.ldif().parse_ldif(content, server_type=server_type)
+        ).entries
+        tests.tm.that(
             [entry.dn.value for entry in entries if entry.dn],
             eq=["cn=b,dc=example"],
         )
@@ -121,15 +127,17 @@ class TestsFlextLdifParseNeverDrops:
             f"version: 1\n\n{dn_line}\norclaci: access to entry by * (browse)\n\n"
             f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}"
         )
-        response = tm.ok(ldif().parse_ldif(content, server_type=server_type))
+        response = tests.tm.ok(
+            tests.ldif().parse_ldif(content, server_type=server_type)
+        )
         dns = [entry.dn_str for entry in response.entries]
-        tm.that(dns, eq=["", "cn=b,dc=example"])
-        tm.that(
+        tests.tm.that(dns, eq=["", "cn=b,dc=example"])
+        tests.tm.that(
             response.entries[0].attributes_dict["orclaci"],
             eq=["access to entry by * (browse)"],
         )
-        tm.that(response.statistics.total_entries, eq=2)
-        tm.that(response.statistics.processed_entries, eq=2)
+        tests.tm.that(response.statistics.total_entries, eq=2)
+        tests.tm.that(response.statistics.processed_entries, eq=2)
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", ["relaxed", "lenient"])
@@ -138,8 +146,8 @@ class TestsFlextLdifParseNeverDrops:
         content = (
             f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}\nobjectClass: top\ncn: a\n"
         )
-        error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
-        tm.that(error, has=f"Invalid server type: {server_type}")
+        error = tests.tm.fail(tests.ldif().parse_ldif(content, server_type=server_type))
+        tests.tm.that(error, has=f"Invalid server type: {server_type}")
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -153,9 +161,9 @@ class TestsFlextLdifParseNeverDrops:
             "dn: cn=c,dc=example\nbroken line\n\n"
             f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}"
         )
-        result = ldif().parse_ldif(content, server_type=server_type)
-        error = tm.fail(result)
-        tm.that(error, has="rejected 2 of 4 records (2 entries parsed)")
+        result = tests.ldif().parse_ldif(content, server_type=server_type)
+        error = tests.tm.fail(result)
+        tests.tm.that(error, has="rejected 2 of 4 records (2 entries parsed)")
         expected = [
             "LDIF line 4 | no dn line | No DN found in entry",
             (
@@ -164,14 +172,14 @@ class TestsFlextLdifParseNeverDrops:
             ),
         ]
         for line in expected:
-            tm.that(error, has=line)
-        tm.that(
+            tests.tm.that(error, has=line)
+        tests.tm.that(
             (result.error_data or {}).get(c.Ldif.REJECTED_RECORDS),
             eq=expected,
         )
-        tm.that(result.exception, none=True)
-        tm.that(result.error_code, none=True)
-        tm.that(
+        tests.tm.that(result.exception, none=True)
+        tests.tm.that(result.error_code, none=True)
+        tests.tm.that(
             result.error_data,
             eq={c.Ldif.REJECTED_RECORDS: expected},
         )
@@ -181,25 +189,27 @@ class TestsFlextLdifParseNeverDrops:
     def test_dn_key_with_surrounding_whitespace_is_reported(server_type: str) -> None:
         """A rejected record's DN line is found even when its key is padded."""
         content = "dn : cn=pad,dc=example\nbroken line\n"
-        error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
-        tm.that(error, has="LDIF line 2 | dn : cn=pad,dc=example | ")
+        error = tests.tm.fail(tests.ldif().parse_ldif(content, server_type=server_type))
+        tests.tm.that(error, has="LDIF line 2 | dn : cn=pad,dc=example | ")
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
     def test_non_ascii_dn_is_written_base64_and_round_trips(server_type: str) -> None:
         """A UTF-8 DN is written as ``dn::`` (RFC 2849) and parses back unchanged."""
         dn = "cn=gilbertojos\N{LATIN SMALL LETTER E WITH ACUTE}.hermann,dc=example"
-        parsed = tm.ok(
-            ldif().parse_ldif(
+        parsed = tests.tm.ok(
+            tests.ldif().parse_ldif(
                 f"dn: {dn}\nobjectClass: top\ncn: x\n", server_type=server_type
             )
         )
-        written = tm.ok(ldif().write_to_string(parsed.entries, server_type=server_type))
-        tm.that(written, has="dn:: ")
-        tm.that(written.isascii(), eq=True)
-        back = tm.ok(ldif().parse_ldif(written, server_type=server_type))
+        written = tests.tm.ok(
+            tests.ldif().write_to_string(parsed.entries, server_type=server_type)
+        )
+        tests.tm.that(written, has="dn:: ")
+        tests.tm.that(written.isascii(), eq=True)
+        back = tests.tm.ok(tests.ldif().parse_ldif(written, server_type=server_type))
         parsed_dn = back.entries[0].dn
-        tm.that(parsed_dn is not None and parsed_dn.value, eq=dn)
+        tests.tm.that(parsed_dn is not None and parsed_dn.value, eq=dn)
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -212,8 +222,8 @@ class TestsFlextLdifParseNeverDrops:
             "dn: cn=c,dc=example\nsecond broken line\n\n"
             f"{TestsFlextLdifParseNeverDrops.GOOD_RECORD}"
         )
-        result = ldif().parse_ldif(content, server_type=server_type)
-        error = tm.fail(result)
+        result = tests.ldif().parse_ldif(content, server_type=server_type)
+        error = tests.tm.fail(result)
         expected = [
             (
                 "LDIF line 2 | dn: cn=a,dc=example | Malformed LDIF line "
@@ -224,18 +234,18 @@ class TestsFlextLdifParseNeverDrops:
                 "without ':' separator: 'second broken line'"
             ),
         ]
-        tm.that(
+        tests.tm.that(
             error,
             eq="\n".join([
                 "LDIF parse rejected 2 of 3 records (1 entries parsed)",
                 *expected,
             ]),
         )
-        original = tm.instance(result.exception, ValueError)
-        tm.that(str(original), has="first broken line")
-        tm.that(original.__traceback__, none=False)
-        tm.that(result.error_code, none=True)
-        tm.that(
+        original = tests.tm.instance(result.exception, ValueError)
+        tests.tm.that(str(original), has="first broken line")
+        tests.tm.that(original.__traceback__, none=False)
+        tests.tm.that(result.error_code, none=True)
+        tests.tm.that(
             result.error_data,
             eq={
                 c.Ldif.RECORD_LINE_INDEX: 1,

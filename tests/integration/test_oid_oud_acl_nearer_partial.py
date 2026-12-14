@@ -11,9 +11,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
-from tests import tm, u
+import tests
+
+if TYPE_CHECKING:
+    from typing import ClassVar
+
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -42,11 +46,11 @@ class TestsFlextLdifOidOudAclNearerPartial:
         cls, tmp_path: Path
     ) -> None:
         """The member is excluded only on the attribute the nearer level grants."""
-        acis = u.Tests.acis_by_dn(
-            tm.ok(u.Tests.migrate_oid_to_oud(tmp_path, cls.INPUT)),
+        acis = tests.u.Tests.acis_by_dn(
+            tests.tm.ok(tests.u.Tests.migrate_oid_to_oud(tmp_path, cls.INPUT)),
             "write",
         )
-        tm.that(
+        tests.tm.that(
             acis["cn=p,dc=ctbc"],
             has=(
                 '(targetattr="description")(version 3.0; acl "orclaci 1.2 R5"; '
@@ -55,7 +59,7 @@ class TestsFlextLdifOidOudAclNearerPartial:
                 'userdn="ldap:///cn=membro,dc=ctbc"));)'
             ),
         )
-        tm.that(
+        tests.tm.that(
             acis["cn=p,dc=ctbc"],
             has=(
                 '(targetattr!="description")(version 3.0; acl "orclaci 1.2 R5"; '
@@ -63,7 +67,7 @@ class TestsFlextLdifOidOudAclNearerPartial:
                 'groupdn="ldap:///cn=g,dc=ctbc");)'
             ),
         )
-        tm.that(
+        tests.tm.that(
             acis["cn=e,cn=p,dc=ctbc"],
             eq=[
                 (

@@ -17,9 +17,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import TYPE_CHECKING
 
-from tests import c, p, tm, u
+import tests
+from tests import c, p, u
+
+if TYPE_CHECKING:
+    from typing import ClassVar
 
 
 class TestsFlextLdifOudIntegration:
@@ -42,13 +46,13 @@ class TestsFlextLdifOudIntegration:
     def _attrs(entry: p.Ldif.Entry) -> p.Ldif.Attributes:
         """Return an entry's attributes, asserting the public field is present."""
         attributes = entry.attributes
-        return tm.not_none(attributes)
+        return tests.tm.not_none(attributes)
 
     @staticmethod
     def _dn_value(entry: p.Ldif.Entry) -> str:
         """Return an entry's DN string via the public DN model."""
         dn = entry.dn
-        dn = tm.not_none(dn)
+        dn = tests.tm.not_none(dn)
         return dn.value
 
     @classmethod
@@ -71,7 +75,7 @@ class TestsFlextLdifOudIntegration:
             error_msg="OUD schema parsing must succeed",
         )
 
-        tm.that(len(response.entries), eq=1)
+        tests.tm.that(len(response.entries), eq=1)
 
     @classmethod
     def _assert_oracle_definitions_exposed(
@@ -90,7 +94,7 @@ class TestsFlextLdifOudIntegration:
 
         if not definitions:
             msg = f"Schema entry must expose {attribute_name}"
-            tm.reject(msg)
+            tests.tm.reject(msg)
         if not any(
             cls.ORACLE_ENTERPRISE_OID_PREFIX in definition for definition in definitions
         ):
@@ -98,7 +102,7 @@ class TestsFlextLdifOudIntegration:
                 "Expected at least one Oracle-namespaced "
                 f"{attribute_name.removesuffix('s')}"
             )
-            tm.reject(msg)
+            tests.tm.reject(msg)
 
     def test_schema_entry_exposes_oracle_attribute_definitions(
         self,
@@ -137,8 +141,8 @@ class TestsFlextLdifOudIntegration:
             error_msg="OUD ACL parsing must succeed",
         )
 
-        tm.ok(bool(response.entries), msg="ACL fixture must produce entries")
-        tm.ok(
+        tests.tm.ok(bool(response.entries), msg="ACL fixture must produce entries")
+        tests.tm.ok(
             all(self._attrs(entry).has_attribute("aci") for entry in response.entries),
             msg="Every ACL fixture entry must carry an aci attribute",
         )
@@ -162,7 +166,7 @@ class TestsFlextLdifOudIntegration:
             error_msg="Writing ACL entries must succeed",
         )
         written_content = written.content
-        written_content = tm.not_none(written_content)
+        written_content = tests.tm.not_none(written_content)
         reparsed: p.Ldif.ParseResponse = u.Tests.assert_success(
             api.parse_ldif(written_content),
         )
@@ -172,7 +176,7 @@ class TestsFlextLdifOudIntegration:
             for entry in reparsed.entries
         }
 
-        tm.that(roundtrip_acis, eq=original_acis)
+        tests.tm.that(roundtrip_acis, eq=original_acis)
 
     # --- Entry fixture ----------------------------------------------------
 
@@ -187,7 +191,7 @@ class TestsFlextLdifOudIntegration:
             error_msg="OUD entries parsing must succeed",
         )
 
-        tm.ok(len(response.entries) >= self.MIN_ENTRY_FIXTURE_COUNT)
+        tests.tm.ok(len(response.entries) >= self.MIN_ENTRY_FIXTURE_COUNT)
 
     def test_oracle_object_classes_preserved_through_parsing(
         self,
@@ -209,7 +213,7 @@ class TestsFlextLdifOudIntegration:
             )
         )
 
-        tm.ok(
+        tests.tm.ok(
             entries_with_oracle_oc > 0,
             msg="Expected entries carrying Oracle objectClasses",
         )
@@ -226,24 +230,24 @@ class TestsFlextLdifOudIntegration:
             api.parse_ldif(oud_integration_fixture),
             error_msg="Initial parse must succeed",
         )
-        tm.ok(bool(first.entries), msg="Fixture must produce entries")
+        tests.tm.ok(bool(first.entries), msg="Fixture must produce entries")
 
         written: p.Ldif.WriteResponse = u.Tests.assert_success(
             api.write(first.entries),
             error_msg="Write must succeed",
         )
-        written_content = tm.not_none(
+        written_content = tests.tm.not_none(
             written.content, msg="Write must produce non-empty LDIF"
         )
-        tm.ok(bool(written_content), msg="Write must produce non-empty LDIF")
+        tests.tm.ok(bool(written_content), msg="Write must produce non-empty LDIF")
 
         second: p.Ldif.ParseResponse = u.Tests.assert_success(
             api.parse_ldif(written_content),
             error_msg="Re-parse must succeed",
         )
 
-        tm.that(len(second.entries), eq=len(first.entries))
-        tm.that(
+        tests.tm.that(len(second.entries), eq=len(first.entries))
+        tests.tm.that(
             {self._dn_value(entry) for entry in second.entries},
             eq={self._dn_value(entry) for entry in first.entries},
         )
@@ -261,7 +265,7 @@ class TestsFlextLdifOudIntegration:
             api.parse_ldif(oud_integration_fixture),
         )
 
-        tm.that(
+        tests.tm.that(
             {self._dn_value(entry) for entry in first.entries},
             eq={self._dn_value(entry) for entry in second.entries},
         )
@@ -283,22 +287,22 @@ class TestsFlextLdifOudIntegration:
         parsed: p.Ldif.ParseResponse = u.Tests.assert_success(
             api.parse_ldif(source_ldif),
         )
-        tm.that(len(parsed.entries), eq=1)
+        tests.tm.that(len(parsed.entries), eq=1)
         original_dn = self._dn_value(parsed.entries[0])
 
         written: p.Ldif.WriteResponse = u.Tests.assert_success(
             api.write(parsed.entries),
         )
         written_content = written.content
-        written_content = tm.not_none(written_content)
+        written_content = tests.tm.not_none(written_content)
         reparsed: p.Ldif.ParseResponse = u.Tests.assert_success(
             api.parse_ldif(written_content),
         )
 
-        tm.that(len(reparsed.entries), eq=1)
+        tests.tm.that(len(reparsed.entries), eq=1)
         roundtrip_dn = self._dn_value(reparsed.entries[0])
         expected_rdn_count = original_dn.count("=")
-        tm.that(roundtrip_dn.count("="), eq=expected_rdn_count)
+        tests.tm.that(roundtrip_dn.count("="), eq=expected_rdn_count)
 
     # --- Metadata contract ------------------------------------------------
 
@@ -319,10 +323,10 @@ class TestsFlextLdifOudIntegration:
             api.parse_ldif(source_ldif),
         )
 
-        tm.that(len(response.entries), eq=1)
+        tests.tm.that(len(response.entries), eq=1)
         entry = response.entries[0]
         attributes = self._attrs(entry)
-        tm.that(self._dn_value(entry), eq="cn=OracleContext,dc=example,dc=com")
-        tm.that(attributes.get("orclVersion"), eq=["90600"])
-        tm.that(attributes.get("objectClass"), eq=["top", "orclContext"])
-        tm.not_none(entry.metadata)
+        tests.tm.that(self._dn_value(entry), eq="cn=OracleContext,dc=example,dc=com")
+        tests.tm.that(attributes.get("orclVersion"), eq=["90600"])
+        tests.tm.that(attributes.get("objectClass"), eq=["top", "orclContext"])
+        tests.tm.not_none(entry.metadata)

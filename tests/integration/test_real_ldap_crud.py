@@ -19,7 +19,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tests import c, ldif, m, tm, u
+import tests
+from tests import c, u
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -36,7 +37,7 @@ def flext_api() -> p.Ldif.LdifClient:
         The resulting ``p.Ldif.LdifClient``.
 
     """
-    return ldif()
+    return tests.ldif()
 
 
 @c.Tests.MARK.integration
@@ -64,7 +65,7 @@ class TestsFlextLdifRealLdapCrud:
     @staticmethod
     def test_create_returns_success_with_public_model_state() -> None:
         """Entry.create yields a success result exposing dn and attributes."""
-        result = m.Ldif.Entry.create(
+        result = tests.m.Ldif.Entry.create(
             dn="cn=Alice,ou=people,dc=example,dc=com",
             attributes={
                 "cn": "Alice",
@@ -73,15 +74,15 @@ class TestsFlextLdifRealLdapCrud:
             },
         )
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entry = result.value
-        tm.that(entry.dn_str, eq="cn=Alice,ou=people,dc=example,dc=com")
-        tm.that(entry.attributes_dict["cn"], eq=["Alice"])
-        tm.that(
+        tests.tm.that(entry.dn_str, eq="cn=Alice,ou=people,dc=example,dc=com")
+        tests.tm.that(entry.attributes_dict["cn"], eq=["Alice"])
+        tests.tm.that(
             entry.attributes_dict["objectClass"],
             eq=["inetOrgPerson", "person", "top"],
         )
-        tm.that(not entry.has_validation_errors)
+        tests.tm.that(not entry.has_validation_errors)
 
     def test_complete_crud_cycle_roundtrips_through_ldap(
         self,
@@ -92,7 +93,7 @@ class TestsFlextLdifRealLdapCrud:
         """Create, update, and delete are each observable in the directory."""
         username = make_test_username("CRUDTestUser")
         person_dn = f"cn={username},{clean_test_ou}"
-        result = m.Ldif.Entry.create(
+        result = tests.m.Ldif.Entry.create(
             dn=person_dn,
             attributes={
                 "cn": username,
@@ -102,14 +103,14 @@ class TestsFlextLdifRealLdapCrud:
                 "objectClass": ["inetOrgPerson", "person", "top"],
             },
         )
-        tm.ok(result)
+        tests.tm.ok(result)
         entry = result.value
 
         # Create: entry becomes readable in the directory.
         self._add_entry(ldap_connection, entry)
         ldap_connection.search(entry.dn_str, "(objectClass=*)", attributes=["*"])
-        tm.that(ldap_connection.entries, where=bool)
-        tm.that(ldap_connection.entries[0]["mail"].value, eq="crud@example.com")
+        tests.tm.that(ldap_connection.entries, where=bool)
+        tests.tm.that(ldap_connection.entries[0]["mail"].value, eq="crud@example.com")
 
         # Update: replaced attribute is reflected on re-read.
         ldap_connection.modify(
@@ -117,7 +118,7 @@ class TestsFlextLdifRealLdapCrud:
             {"mail": [("MODIFY_REPLACE", ["updated_crud@example.com"])]},
         )
         ldap_connection.search(entry.dn_str, "(objectClass=*)", attributes=["*"])
-        tm.that(
+        tests.tm.that(
             str(ldap_connection.entries[0]["mail"].value), eq="updated_crud@example.com"
         )
 
@@ -128,7 +129,7 @@ class TestsFlextLdifRealLdapCrud:
             "(objectClass=*)",
             search_scope=c.Ldap3SearchScope.BASE.value,
         )
-        tm.that(not found or not ldap_connection.entries)
+        tests.tm.that(not found or not ldap_connection.entries)
 
     def test_batch_creation_validates_every_entry(
         self,
@@ -141,7 +142,7 @@ class TestsFlextLdifRealLdapCrud:
         entries: list[p.Ldif.Entry] = []
         for i in range(20):
             username = make_test_username(f"BatchUser{i}")
-            result = m.Ldif.Entry.create(
+            result = tests.m.Ldif.Entry.create(
                 dn=f"cn={username},{clean_test_ou}",
                 attributes={
                     "cn": username,
@@ -150,15 +151,15 @@ class TestsFlextLdifRealLdapCrud:
                     "objectClass": ["inetOrgPerson", "person", "top"],
                 },
             )
-            tm.ok(result)
+            tests.tm.ok(result)
             entries.append(result.value)
 
-        tm.that(len(entries), eq=20)
+        tests.tm.that(len(entries), eq=20)
         for entry in entries:
             self._add_entry(ldap_connection, entry)
 
         validation_result = flext_api.validate_entries(entries)
-        tm.ok(validation_result)
+        tests.tm.ok(validation_result)
 
     @staticmethod
     def test_ldif_export_import_preserves_dns_and_attributes(
@@ -187,7 +188,7 @@ class TestsFlextLdifRealLdapCrud:
             attributes=["*"],
         )
         source_count = len(ldap_connection.entries)
-        tm.that(source_count > 0, msg="No entries found in LDAP")
+        tests.tm.that(source_count > 0, msg="No entries found in LDAP")
 
         entries: list[p.Ldif.Entry] = []
         for ldap_entry in ldap_connection.entries:
@@ -202,19 +203,19 @@ class TestsFlextLdifRealLdapCrud:
                 ]
                 for name in ldap_entry.entry_attributes
             }
-            entry_dn = tm.not_none(ldap_entry.entry_dn)
-            result = m.Ldif.Entry.create(dn=entry_dn, attributes=attrs)
-            tm.ok(result)
+            entry_dn = tests.tm.not_none(ldap_entry.entry_dn)
+            result = tests.m.Ldif.Entry.create(dn=entry_dn, attributes=attrs)
+            tests.tm.ok(result)
             entries.append(result.value)
 
         export_file = tmp_path / "batch_export.ldif"
         write_result = flext_api.write_ldif_file(entries, export_file)
-        tm.ok(write_result)
-        tm.that(export_file.exists())
+        tests.tm.ok(write_result)
+        tests.tm.that(export_file.exists())
 
         parse_result = flext_api.parse_ldif(export_file)
-        tm.ok(parse_result)
+        tests.tm.ok(parse_result)
         parsed_entries = parse_result.value.entries
-        tm.that(len(parsed_entries), eq=source_count)
+        tests.tm.that(len(parsed_entries), eq=source_count)
         parsed_dns = {entry.dn_str for entry in parsed_entries}
-        tm.that(expected_dns <= parsed_dns)
+        tests.tm.that(expected_dns <= parsed_dns)

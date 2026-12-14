@@ -6,21 +6,18 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import (
-    ItemsView,
-    Iterator,
-    KeysView,
-    MutableMapping,
-    MutableSequence,
-    Sequence,
-    ValuesView,
-)
-from typing import Annotated, ClassVar
+from collections.abc import MutableMapping, MutableSequence
+from typing import TYPE_CHECKING, Annotated, ClassVar
 
 from flext_cli import m
 
-from flext_ldif import p, t
+from flext_ldif import t
 from flext_ldif._models import FlextLdifModelsDomainsEntries
+
+if TYPE_CHECKING:
+    from collections.abc import ItemsView, Iterator, KeysView, Sequence, ValuesView
+
+    from flext_ldif import p
 
 
 class FlextLdifModelsCollections:

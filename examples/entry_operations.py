@@ -18,7 +18,8 @@ from __future__ import annotations
 
 from collections.abc import MutableSequence
 
-from examples import ldif, m, p, r
+import examples
+from examples import p
 
 
 class ExamplesFlextLdifEntryOperations:
@@ -51,7 +52,7 @@ class ExamplesFlextLdifEntryOperations:
             The resulting ``p.Result[MutableSequence[p.Ldif.Entry]]``.
 
         """
-        api = ldif()
+        api = examples.ldif()
         return ExamplesFlextLdifEntryOperations.advanced_filtering().flat_map(
             lambda entries: api.validate_entries(entries).map(lambda _: entries),
         )
@@ -71,9 +72,9 @@ class ExamplesFlextLdifEntryOperations:
             ("Carol Davis", "Davis", "carol@example.com", "+1-555-0103"),
         ]
         for name, surname, email, phone in people_data:
-            entry = m.Ldif.Entry(
-                dn=m.Ldif.DN(value=f"cn={name},ou=People,dc=example,dc=com"),
-                attributes=m.Ldif.Attributes(
+            entry = examples.m.Ldif.Entry(
+                dn=examples.m.Ldif.DN(value=f"cn={name},ou=People,dc=example,dc=com"),
+                attributes=examples.m.Ldif.Attributes(
                     attributes={
                         "objectClass": ["person", "inetOrgPerson"],
                         "cn": [name],
@@ -88,6 +89,8 @@ class ExamplesFlextLdifEntryOperations:
             created_entries.append(entry)
 
         if not created_entries:
-            return r[MutableSequence[p.Ldif.Entry]].fail("No entries were created")
+            return examples.r[MutableSequence[p.Ldif.Entry]].fail(
+                "No entries were created"
+            )
 
-        return r[MutableSequence[p.Ldif.Entry]].ok(created_entries)
+        return examples.r[MutableSequence[p.Ldif.Entry]].ok(created_entries)

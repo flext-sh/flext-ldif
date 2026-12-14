@@ -7,8 +7,12 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import Mapping, MutableSequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, p, t, u
+import flext_ldif
+
+if TYPE_CHECKING:
+    from flext_ldif import p, t
 
 
 class FlextLdifServersEntryWriteOptions:
@@ -21,7 +25,7 @@ class FlextLdifServersEntryWriteOptions:
     ) -> None:
         """Resolve write options, metadata extensions, and effective values."""
         fold_long_lines = True
-        line_width = c.Ldif.LINE_FOLD_WIDTH
+        line_width = flext_ldif.c.Ldif.LINE_FOLD_WIDTH
         self.include_dn_comments = False
         self.normalize_attribute_names = False
         self.sort_attributes = False
@@ -75,7 +79,7 @@ class FlextLdifServersEntryWriteOptions:
         if not entry_data.metadata:
             return {}
         metadata_extensions = entry_data.metadata.extensions
-        if u.matches_type(metadata_extensions, Mapping):
+        if flext_ldif.u.matches_type(metadata_extensions, Mapping):
             return dict(metadata_extensions)
         return {}
 
@@ -89,7 +93,7 @@ class FlextLdifServersEntryWriteOptions:
             The resulting ``set[str]``.
 
         """
-        hidden_raw = extensions_data.get(c.Ldif.HIDDEN_ATTRIBUTES)
+        hidden_raw = extensions_data.get(flext_ldif.c.Ldif.HIDDEN_ATTRIBUTES)
         if not isinstance(hidden_raw, list):
             return set()
         hidden_text: MutableSequence[str] = [str(value) for value in hidden_raw]
@@ -105,7 +109,7 @@ class FlextLdifServersEntryWriteOptions:
             The resulting ``str | None``.
 
         """
-        acl_original_raw = extensions_data.get(c.Ldif.ACL_ORIGINAL_FORMAT)
+        acl_original_raw = extensions_data.get(flext_ldif.c.Ldif.ACL_ORIGINAL_FORMAT)
         if isinstance(acl_original_raw, str):
             return acl_original_raw
         return None

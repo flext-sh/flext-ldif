@@ -6,17 +6,20 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import (
-    ItemsView,
-    KeysView,
-    Mapping,
-    MutableSequence,
-    Sequence,
-    ValuesView,
-)
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, ClassVar, Protocol, runtime_checkable
 
 from flext_cli import FlextCliProtocols, p, t
+
+if TYPE_CHECKING:
+    from collections.abc import (
+        ItemsView,
+        KeysView,
+        Mapping,
+        MutableSequence,
+        ValuesView,
+    )
+
 
 if TYPE_CHECKING:
     from pathlib import Path

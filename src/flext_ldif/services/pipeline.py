@@ -8,10 +8,13 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from functools import partial
-from typing import Self, override
+from typing import TYPE_CHECKING, override
 
-from flext_ldif import c, m, p, r, s, u
-from flext_ldif.services import FlextLdifServer, FlextLdifTransformer
+import flext_ldif
+from flext_ldif import c, m, p, s, services
+
+if TYPE_CHECKING:
+    from typing import Self
 
 
 class FlextLdifProcessingPipeline(
@@ -44,8 +47,8 @@ class FlextLdifProcessingPipeline(
         """
         return cls(
             transform_config=m.Ldif.TransformConfig.servers(
-                source_server=u.Ldif.normalize_server_type(source_server),
-                target_server=u.Ldif.normalize_server_type(target_server),
+                source_server=flext_ldif.u.Ldif.normalize_server_type(source_server),
+                target_server=flext_ldif.u.Ldif.normalize_server_type(target_server),
                 base_dn=base_dn,
             ),
             registry=registry,
@@ -62,15 +65,15 @@ class FlextLdifProcessingPipeline(
         """
         batch = self.entries_input
         if batch is None:
-            return r[Sequence[p.Ldif.Entry]].fail("No entries provided")
+            return flext_ldif.r[Sequence[p.Ldif.Entry]].fail("No entries provided")
         configuration = self.transform_config or m.Ldif.TransformConfig()
         process = configuration.process_config
         if configuration.normalize_dns and process is not None:
             options = process.dn_config or m.Ldif.DnNormalizationConfig()
-            result = r.traverse(
+            result = flext_ldif.r.traverse(
                 batch,
                 partial(
-                    u.Ldif.normalize_entry_dn,
+                    flext_ldif.u.Ldif.normalize_entry_dn,
                     case=(
                         c.Ldif.CaseFoldOption(options.case_fold)
                         if options.case_fold is not None
@@ -85,28 +88,33 @@ class FlextLdifProcessingPipeline(
                 ),
             )
             if result.failure:
-                return r[Sequence[p.Ldif.Entry]].from_failure(result)
+                return flext_ldif.r[Sequence[p.Ldif.Entry]].from_failure(result)
             batch = result.value
         if configuration.normalize_attrs and process is not None:
             attr_options = process.attr_config or m.Ldif.AttrNormalizationConfig()
-            result = r.traverse(
+            result = flext_ldif.r.traverse(
                 batch,
                 partial(
-                    u.Ldif.normalize_entry_attrs,
+                    flext_ldif.u.Ldif.normalize_entry_attrs,
                     case_fold_names=attr_options.case_fold_names,
                     trim_values=attr_options.trim_values,
                     remove_empty=attr_options.remove_empty,
                 ),
             )
             if result.failure:
-                return r[Sequence[p.Ldif.Entry]].from_failure(result)
+                return flext_ldif.r[Sequence[p.Ldif.Entry]].from_failure(result)
             batch = result.value
         if process is not None and process.source_server and process.target_server:
-            source_server = u.Ldif.normalize_server_type(process.source_server)
+            source_server = flext_ldif.u.Ldif.normalize_server_type(
+                process.source_server
+            )
             entries = batch
-            target_server = u.Ldif.normalize_server_type(process.target_server)
+            target_server = flext_ldif.u.Ldif.normalize_server_type(
+                process.target_server
+            )
             acl_conversion = (
-                FlextLdifServer(registry=self.registry)
+                services
+                .FlextLdifServer(registry=self.registry)
                 .acl(source_server)
                 .flat_map(
                     lambda acl: acl.convert_directory_acls(
@@ -117,8 +125,8 @@ class FlextLdifProcessingPipeline(
                 )
             )
             if acl_conversion.failure:
-                return r[Sequence[p.Ldif.Entry]].from_failure(acl_conversion)
-            transformer = FlextLdifTransformer(
+                return flext_ldif.r[Sequence[p.Ldif.Entry]].from_failure(acl_conversion)
+            transformer = services.FlextLdifTransformer(
                 source_server=source_server,
                 target_server=target_server,
                 base_dn=process.base_dn,
@@ -126,11 +134,11 @@ class FlextLdifProcessingPipeline(
                 registry=self.registry,
                 runtime_settings=self.settings,
             )
-            result = r.traverse(batch, transformer.apply)
+            result = flext_ldif.r.traverse(batch, transformer.apply)
             if result.failure:
-                return r[Sequence[p.Ldif.Entry]].from_failure(result)
+                return flext_ldif.r[Sequence[p.Ldif.Entry]].from_failure(result)
             batch = result.value
-        return r[Sequence[p.Ldif.Entry]].ok(list(batch))
+        return flext_ldif.r[Sequence[p.Ldif.Entry]].ok(list(batch))
 
 
 __all__: list[str] = ["FlextLdifProcessingPipeline"]

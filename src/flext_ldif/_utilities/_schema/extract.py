@@ -11,7 +11,12 @@ from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import FlextLdifModels, _utilities, c, p, r
+import flext_ldif
+from flext_ldif import FlextLdifModels, _utilities, c
+
+if TYPE_CHECKING:
+    from flext_ldif import p
+
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -182,11 +187,11 @@ class FlextLdifUtilitiesSchemaExtract:
         oid_result = _utilities.FlextLdifUtilitiesParser.extract_oid(definition)
         if oid_result.failure:
             error = oid_result.error or "unknown OID extraction error"
-            return r[tuple[str, str, str | None]].fail(
+            return flext_ldif.r[tuple[str, str, str | None]].fail(
                 f"RFC {definition_label} parsing failed: {error}",
             )
         if not oid_result.success:
-            return r[tuple[str, str, str | None]].fail(
+            return flext_ldif.r[tuple[str, str, str | None]].fail(
                 f"RFC {definition_label} parsing failed: unknown result state",
             )
         oid = oid_result.value
@@ -199,7 +204,7 @@ class FlextLdifUtilitiesSchemaExtract:
         desc = _utilities.FlextLdifUtilitiesParser.extract_optional_field(
             definition, c.Ldif.SCHEMA_DESC
         )
-        return r[tuple[str, str, str | None]].ok((oid, name, desc))
+        return flext_ldif.r[tuple[str, str, str | None]].ok((oid, name, desc))
 
     @staticmethod
     def extract_schema_items_from_lines[

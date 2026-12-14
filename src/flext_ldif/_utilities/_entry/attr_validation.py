@@ -7,8 +7,12 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, p
+from flext_ldif import c
+
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesEntryAttrValidation:

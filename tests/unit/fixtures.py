@@ -9,8 +9,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from pathlib import Path
 
-from flext_ldif import FlextLdif, services
-from tests import c, ldif, p, u
+import flext_ldif
+import tests
+from flext_ldif import services
+from tests import p, u
 
 
 def _parse_fixture_entries(
@@ -45,7 +47,7 @@ def api() -> p.Ldif.LdifClient:
         A fresh LDIF client bound to the registered server flavors.
 
     """
-    return ldif()
+    return tests.ldif()
 
 
 @u.Tests.fixture
@@ -78,7 +80,7 @@ def oid_schema_fixture() -> str:
         Raw OID schema LDIF text.
 
     """
-    fixture_content: str = u.Tests.load(c.Tests.OID, c.Tests.SCHEMA)
+    fixture_content: str = u.Tests.load(tests.c.Tests.OID, tests.c.Tests.SCHEMA)
     return fixture_content
 
 
@@ -90,7 +92,7 @@ def oid_acl_fixture() -> str:
         Raw OID ACL LDIF text.
 
     """
-    fixture_content: str = u.Tests.load(c.Tests.OID, c.Tests.ACL)
+    fixture_content: str = u.Tests.load(tests.c.Tests.OID, tests.c.Tests.ACL)
     return fixture_content
 
 
@@ -102,7 +104,7 @@ def oid_entries_fixture() -> str:
         Raw OID entry LDIF text.
 
     """
-    fixture_content: str = u.Tests.load(c.Tests.OID, c.Tests.ENTRIES)
+    fixture_content: str = u.Tests.load(tests.c.Tests.OID, tests.c.Tests.ENTRIES)
     return fixture_content
 
 
@@ -114,7 +116,7 @@ def oid_integration_fixture() -> str:
         Raw OID integration LDIF text combining schema, ACLs, and entries.
 
     """
-    fixture_content: str = u.Tests.load(c.Tests.OID, c.Tests.INTEGRATION)
+    fixture_content: str = u.Tests.load(tests.c.Tests.OID, tests.c.Tests.INTEGRATION)
     return fixture_content
 
 
@@ -148,7 +150,7 @@ def oud_schema_fixture() -> str:
         Raw OUD schema LDIF text.
 
     """
-    fixture_content: str = u.Tests.load(c.Tests.OUD, c.Tests.SCHEMA)
+    fixture_content: str = u.Tests.load(tests.c.Tests.OUD, tests.c.Tests.SCHEMA)
     return fixture_content
 
 
@@ -160,7 +162,7 @@ def oud_acl_fixture() -> str:
         Raw OUD ACL LDIF text.
 
     """
-    fixture_content: str = u.Tests.load(c.Tests.OUD, c.Tests.ACL)
+    fixture_content: str = u.Tests.load(tests.c.Tests.OUD, tests.c.Tests.ACL)
     return fixture_content
 
 
@@ -172,7 +174,7 @@ def oud_entries_fixture() -> str:
         Raw OUD entry LDIF text.
 
     """
-    fixture_content: str = u.Tests.load(c.Tests.OUD, c.Tests.ENTRIES)
+    fixture_content: str = u.Tests.load(tests.c.Tests.OUD, tests.c.Tests.ENTRIES)
     return fixture_content
 
 
@@ -184,7 +186,7 @@ def oud_integration_fixture() -> str:
         Raw OUD integration LDIF text combining schema, ACLs, and entries.
 
     """
-    fixture_content: str = u.Tests.load(c.Tests.OUD, c.Tests.INTEGRATION)
+    fixture_content: str = u.Tests.load(tests.c.Tests.OUD, tests.c.Tests.INTEGRATION)
     return fixture_content
 
 
@@ -218,7 +220,7 @@ def fixtures_dir() -> Path:
         Path to the shared fixtures root.
 
     """
-    fixtures_root: Path = c.Tests.FIXTURES_DIR
+    fixtures_root: Path = tests.c.Tests.FIXTURES_DIR
     return fixtures_root
 
 
@@ -242,7 +244,7 @@ def server() -> p.Ldif.ServerRegistry:
 
     """
     server_registry: p.Ldif.ServerRegistry = services.FlextLdifServer(
-        registry=FlextLdif().registry
+        registry=flext_ldif.FlextLdif().registry
     )
     return server_registry
 

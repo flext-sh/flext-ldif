@@ -11,7 +11,8 @@ from typing import Annotated
 
 from flext_cli import m
 
-from flext_ldif import FlextLdifShared, c
+import flext_ldif
+from flext_ldif import c
 
 
 class FlextLdifModelsBasesParts:
@@ -75,7 +76,9 @@ class FlextLdifModelsBasesParts:
                         or server_type_lower in c.Ldif.VALID_SERVER_TYPES
                     )
                     if is_recognized:
-                        return FlextLdifShared.normalize_server_type(server_type_lower)
+                        return flext_ldif.FlextLdifShared.normalize_server_type(
+                            server_type_lower
+                        )
             return "rfc"
 
     class AclElement(m.StrictModel):
@@ -119,7 +122,7 @@ class FlextLdifModelsBasesParts:
 
             if isinstance(value, c.Ldif.ServerTypes):
                 return value
-            return FlextLdifShared.normalize_server_type(value)
+            return flext_ldif.FlextLdifShared.normalize_server_type(value)
 
 
 __all__: list[str] = ["FlextLdifModelsBasesParts"]

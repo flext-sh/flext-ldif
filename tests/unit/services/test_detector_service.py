@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tests import c, m, p, tm, u
+import tests
+from tests import c, p
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -21,7 +22,7 @@ class TestsFlextLdifDetectorService:
     def test_detect_fails_when_no_inputs_given(api: p.Ldif.LdifClient) -> None:
         """Test detect fails when no inputs given."""
         result = api.detect_server_type()
-        tm.fail(result, has="must be provided")
+        tests.tm.fail(result, has="must be provided")
 
     @staticmethod
     def test_detect_fails_when_file_is_missing(
@@ -31,7 +32,7 @@ class TestsFlextLdifDetectorService:
         """Test detect fails when file is missing."""
         missing = tmp_path / c.Tests.DETECTOR_MISSING_PATH_NAME
         result = api.detect_server_type(ldif_path=missing)
-        tm.fail(result, has="not found")
+        tests.tm.fail(result, has="not found")
 
     @staticmethod
     def test_detect_fails_when_file_has_invalid_utf8(
@@ -42,7 +43,7 @@ class TestsFlextLdifDetectorService:
         bad_file = tmp_path / c.Tests.DETECTOR_BAD_ENCODING_FILENAME
         bad_file.write_bytes(c.Tests.DETECTOR_INVALID_UTF8_BYTES)
         result = api.detect_server_type(ldif_path=bad_file)
-        tm.fail(result)
+        tests.tm.fail(result)
 
     @staticmethod
     def test_detect_from_file_succeeds(
@@ -54,11 +55,11 @@ class TestsFlextLdifDetectorService:
         ldif_file.write_text(c.Tests.DETECTOR_RFC_SNIPPET, encoding="utf-8")
 
         result = api.detect_server_type(ldif_path=ldif_file)
-        detection: p.Ldif.ServerDetectionResult = u.Tests.assert_success(result)
+        detection: p.Ldif.ServerDetectionResult = tests.u.Tests.assert_success(result)
 
-        tm.that(detection, is_=m.Ldif.ServerDetectionResult)
-        tm.that(detection.detected_server_type, none=False)
-        tm.ok(detection.confidence >= c.Tests.DETECTOR_CONFIDENCE_THRESHOLD)
+        tests.tm.that(detection, is_=tests.m.Ldif.ServerDetectionResult)
+        tests.tm.that(detection.detected_server_type, none=False)
+        tests.tm.ok(detection.confidence >= c.Tests.DETECTOR_CONFIDENCE_THRESHOLD)
 
     @staticmethod
     def test_detect_from_string_returns_detection_result(
@@ -66,10 +67,10 @@ class TestsFlextLdifDetectorService:
     ) -> None:
         """Test detect from string returns detection result."""
         result = api.detect_server_type(ldif_content=c.Tests.DETECTOR_RFC_SNIPPET)
-        detection: p.Ldif.ServerDetectionResult = u.Tests.assert_success(result)
+        detection: p.Ldif.ServerDetectionResult = tests.u.Tests.assert_success(result)
 
-        tm.that(detection, is_=m.Ldif.ServerDetectionResult)
-        tm.that(detection.is_confident, none=False)
+        tests.tm.that(detection, is_=tests.m.Ldif.ServerDetectionResult)
+        tests.tm.that(detection.is_confident, none=False)
 
     @staticmethod
     def test_detect_rfc_snippet_keeps_generic_score_and_no_patterns(
@@ -77,12 +78,12 @@ class TestsFlextLdifDetectorService:
     ) -> None:
         """Test detect rfc snippet keeps generic score and no patterns."""
         result = api.detect_server_type(ldif_content=c.Tests.DETECTOR_RFC_SNIPPET)
-        detection: p.Ldif.ServerDetectionResult = u.Tests.assert_success(result)
+        detection: p.Ldif.ServerDetectionResult = tests.u.Tests.assert_success(result)
 
-        generic_server_type = u.Ldif.resolve_server_type_value("GENERIC")
-        tm.ok(bool(detection.detected_server_type))
-        tm.that(detection.scores[generic_server_type], eq=1)
-        tm.that(detection.patterns_found, eq=[])
+        generic_server_type = tests.u.Ldif.resolve_server_type_value("GENERIC")
+        tests.tm.ok(bool(detection.detected_server_type))
+        tests.tm.that(detection.scores[generic_server_type], eq=1)
+        tests.tm.that(detection.patterns_found, eq=[])
 
     @staticmethod
     def test_detect_oid_snippet_reports_acl_patterns(
@@ -90,9 +91,9 @@ class TestsFlextLdifDetectorService:
     ) -> None:
         """Test detect oid snippet reports acl patterns."""
         result = api.detect_server_type(ldif_content=c.Tests.DETECTOR_OID_SNIPPET)
-        detection: p.Ldif.ServerDetectionResult = u.Tests.assert_success(result)
+        detection: p.Ldif.ServerDetectionResult = tests.u.Tests.assert_success(result)
 
-        tm.ok(any("ACL" in pattern for pattern in detection.patterns_found))
+        tests.tm.ok(any("ACL" in pattern for pattern in detection.patterns_found))
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -110,13 +111,13 @@ class TestsFlextLdifDetectorService:
     ) -> None:
         """Test detect recognises server types from snippets."""
         result = api.detect_server_type(ldif_content=snippet)
-        detection: p.Ldif.ServerDetectionResult = u.Tests.assert_success(
+        detection: p.Ldif.ServerDetectionResult = tests.u.Tests.assert_success(
             result,
             error_msg=f"detection failed for {scenario}",
         )
 
-        tm.that(detection, is_=m.Ldif.ServerDetectionResult)
-        tm.that(detection.detected_server_type.lower(), has=expected_type.lower())
+        tests.tm.that(detection, is_=tests.m.Ldif.ServerDetectionResult)
+        tests.tm.that(detection.detected_server_type.lower(), has=expected_type.lower())
 
     @staticmethod
     def test_detect_respects_max_lines_limit(api: p.Ldif.LdifClient) -> None:
@@ -126,10 +127,10 @@ class TestsFlextLdifDetectorService:
             ldif_content=long_content,
             max_lines=c.Tests.DETECTOR_MAX_LINES_SMALL,
         )
-        detection: p.Ldif.ServerDetectionResult = u.Tests.assert_success(result)
+        detection: p.Ldif.ServerDetectionResult = tests.u.Tests.assert_success(result)
 
-        tm.that(detection, is_=m.Ldif.ServerDetectionResult)
-        tm.ok(0.0 <= detection.confidence <= 1.0)
+        tests.tm.that(detection, is_=tests.m.Ldif.ServerDetectionResult)
+        tests.tm.ok(0.0 <= detection.confidence <= 1.0)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -146,28 +147,28 @@ class TestsFlextLdifDetectorService:
     ) -> None:
         """Test detect additional snippets return detection."""
         result = api.detect_server_type(ldif_content=snippet)
-        detection: p.Ldif.ServerDetectionResult = u.Tests.assert_success(
+        detection: p.Ldif.ServerDetectionResult = tests.u.Tests.assert_success(
             result,
             error_msg=f"detection failed for {scenario}",
         )
 
-        tm.that(detection, is_=m.Ldif.ServerDetectionResult)
-        tm.ok(bool(detection.detected_server_type))
+        tests.tm.that(detection, is_=tests.m.Ldif.ServerDetectionResult)
+        tests.tm.ok(bool(detection.detected_server_type))
 
     @staticmethod
     def test_detect_is_idempotent_for_same_content(
         api: p.Ldif.LdifClient,
     ) -> None:
         """Test detect is idempotent for same content."""
-        first = u.Tests.assert_success(
+        first = tests.u.Tests.assert_success(
             api.detect_server_type(ldif_content=c.Tests.DETECTOR_OID_SNIPPET),
         )
-        second = u.Tests.assert_success(
+        second = tests.u.Tests.assert_success(
             api.detect_server_type(ldif_content=c.Tests.DETECTOR_OID_SNIPPET),
         )
 
-        tm.that(first.detected_server_type, eq=second.detected_server_type)
-        tm.that(first.patterns_found, eq=second.patterns_found)
+        tests.tm.that(first.detected_server_type, eq=second.detected_server_type)
+        tests.tm.that(first.patterns_found, eq=second.patterns_found)
 
     @staticmethod
     def test_resolve_effective_server_type_from_content(
@@ -177,9 +178,9 @@ class TestsFlextLdifDetectorService:
         result = api.resolve_effective_server_type(
             ldif_content=c.Tests.DETECTOR_RFC_SNIPPET,
         )
-        server_type = u.Tests.assert_success(result)
+        server_type = tests.u.Tests.assert_success(result)
 
-        tm.ok(bool(server_type))
+        tests.tm.ok(bool(server_type))
 
     @staticmethod
     def test_resolve_effective_server_type_without_input_falls_back_to_rfc(
@@ -187,9 +188,9 @@ class TestsFlextLdifDetectorService:
     ) -> None:
         """Test resolve effective server type without input falls back to rfc."""
         result = api.resolve_effective_server_type()
-        server_type = u.Tests.assert_success(result)
+        server_type = tests.u.Tests.assert_success(result)
 
-        tm.that(server_type, eq=c.Tests.RFC)
+        tests.tm.that(server_type, eq=c.Tests.RFC)
 
     @staticmethod
     def test_resolve_effective_server_type_missing_file_falls_back_to_rfc(
@@ -200,6 +201,6 @@ class TestsFlextLdifDetectorService:
         missing = tmp_path / c.Tests.DETECTOR_MISSING_PATH_NAME
 
         result = api.resolve_effective_server_type(ldif_path=missing)
-        server_type = u.Tests.assert_success(result)
+        server_type = tests.u.Tests.assert_success(result)
 
-        tm.that(server_type, eq=c.Tests.RFC)
+        tests.tm.that(server_type, eq=c.Tests.RFC)

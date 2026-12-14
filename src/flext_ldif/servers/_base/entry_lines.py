@@ -7,9 +7,15 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import base64
-from collections.abc import Mapping, MutableSequence
+from collections.abc import Mapping
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, p, u
+import flext_ldif
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
+
+    from flext_ldif import p
 
 
 class FlextLdifServersEntryLineEmitter:
@@ -31,7 +37,7 @@ class FlextLdifServersEntryLineEmitter:
         self._acl_original_format = acl_original_format
         self._effective_line_width = effective_line_width
         self._acl_attribute_names: set[str] = {
-            name.lower() for name in c.Ldif.DEFAULT_ACL_ATTRIBUTES
+            name.lower() for name in flext_ldif.c.Ldif.DEFAULT_ACL_ATTRIBUTES
         }
 
     @property
@@ -57,19 +63,22 @@ class FlextLdifServersEntryLineEmitter:
             attr_name.lower() if self._normalize_attribute_names else attr_name
         )
         effective_value = self._maybe_replace_acl_name(attr_name, value)
-        if value_origin == c.Ldif.ValueOrigin.BASE64 and raw_value:
+        if value_origin == flext_ldif.c.Ldif.ValueOrigin.BASE64 and raw_value:
             return f"{effective_name}:: {raw_value}"
         if (
-            value_origin in {c.Ldif.ValueOrigin.URL, c.Ldif.ValueOrigin.FILE}
+            value_origin
+            in {flext_ldif.c.Ldif.ValueOrigin.URL, flext_ldif.c.Ldif.ValueOrigin.FILE}
             and raw_value
         ):
             return f"{effective_name}:< {raw_value}"
-        should_encode = effective_name.lower() in c.Ldif.BINARY_ATTRIBUTE_NAMES
-        if should_encode or u.Ldif.needs_base64_encoding(effective_value):
+        should_encode = (
+            effective_name.lower() in flext_ldif.c.Ldif.BINARY_ATTRIBUTE_NAMES
+        )
+        if should_encode or flext_ldif.u.Ldif.needs_base64_encoding(effective_value):
             encoded = base64.b64encode(
                 effective_value.encode(
-                    c.Ldif.DEFAULT_ENCODING,
-                    c.Ldif.LOSSLESS_BYTES_ERRORS,
+                    flext_ldif.c.Ldif.DEFAULT_ENCODING,
+                    flext_ldif.c.Ldif.LOSSLESS_BYTES_ERRORS,
                 ),
             ).decode("ascii")
             return f"{effective_name}:: {encoded}"
@@ -88,12 +97,12 @@ class FlextLdifServersEntryLineEmitter:
             line += " true" if control.criticality else " false"
         if control.control_value is None:
             return line
-        if control.control_value_origin == c.Ldif.ValueOrigin.BASE64:
+        if control.control_value_origin == flext_ldif.c.Ldif.ValueOrigin.BASE64:
             encoded_value = control.raw_value or control.control_value
             return f"{line}:: {encoded_value}"
         if control.control_value_origin in {
-            c.Ldif.ValueOrigin.URL,
-            c.Ldif.ValueOrigin.FILE,
+            flext_ldif.c.Ldif.ValueOrigin.URL,
+            flext_ldif.c.Ldif.ValueOrigin.FILE,
         }:
             url_value = control.raw_value or control.control_value
             return f"{line}:< {url_value}"
@@ -133,9 +142,11 @@ class FlextLdifServersEntryLineEmitter:
     ) -> None:
         """Append one attribute line; ACL lines fold only at their ACI layout."""
         if attr_name.lower() in self._acl_attribute_names:
-            output_lines.extend(u.Ldif.fold_aci_layout(line))
+            output_lines.extend(flext_ldif.u.Ldif.fold_aci_layout(line))
             return
-        output_lines.extend(u.Ldif.fold_line(line, width=self._effective_line_width))
+        output_lines.extend(
+            flext_ldif.u.Ldif.fold_line(line, width=self._effective_line_width)
+        )
 
     def _maybe_replace_acl_name(self, attr_name: str, value: str) -> str:
         """Replace the acl name with the preserved original ACL format text.
@@ -149,7 +160,7 @@ class FlextLdifServersEntryLineEmitter:
         if attr_name.lower() != "aci" or not self._acl_original_format:
             return value
         safe_acl_name = self._acl_original_format.replace('"', "'")
-        replaced_acl_name: str = c.Ldif.compile_pattern(
+        replaced_acl_name: str = flext_ldif.c.Ldif.compile_pattern(
             r'acl\\s+"[^"]*"',
             ignorecase=False,
         ).sub(f'acl "{safe_acl_name}"', value, count=1)

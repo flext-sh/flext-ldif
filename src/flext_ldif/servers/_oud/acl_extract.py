@@ -11,7 +11,8 @@ from __future__ import annotations
 
 from collections.abc import MutableSequence
 
-from flext_ldif import c, m, p, t, u
+import flext_ldif
+from flext_ldif import p, t, u
 
 
 class FlextLdifServersOudAclExtract:
@@ -42,8 +43,8 @@ class FlextLdifServersOudAclExtract:
             return entry_data
         existing_metadata = entry_data.metadata
         if existing_metadata is None:
-            existing_metadata = m.Ldif.ServerMetadata(
-                server_type=c.Ldif.ServerTypes.OUD,
+            existing_metadata = flext_ldif.m.Ldif.ServerMetadata(
+                server_type=flext_ldif.c.Ldif.ServerTypes.OUD,
             )
         updated_metadata = (
             FlextLdifServersOudAclExtract.update_metadata_with_commented_acls(
@@ -140,7 +141,9 @@ class FlextLdifServersOudAclExtract:
             dict(metadata_typed.extensions) if metadata_typed.extensions else {}
         )
         hidden_attribute_names: set[str] = set()
-        hidden_attrs_raw = current_extensions.get(c.Ldif.HIDDEN_ATTRIBUTES, [])
+        hidden_attrs_raw = current_extensions.get(
+            flext_ldif.c.Ldif.HIDDEN_ATTRIBUTES, []
+        )
         if isinstance(hidden_attrs_raw, (list, tuple, frozenset, set)):
             hidden_attribute_names = {str(item).lower() for item in hidden_attrs_raw}
         if metadata_typed.write_options is not None:
@@ -149,29 +152,29 @@ class FlextLdifServersOudAclExtract:
             )
             if metadata_typed.write_options.base_dn is not None:
                 current_extensions.setdefault(
-                    c.Ldif.BASE_DN,
+                    flext_ldif.c.Ldif.BASE_DN,
                     metadata_typed.write_options.base_dn,
                 )
         hidden_attribute_names.update(attr.lower() for attr in hidden_attrs)
         if hidden_attribute_names:
-            current_extensions[c.Ldif.HIDDEN_ATTRIBUTES] = (
+            current_extensions[flext_ldif.c.Ldif.HIDDEN_ATTRIBUTES] = (
                 u.Cli.JSON_VALUE_ADAPTER.validate_python(sorted(hidden_attribute_names))
             )
         if commented_acl_values:
             converted_attrs_list: MutableSequence[str] = list(
                 commented_acl_values.keys(),
             )
-            current_extensions[c.Ldif.CONVERTED_ATTRIBUTES] = (
+            current_extensions[flext_ldif.c.Ldif.CONVERTED_ATTRIBUTES] = (
                 u.Cli.JSON_VALUE_ADAPTER.validate_python(converted_attrs_list)
             )
-            current_extensions[c.Ldif.COMMENTED_ATTRIBUTE_VALUES] = (
+            current_extensions[flext_ldif.c.Ldif.COMMENTED_ATTRIBUTE_VALUES] = (
                 u.Ldif.dump_json_payload({
                     comment_key: u.Cli.JSON_VALUE_ADAPTER.validate_python(comment_value)
                     for comment_key, comment_value in commented_acl_values.items()
                 })
             )
         commented_attrs_raw = current_extensions.get(
-            c.Ldif.ACL_COMMENTED_ATTRIBUTES,
+            flext_ldif.c.Ldif.ACL_COMMENTED_ATTRIBUTES,
             [],
         )
         commented_attrs: MutableSequence[str] = (
@@ -183,7 +186,7 @@ class FlextLdifServersOudAclExtract:
             if acl_attr in acl_attribute_names and acl_attr not in commented_attrs:
                 commented_attrs.append(acl_attr)
         if commented_attrs:
-            current_extensions[c.Ldif.ACL_COMMENTED_ATTRIBUTES] = (
+            current_extensions[flext_ldif.c.Ldif.ACL_COMMENTED_ATTRIBUTES] = (
                 u.Cli.JSON_VALUE_ADAPTER.validate_python(commented_attrs)
             )
         return metadata_typed.model_copy(update={"extensions": current_extensions})

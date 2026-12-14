@@ -13,13 +13,17 @@ from __future__ import annotations
 
 import re
 import struct
-from collections.abc import Mapping, Sequence
 from types import MappingProxyType
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
 from flext_cli import c
 
 from flext_ldif._constants import FlextLdifConstantsBaseParts
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+    from typing import ClassVar
+
 
 FlextLdifConstantsAclConvertOud = (
     FlextLdifConstantsBaseParts.FlextLdifConstantsAclConvertOud

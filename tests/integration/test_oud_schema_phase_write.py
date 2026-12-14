@@ -15,7 +15,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, m, p, tm
+from typing import TYPE_CHECKING
+
+import tests
+from tests import m
+
+if TYPE_CHECKING:
+    from tests import p
+
 
 _QUOTED_SCHEMA_SOURCE = (
     "dn: cn=schema\n"
@@ -82,14 +89,14 @@ def _write_oud_phase(api: p.Ldif.LdifClient, parsed: p.Ldif.ParseResponse) -> st
         The resulting ``str``.
 
     """
-    written = tm.ok(
+    written = tests.tm.ok(
         api.write(
             list(parsed.entries),
-            server_type=c.Ldif.ServerTypes.OUD,
+            server_type=tests.c.Ldif.ServerTypes.OUD,
             format_options=_PHASE_MODIFY_FORMAT_OPTIONS,
         ),
     )
-    return tm.not_none(written.content)
+    return tests.tm.not_none(written.content)
 
 
 class TestsFlextLdifOudSchemaPhaseWrite:
@@ -100,8 +107,10 @@ class TestsFlextLdifOudSchemaPhaseWrite:
         api: p.Ldif.LdifClient,
     ) -> None:
         """Cross-server schema definitions must lose quoted SYNTAX OIDs."""
-        parsed = tm.ok(
-            api.parse_ldif(_QUOTED_SCHEMA_SOURCE, server_type=c.Ldif.ServerTypes.OID),
+        parsed = tests.tm.ok(
+            api.parse_ldif(
+                _QUOTED_SCHEMA_SOURCE, server_type=tests.c.Ldif.ServerTypes.OID
+            ),
         )
 
         logical_lines = _active_logical_lines(_write_oud_phase(api, parsed))
@@ -110,28 +119,30 @@ class TestsFlextLdifOudSchemaPhaseWrite:
             for line in logical_lines
             if line.startswith(("attributetypes:", "objectclasses:"))
         ]
-        tm.ok(bool(schema_lines), msg="phase write must emit schema definitions")
+        tests.tm.ok(bool(schema_lines), msg="phase write must emit schema definitions")
         quoted = [line for line in schema_lines if "SYNTAX '" in line]
         if quoted:
             msg = (
                 f"OUD rejects quoted SYNTAX OIDs (invalidAttributeSyntax); got {quoted}"
             )
-            tm.reject(msg)
-        tm.that(logical_lines, has=_OUD_QUOTED_OBJECTCLASS_DEFINITION)
+            tests.tm.reject(msg)
+        tests.tm.that(logical_lines, has=_OUD_QUOTED_OBJECTCLASS_DEFINITION)
 
     @staticmethod
     def test_oud_phase_write_roundtrip_keeps_definitions_stable(
         api: p.Ldif.LdifClient,
     ) -> None:
         """parse→write→parse→write must not drift or re-quote definitions."""
-        parsed = tm.ok(
-            api.parse_ldif(_QUOTED_SCHEMA_SOURCE, server_type=c.Ldif.ServerTypes.OID),
+        parsed = tests.tm.ok(
+            api.parse_ldif(
+                _QUOTED_SCHEMA_SOURCE, server_type=tests.c.Ldif.ServerTypes.OID
+            ),
         )
         first = _write_oud_phase(api, parsed)
-        reparsed = tm.ok(
-            api.parse_ldif(first, server_type=c.Ldif.ServerTypes.OUD),
+        reparsed = tests.tm.ok(
+            api.parse_ldif(first, server_type=tests.c.Ldif.ServerTypes.OUD),
         )
-        tm.that(len(reparsed.entries), eq=len(parsed.entries))
+        tests.tm.that(len(reparsed.entries), eq=len(parsed.entries))
 
         second = _write_oud_phase(api, reparsed)
 
@@ -145,27 +156,31 @@ class TestsFlextLdifOudSchemaPhaseWrite:
             for line in _active_logical_lines(second)
             if line.startswith(("attributetypes:", "objectclasses:"))
         ]
-        tm.that(second_values, eq=first_values)
-        tm.that([line for line in second_values if "SYNTAX '" in line], empty=True)
+        tests.tm.that(second_values, eq=first_values)
+        tests.tm.that(
+            [line for line in second_values if "SYNTAX '" in line], empty=True
+        )
 
     @staticmethod
     def test_oud_phase_write_preserves_oud_canonical_definitions(
         api: p.Ldif.LdifClient,
     ) -> None:
         """Same-server writes keep OUD-canonical definitions unchanged."""
-        parsed = tm.ok(
+        parsed = tests.tm.ok(
             api.parse_ldif(
                 _OUD_CANONICAL_SCHEMA_SOURCE,
-                server_type=c.Ldif.ServerTypes.OUD,
+                server_type=tests.c.Ldif.ServerTypes.OUD,
             ),
         )
 
         logical_lines = _active_logical_lines(_write_oud_phase(api, parsed))
-        tm.ok(
+        tests.tm.ok(
             any(
                 line.startswith("attributetypes: ( 99.99.99.2 NAME 'matricula'")
                 and "SYNTAX 1.3.6.1.4.1.1466.115.121.1.15" in line
                 for line in logical_lines
             )
         )
-        tm.that([line for line in logical_lines if "SYNTAX '" in line], empty=True)
+        tests.tm.that(
+            [line for line in logical_lines if "SYNTAX '" in line], empty=True
+        )

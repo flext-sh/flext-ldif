@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from flext_ldif import c, m, p, r, u
+import flext_ldif
+from flext_ldif import p
 from flext_ldif.services import FlextLdifDetectorScoring
 
 if TYPE_CHECKING:
@@ -30,21 +31,23 @@ class FlextLdifDetector(FlextLdifDetectorScoring):
             The resulting ``p.Result[p.Ldif.ServerDetectionResult]``.
 
         """
-        max_lines = max_lines or u.Ldif.resolve_server_detection_default_max_lines()
+        max_lines = (
+            max_lines or flext_ldif.u.Ldif.resolve_server_detection_default_max_lines()
+        )
         if ldif_content is None:
             if ldif_path is None:
-                return r[p.Ldif.ServerDetectionResult].fail_op(
+                return flext_ldif.r[p.Ldif.ServerDetectionResult].fail_op(
                     "detect server type",
                     "Either ldif_path or ldif_content must be provided",
                 )
             if not ldif_path.exists():
-                return r[p.Ldif.ServerDetectionResult].fail_op(
+                return flext_ldif.r[p.Ldif.ServerDetectionResult].fail_op(
                     "read detection source",
                     f"LDIF file not found: {ldif_path}",
                 )
-            read = u.Cli.files_read_text(ldif_path)
+            read = flext_ldif.u.Cli.files_read_text(ldif_path)
             if read.failure:
-                return r[p.Ldif.ServerDetectionResult].fail_op(
+                return flext_ldif.r[p.Ldif.ServerDetectionResult].fail_op(
                     "read detection source",
                     read.error,
                 )
@@ -56,15 +59,15 @@ class FlextLdifDetector(FlextLdifDetectorScoring):
         scores_dict = self._calculate_scores(content_sample)
         detected_type_raw, confidence = self._determine_server_type(scores_dict)
         patterns_found = self._extract_patterns(content_sample)
-        detected_type = u.Ldif.normalize_server_type(detected_type_raw)
-        scores_model = m.Ldif.DynamicCounts(root=scores_dict)
-        detection_result = m.Ldif.ServerDetectionResult.model_validate({
+        detected_type = flext_ldif.u.Ldif.normalize_server_type(detected_type_raw)
+        scores_model = flext_ldif.m.Ldif.DynamicCounts(root=scores_dict)
+        detection_result = flext_ldif.m.Ldif.ServerDetectionResult.model_validate({
             "detected_server_type": detected_type,
             "confidence": confidence,
             "scores": scores_model,
             "patterns_found": patterns_found,
         })
-        return r[p.Ldif.ServerDetectionResult].ok(detection_result)
+        return flext_ldif.r[p.Ldif.ServerDetectionResult].ok(detection_result)
 
     def resolve_effective_server_type(
         self,
@@ -83,8 +86,8 @@ class FlextLdifDetector(FlextLdifDetectorScoring):
                 ldif_content=ldif_content,
             )
             if detection_result.success:
-                return r[str].ok(detection_result.value.detected_server_type)
-        return r[str].ok(c.Ldif.ServerTypes.RFC.value)
+                return flext_ldif.r[str].ok(detection_result.value.detected_server_type)
+        return flext_ldif.r[str].ok(flext_ldif.c.Ldif.ServerTypes.RFC.value)
 
 
 __all__: list[str] = ["FlextLdifDetector"]

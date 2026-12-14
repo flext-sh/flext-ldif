@@ -7,16 +7,14 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableSequence, Sequence
-from os import PathLike
 from pathlib import Path
-from typing import override
+from typing import TYPE_CHECKING, override
 
-from flext_ldif import c, m, p, r, s, u
-from flext_ldif.services import (
-    FlextLdifParser,
-    FlextLdifProcessingPipeline,
-    FlextLdifWriter,
-)
+import flext_ldif
+from flext_ldif import m, p, s, services
+
+if TYPE_CHECKING:
+    from os import PathLike
 
 
 class FlextLdifMigrationPipeline(
@@ -38,18 +36,24 @@ class FlextLdifMigrationPipeline(
         """
         in_dir = self.input_dir
         if in_dir is None:
-            return r[p.Ldif.MigrationPipelineResult].fail("No input_dir specified")
+            return flext_ldif.r[p.Ldif.MigrationPipelineResult].fail(
+                "No input_dir specified"
+            )
         if self.output_dir is None:
-            return r[p.Ldif.MigrationPipelineResult].fail("No output_dir specified")
+            return flext_ldif.r[p.Ldif.MigrationPipelineResult].fail(
+                "No output_dir specified"
+            )
         if not in_dir.exists():
-            return r[p.Ldif.MigrationPipelineResult].fail(
+            return flext_ldif.r[p.Ldif.MigrationPipelineResult].fail(
                 f"Input directory not found: {in_dir}",
             )
         try:
             return self._collect_directory_outcomes(in_dir)
-        except c.Ldif.EXC_LDIF_PARSE as exc:
+        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as exc:
             self.logger.exception("Migration pipeline failed", error=str(exc))
-            return r[p.Ldif.MigrationPipelineResult].fail_op("Migration pipeline", exc)
+            return flext_ldif.r[p.Ldif.MigrationPipelineResult].fail_op(
+                "Migration pipeline", exc
+            )
 
     def _collect_directory_outcomes(
         self,
@@ -69,13 +73,13 @@ class FlextLdifMigrationPipeline(
         for input_file in in_dir.glob("*.ldif"):
             result = self.migrate_file(input_file)
             if result.failure:
-                return r[p.Ldif.MigrationPipelineResult].from_failure(result)
+                return flext_ldif.r[p.Ldif.MigrationPipelineResult].from_failure(result)
             outcome = result.value
             total_processed += outcome.stats.total_entries
             total_migrated += outcome.stats.processed_entries
             all_entries.extend(outcome.entries)
             output_files.extend(outcome.output_files)
-        return r[p.Ldif.MigrationPipelineResult].ok(
+        return flext_ldif.r[p.Ldif.MigrationPipelineResult].ok(
             m.Ldif.MigrationPipelineResult.model_validate({
                 "entries": all_entries,
                 "output_files": output_files,
@@ -104,7 +108,7 @@ class FlextLdifMigrationPipeline(
                 target_server=self.target_server_type,
                 base_dn=self.base_dn,
             )
-            pipeline = FlextLdifProcessingPipeline.model_validate({
+            pipeline = services.FlextLdifProcessingPipeline.model_validate({
                 "transform_config": configuration,
                 "entries_input": entries,
                 "registry": self.registry,
@@ -112,16 +116,16 @@ class FlextLdifMigrationPipeline(
             })
             result = pipeline.execute()
             if result.failure:
-                return r[Sequence[p.Ldif.Entry]].from_failure(result)
-            return r[Sequence[p.Ldif.Entry]].ok(result.value)
-        except c.Ldif.EXC_LDIF_PARSE as exc:
+                return flext_ldif.r[Sequence[p.Ldif.Entry]].from_failure(result)
+            return flext_ldif.r[Sequence[p.Ldif.Entry]].ok(result.value)
+        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as exc:
             self.logger.exception(
                 "Migration failed",
                 source=str(self.source_server_type),
                 target=str(self.target_server_type),
                 error=str(exc),
             )
-            return r[Sequence[p.Ldif.Entry]].fail_op("Migration", exc)
+            return flext_ldif.r[Sequence[p.Ldif.Entry]].fail_op("Migration", exc)
 
     def migrate_file(
         self,
@@ -139,13 +143,15 @@ class FlextLdifMigrationPipeline(
         """
         try:
             return self._migrate_resolved_file(Path(input_file), output_file)
-        except c.Ldif.EXC_LDIF_PARSE as exc:
+        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as exc:
             self.logger.exception(
                 "File migration failed",
                 input_file=str(input_file),
                 error=str(exc),
             )
-            return r[p.Ldif.MigrationPipelineResult].fail_op("File migration", exc)
+            return flext_ldif.r[p.Ldif.MigrationPipelineResult].fail_op(
+                "File migration", exc
+            )
 
     def _migrate_resolved_file(
         self,
@@ -161,18 +167,18 @@ class FlextLdifMigrationPipeline(
 
         """
         if not input_path.exists():
-            return r[p.Ldif.MigrationPipelineResult].fail(
+            return flext_ldif.r[p.Ldif.MigrationPipelineResult].fail(
                 f"Input file not found: {input_path}",
             )
         parsed = self._read_and_parse(input_path)
         if parsed.failure:
-            return r[p.Ldif.MigrationPipelineResult].from_failure(parsed)
+            return flext_ldif.r[p.Ldif.MigrationPipelineResult].from_failure(parsed)
         migrated = self.migrate_entries(parsed.value)
         if migrated.failure:
-            return r[p.Ldif.MigrationPipelineResult].from_failure(migrated)
+            return flext_ldif.r[p.Ldif.MigrationPipelineResult].from_failure(migrated)
         output_path = self._resolve_output_path(output_file, input_path)
         if output_path is None:
-            return r[p.Ldif.MigrationPipelineResult].fail(
+            return flext_ldif.r[p.Ldif.MigrationPipelineResult].fail(
                 "No output file or output_dir specified",
             )
         return self._write_outcome(parsed.value, migrated.value, output_path)
@@ -188,16 +194,16 @@ class FlextLdifMigrationPipeline(
             parsed entries or the propagated read and parse failure metadata.
 
         """
-        read = u.Cli.files_read_text(input_path)
+        read = flext_ldif.u.Cli.files_read_text(input_path)
         if read.failure:
-            return r[Sequence[p.Ldif.Entry]].from_failure(read)
-        parsed = FlextLdifParser(
+            return flext_ldif.r[Sequence[p.Ldif.Entry]].from_failure(read)
+        parsed = services.FlextLdifParser(
             registry=self.registry,
             runtime_settings=self.settings,
         ).parse_string(read.value, server_type=self.source_server_type)
         if parsed.failure:
-            return r[Sequence[p.Ldif.Entry]].from_failure(parsed)
-        return r[Sequence[p.Ldif.Entry]].ok(parsed.value.entries)
+            return flext_ldif.r[Sequence[p.Ldif.Entry]].from_failure(parsed)
+        return flext_ldif.r[Sequence[p.Ldif.Entry]].ok(parsed.value.entries)
 
     def _resolve_output_path(
         self,
@@ -233,7 +239,10 @@ class FlextLdifMigrationPipeline(
 
         """
         ordered = (
-            sorted(migrated, key=lambda entry: u.Ldif.hierarchy_key(entry.dn_str))
+            sorted(
+                migrated,
+                key=lambda entry: flext_ldif.u.Ldif.hierarchy_key(entry.dn_str),
+            )
             if self.sort_entries_hierarchically
             else migrated
         )
@@ -245,7 +254,7 @@ class FlextLdifMigrationPipeline(
                 processed_entries=len(migrated),
             ),
         })
-        written = FlextLdifWriter(
+        written = services.FlextLdifWriter(
             registry=self.registry,
             runtime_settings=self.settings,
         ).write_ldif_file(
@@ -255,8 +264,8 @@ class FlextLdifMigrationPipeline(
             format_options=self.format_options,
         )
         if written.failure:
-            return r[p.Ldif.MigrationPipelineResult].from_failure(written)
-        return r[p.Ldif.MigrationPipelineResult].ok(outcome)
+            return flext_ldif.r[p.Ldif.MigrationPipelineResult].from_failure(written)
+        return flext_ldif.r[p.Ldif.MigrationPipelineResult].ok(outcome)
 
 
 __all__: list[str] = ["FlextLdifMigrationPipeline"]

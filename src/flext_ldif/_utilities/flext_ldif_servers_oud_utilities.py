@@ -7,7 +7,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif import c, m, p
+import flext_ldif
+from flext_ldif import p
 
 
 class FlextLdifUtilitiesServersOud:
@@ -21,28 +22,30 @@ class FlextLdifUtilitiesServersOud:
             The resulting ``m.Ldif.AciParserConfig``.
 
         """
-        config: p.Ldif.AciParserConfig = m.Ldif.AciParserConfig.model_validate({
-            "server_type": c.Ldif.ServerTypes.OUD,
-            "aci_prefix": "aci:",
-            "version_acl_pattern": c.Ldif.ACL_VERSION_ACL_PATTERN,
-            "targetattr_pattern": c.Ldif.ACL_TARGETATTR_PATTERN,
-            "allow_deny_pattern": c.Ldif.ACL_ALLOW_DENY_PATTERN,
-            "bind_patterns": c.Ldif.ACL_BIND_PATTERNS,
-            "permission_map": dict(c.Ldif.ACL_PERMISSION_TOKEN_MAP),
-            "special_subjects": {},
-            "extra_patterns": {
-                "targetscope": c.Ldif.ACL_TARGETSCOPE_PATTERN,
-                "targattrfilters": c.Ldif.ACL_TARGATTRFILTERS_PATTERN,
-                "targetcontrol": c.Ldif.ACL_TARGETCONTROL_PATTERN,
-                "extop": c.Ldif.ACL_EXTOP_PATTERN,
-                "ip": c.Ldif.ACL_IP_PATTERN,
-                "dns": c.Ldif.ACL_DNS_PATTERN,
-                "dayofweek": c.Ldif.ACL_DAYOFWEEK_PATTERN,
-                "timeofday": c.Ldif.ACL_TIMEOFDAY_PATTERN,
-                "authmethod": c.Ldif.ACL_AUTHMETHOD_PATTERN,
-                "ssf": c.Ldif.ACL_SSF_PATTERN,
-            },
-        })
+        config: p.Ldif.AciParserConfig = (
+            flext_ldif.m.Ldif.AciParserConfig.model_validate({
+                "server_type": flext_ldif.c.Ldif.ServerTypes.OUD,
+                "aci_prefix": "aci:",
+                "version_acl_pattern": flext_ldif.c.Ldif.ACL_VERSION_ACL_PATTERN,
+                "targetattr_pattern": flext_ldif.c.Ldif.ACL_TARGETATTR_PATTERN,
+                "allow_deny_pattern": flext_ldif.c.Ldif.ACL_ALLOW_DENY_PATTERN,
+                "bind_patterns": flext_ldif.c.Ldif.ACL_BIND_PATTERNS,
+                "permission_map": dict(flext_ldif.c.Ldif.ACL_PERMISSION_TOKEN_MAP),
+                "special_subjects": {},
+                "extra_patterns": {
+                    "targetscope": flext_ldif.c.Ldif.ACL_TARGETSCOPE_PATTERN,
+                    "targattrfilters": flext_ldif.c.Ldif.ACL_TARGATTRFILTERS_PATTERN,
+                    "targetcontrol": flext_ldif.c.Ldif.ACL_TARGETCONTROL_PATTERN,
+                    "extop": flext_ldif.c.Ldif.ACL_EXTOP_PATTERN,
+                    "ip": flext_ldif.c.Ldif.ACL_IP_PATTERN,
+                    "dns": flext_ldif.c.Ldif.ACL_DNS_PATTERN,
+                    "dayofweek": flext_ldif.c.Ldif.ACL_DAYOFWEEK_PATTERN,
+                    "timeofday": flext_ldif.c.Ldif.ACL_TIMEOFDAY_PATTERN,
+                    "authmethod": flext_ldif.c.Ldif.ACL_AUTHMETHOD_PATTERN,
+                    "ssf": flext_ldif.c.Ldif.ACL_SSF_PATTERN,
+                },
+            })
+        )
         return config
 
 

@@ -6,7 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, m, p, tm
+import tests
+from tests import c, p
 
 
 class TestsFlextLdifOidMetadataRoundtrip:
@@ -27,29 +28,29 @@ class TestsFlextLdifOidMetadataRoundtrip:
             "objectClass: person\ncn: synthetic\nsn: Sample\n"
             f"{acl}\n"
         )
-        parsed = tm.ok(api.parse_ldif(source, server_type=c.Ldif.ServerTypes.OID))
+        parsed = tests.tm.ok(api.parse_ldif(source, server_type=c.Ldif.ServerTypes.OID))
         entry = parsed.entries[0]
-        metadata = tm.not_none(entry.metadata)
-        tm.that(metadata.server_type is c.Ldif.ServerTypes.OID, truth=True)
+        metadata = tests.tm.not_none(entry.metadata)
+        tests.tm.that(metadata.server_type is c.Ldif.ServerTypes.OID, truth=True)
         serialized = metadata.model_dump()
-        tm.that(serialized["server_type"] is c.Ldif.ServerTypes.OID, truth=True)
+        tests.tm.that(serialized["server_type"] is c.Ldif.ServerTypes.OID, truth=True)
 
-        written = tm.ok(
+        written = tests.tm.ok(
             api.write(
                 list(parsed.entries),
                 server_type=c.Ldif.ServerTypes.OUD,
-                format_options=m.Ldif.WriteFormatOptions(
+                format_options=tests.m.Ldif.WriteFormatOptions(
                     entry_category=c.Ldif.Categories.USERS,
                     comment_acl_in_non_acl_phases=comment_acl,
                     acl_attribute_names=frozenset({"aci", "orclaci"}),
                 ),
             ),
         )
-        content = tm.not_none(written.content)
-        tm.that(content, truth=True)
-        converted = tm.ok(
+        content = tests.tm.not_none(written.content)
+        tests.tm.that(content, truth=True)
+        converted = tests.tm.ok(
             api.parse_ldif(content, server_type=c.Ldif.ServerTypes.OUD),
         )
-        tm.that(len(converted.entries), eq=len(parsed.entries))
-        tm.that(converted.entries[0].dn_str, eq=entry.dn_str)
-        tm.that(converted.entries[0].attributes_dict["sn"], eq=["Sample"])
+        tests.tm.that(len(converted.entries), eq=len(parsed.entries))
+        tests.tm.that(converted.entries[0].dn_str, eq=entry.dn_str)
+        tests.tm.that(converted.entries[0].attributes_dict["sn"], eq=["Sample"])

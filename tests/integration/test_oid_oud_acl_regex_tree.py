@@ -10,9 +10,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
-from tests import tm, u
+import tests
+
+if TYPE_CHECKING:
+    from typing import ClassVar
+
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -35,10 +39,10 @@ class TestsFlextLdifOidOudAclRegexTree:
 
     def test_regex_tree_subject_is_granted_as_its_subtree(self, tmp_path: Path) -> None:
         """The written ACIs grant the subtree URL and never exclude the DN."""
-        written = tm.ok(u.Tests.migrate_oid_to_oud(tmp_path, self.INPUT))
+        written = tests.tm.ok(tests.u.Tests.migrate_oid_to_oud(tmp_path, self.INPUT))
 
-        tm.that(written, has=self.SUBTREE_USERDN)
-        tm.that(
+        tests.tm.that(written, has=self.SUBTREE_USERDN)
+        tests.tm.that(
             written,
             lacks='userdn!="ldap:///cn=Reports,cn=Products,dc=ctbc"',
         )

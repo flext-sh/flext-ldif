@@ -11,7 +11,8 @@ from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import FlextLdifModels, _utilities, c, p, r, t
+import flext_ldif
+from flext_ldif import FlextLdifModels, _utilities, c, p, t
 from flext_ldif._utilities import _schema
 
 if TYPE_CHECKING:
@@ -162,10 +163,10 @@ class FlextLdifUtilitiesSchemaParse:
         ) -> p.Result[FlextLdifModels.Ldif.SchemaAttribute]:
             callback_result = parse_callback(definition)
             if callback_result.failure:
-                return r[FlextLdifModels.Ldif.SchemaAttribute].from_failure(
+                return flext_ldif.r[FlextLdifModels.Ldif.SchemaAttribute].from_failure(
                     callback_result,
                 )
-            return r[FlextLdifModels.Ldif.SchemaAttribute].ok(
+            return flext_ldif.r[FlextLdifModels.Ldif.SchemaAttribute].ok(
                 FlextLdifModels.Ldif.SchemaAttribute.model_validate(
                     callback_result.value,
                 ),
@@ -202,10 +203,12 @@ class FlextLdifUtilitiesSchemaParse:
         ) -> p.Result[FlextLdifModels.Ldif.SchemaObjectClass]:
             callback_result = parse_callback(definition)
             if callback_result.failure:
-                return r[FlextLdifModels.Ldif.SchemaObjectClass].from_failure(
+                return flext_ldif.r[
+                    FlextLdifModels.Ldif.SchemaObjectClass
+                ].from_failure(
                     callback_result,
                 )
-            return r[FlextLdifModels.Ldif.SchemaObjectClass].ok(
+            return flext_ldif.r[FlextLdifModels.Ldif.SchemaObjectClass].ok(
                 FlextLdifModels.Ldif.SchemaObjectClass.model_validate(
                     callback_result.value,
                 ),
@@ -240,7 +243,9 @@ class FlextLdifUtilitiesSchemaParse:
             definition_label=c.Ldif.SchemaItemKind.ATTRIBUTE.value,
         )
         if basic_fields.failure:
-            return r[t.Ldif.MutableMetadataMapping].from_failure(basic_fields)
+            return flext_ldif.r[t.Ldif.MutableMetadataMapping].from_failure(
+                basic_fields
+            )
         oid, name, desc = basic_fields.value
         syntax, fields = FlextLdifUtilitiesSchemaParse._attribute_syntax_fields(
             attr_definition,
@@ -267,7 +272,7 @@ class FlextLdifUtilitiesSchemaParse:
             "syntax_validation": syntax_validation_converted,
         }
         parsed_dict = dict(u.Cli.JSON_MAPPING_ADAPTER.validate_python(payload))
-        return r[t.Ldif.MutableMetadataMapping].ok(parsed_dict)
+        return flext_ldif.r[t.Ldif.MutableMetadataMapping].ok(parsed_dict)
 
     @staticmethod
     def _attribute_syntax_fields(

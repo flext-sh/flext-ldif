@@ -12,12 +12,16 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import errno
-from collections.abc import MutableSequence
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import TYPE_CHECKING
 from uuid import uuid4
 
-from tests import c, ldif, m, p, tm, u
+import tests
+from tests import c, m, p, tm, u
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
 
 
 class TestsFlextLdifWriterService:
@@ -384,7 +388,7 @@ class TestsFlextLdifWriterService:
         """A real categorization filter must retain its reason through export."""
         base_dn = "dc=allowed,dc=invalid"
         entry = u.Tests.create_real_entry(dn="cn=outside,dc=other,dc=invalid")
-        categorizer = ldif.categorization(base_dn=base_dn)
+        categorizer = tests.ldif.categorization(base_dn=base_dn)
         categories = m.Ldif.FlexibleCategories.model_validate({
             "categories": {c.Ldif.Categories.USERS: [entry]},
         })

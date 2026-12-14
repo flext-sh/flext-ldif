@@ -16,7 +16,8 @@ from typing import Annotated, ClassVar
 
 from flext_core import m
 
-from flext_ldif import FlextLdifShared, c, t
+import flext_ldif
+from flext_ldif import c, t
 from flext_ldif._models import (
     FlextLdifModelsAclConvert,
     FlextLdifModelsDomainAttributes,
@@ -430,7 +431,7 @@ class FlextLdifModelsDomainMetadata:
             """
             if isinstance(value, c.Ldif.ServerTypes):
                 return value
-            return FlextLdifShared.normalize_server_type(value)
+            return flext_ldif.FlextLdifShared.normalize_server_type(value)
 
 
 __all__: list[str] = ["FlextLdifModelsDomainMetadata"]

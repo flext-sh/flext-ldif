@@ -6,9 +6,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Iterable, MutableSequence
+from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
-from tests import c, m, p, t, tm, u
+import tests
+from tests import c, p, t
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 
 class TestsFlextLdifModelsCollections:
@@ -16,7 +21,7 @@ class TestsFlextLdifModelsCollections:
 
     @staticmethod
     def _entry(cn_value: str) -> p.Ldif.Entry:
-        return u.Tests.create_real_entry(
+        return tests.u.Tests.create_real_entry(
             dn=c.Tests.ENTRIES_DN_VALID,
             attributes={
                 c.Tests.NAME_OBJECTCLASS: list(c.Tests.ENTRIES_OBJECTCLASS_PERSON),
@@ -33,43 +38,45 @@ class TestsFlextLdifModelsCollections:
             c.Ldif.Category.GROUPS.value: 2,
             c.Ldif.Category.SCHEMA.value: 0,
         }
-        counts = m.Ldif.DynamicCounts.model_validate(expected)
+        counts = tests.m.Ldif.DynamicCounts.model_validate(expected)
 
-        tm.that(len(counts), eq=3)
-        tm.that(c.Ldif.Category.USERS.value in counts)
-        tm.that(counts[c.Ldif.Category.USERS.value], eq=3)
-        tm.that(counts[c.Ldif.Category.GROUPS.value], eq=2)
-        tm.that(counts[c.Ldif.Category.SCHEMA.value], eq=0)
-        tm.that(counts.get(c.Ldif.Category.ACL.value, 9), eq=9)
-        tm.that(counts.items(), eq=expected.items())
-        tm.that(counts.model_dump(), eq=expected)
+        tests.tm.that(len(counts), eq=3)
+        tests.tm.that(c.Ldif.Category.USERS.value in counts)
+        tests.tm.that(counts[c.Ldif.Category.USERS.value], eq=3)
+        tests.tm.that(counts[c.Ldif.Category.GROUPS.value], eq=2)
+        tests.tm.that(counts[c.Ldif.Category.SCHEMA.value], eq=0)
+        tests.tm.that(counts.get(c.Ldif.Category.ACL.value, 9), eq=9)
+        tests.tm.that(counts.items(), eq=expected.items())
+        tests.tm.that(counts.model_dump(), eq=expected)
 
     @staticmethod
     @c.Tests.MARK.parametrize("value", [True, "2", 2.5, None])
     def test_dynamic_counts_rejects_non_integer_values(value: t.JsonValue) -> None:
         """Invalid counts fail at admission rather than becoming zero on reads."""
-        with u.Tests.raises(m.ValidationError):
-            m.Ldif.DynamicCounts.model_validate({c.Ldif.Category.USERS.value: value})
+        with tests.u.Tests.raises(tests.m.ValidationError):
+            tests.m.Ldif.DynamicCounts.model_validate({
+                c.Ldif.Category.USERS.value: value
+            })
 
     @staticmethod
     def test_dynamic_counts_missing_key_raises_key_error() -> None:
         """Test dynamic counts missing key raises key error."""
-        counts = m.Ldif.DynamicCounts()
+        counts = tests.m.Ldif.DynamicCounts()
 
-        with u.Tests.raises(KeyError, match="missing"):
+        with tests.u.Tests.raises(KeyError, match="missing"):
             _ = counts["missing"]
 
     @staticmethod
     def test_dynamic_counts_exposes_validated_counts_without_setters() -> None:
         """The constructor owns validated values consumed through mapping views."""
         expected_count = 4
-        counts = m.Ldif.DynamicCounts.model_validate({
+        counts = tests.m.Ldif.DynamicCounts.model_validate({
             c.Ldif.Category.REJECTED.value: expected_count
         })
 
-        tm.that(counts.get(c.Ldif.Category.REJECTED.value), eq=expected_count)
-        tm.that(counts[c.Ldif.Category.REJECTED.value], eq=expected_count)
-        tm.that(
+        tests.tm.that(counts.get(c.Ldif.Category.REJECTED.value), eq=expected_count)
+        tests.tm.that(counts[c.Ldif.Category.REJECTED.value], eq=expected_count)
+        tests.tm.that(
             counts.items(),
             eq={c.Ldif.Category.REJECTED.value: expected_count}.items(),
         )
@@ -77,78 +84,78 @@ class TestsFlextLdifModelsCollections:
         def contains_expected(values: Iterable[int]) -> bool:
             return expected_count in values
 
-        tm.that(counts.values(), where=contains_expected)
+        tests.tm.that(counts.values(), where=contains_expected)
 
     @staticmethod
     def test_schema_content_accepts_empty_sequences() -> None:
         """Test schema content accepts empty sequences."""
-        schema_content = m.Ldif.SchemaContent.model_validate({
+        schema_content = tests.m.Ldif.SchemaContent.model_validate({
             "attributes": [],
             "object_classes": [],
         })
 
-        tm.that(schema_content.attributes, eq=[])
-        tm.that(schema_content.object_classes, eq=[])
+        tests.tm.that(schema_content.attributes, eq=[])
+        tests.tm.that(schema_content.object_classes, eq=[])
 
     @staticmethod
     def test_flexible_categories_getitem_auto_initializes_bucket() -> None:
         """Test flexible categories getitem auto initializes bucket."""
-        categories = m.Ldif.FlexibleCategories()
+        categories = tests.m.Ldif.FlexibleCategories()
 
         users_entries = categories[c.Ldif.Category.USERS.value]
 
-        tm.that(users_entries, eq=[])
-        tm.ok(c.Ldif.Category.USERS.value in categories)
+        tests.tm.that(users_entries, eq=[])
+        tests.tm.ok(c.Ldif.Category.USERS.value in categories)
 
     def test_flexible_categories_setitem_copies_entries(self) -> None:
         """Test flexible categories setitem copies entries."""
-        categories = m.Ldif.FlexibleCategories()
+        categories = tests.m.Ldif.FlexibleCategories()
         original_entries: MutableSequence[p.Ldif.Entry] = [self._entry("alpha")]
 
         categories[c.Ldif.Category.USERS.value] = original_entries
         original_entries.append(self._entry("beta"))
 
         stored_entries = categories[c.Ldif.Category.USERS.value]
-        tm.that(len(stored_entries), eq=1)
-        tm.that(stored_entries[0].dn_str, eq=c.Tests.ENTRIES_DN_VALID)
+        tests.tm.that(len(stored_entries), eq=1)
+        tests.tm.that(stored_entries[0].dn_str, eq=c.Tests.ENTRIES_DN_VALID)
 
     def test_flexible_categories_add_entries_appends_to_existing_bucket(self) -> None:
         """Test flexible categories add entries appends to existing bucket."""
-        categories = m.Ldif.FlexibleCategories()
+        categories = tests.m.Ldif.FlexibleCategories()
 
         categories.add_entries(c.Ldif.Category.USERS.value, [self._entry("alpha")])
         categories.add_entries(c.Ldif.Category.USERS.value, [self._entry("beta")])
 
         stored_entries = categories.get(c.Ldif.Category.USERS.value)
-        tm.that(len(stored_entries), eq=2)
+        tests.tm.that(len(stored_entries), eq=2)
 
     def test_flexible_categories_exposes_mapping_views_and_hash_error(self) -> None:
         """Test flexible categories exposes mapping views and hash error."""
-        categories = m.Ldif.FlexibleCategories()
+        categories = tests.m.Ldif.FlexibleCategories()
         default_entries = [self._entry("fallback")]
 
         categories[c.Ldif.Category.GROUPS.value] = [self._entry("groups")]
 
-        tm.that(
+        tests.tm.that(
             categories.get(c.Ldif.Category.ACL.value, default_entries),
             eq=default_entries,
         )
-        tm.that(list(categories.keys()), eq=[c.Ldif.Category.GROUPS.value])
-        tm.that(len(list(categories.values())), eq=1)
-        tm.that(len(list(categories.items())), eq=1)
+        tests.tm.that(list(categories.keys()), eq=[c.Ldif.Category.GROUPS.value])
+        tests.tm.that(len(list(categories.values())), eq=1)
+        tests.tm.that(len(list(categories.items())), eq=1)
 
-        with u.Tests.raises(TypeError, match="unhashable"):
+        with tests.u.Tests.raises(TypeError, match="unhashable"):
             _ = hash(categories)
 
     @staticmethod
     def test_oid_acl_rule_models_carry_typed_subjects() -> None:
         """Test oid acl rule models carry typed subjects."""
-        subject = m.Ldif.OidAclSubject(
+        subject = tests.m.Ldif.OidAclSubject(
             subject_type="group",
             value="cn=admins,dc=ctbc",
             permissions=("add", "delete", "browse"),
         )
-        rule = m.Ldif.OidAclRule(
+        rule = tests.m.Ldif.OidAclRule(
             dn="dc=ctbc",
             acl_type="orclaci",
             target_type="entry",
@@ -156,25 +163,25 @@ class TestsFlextLdifModelsCollections:
             raw_line="orclaci: access to entry by group=...",
         )
 
-        tm.that(rule.acl_type, eq="orclaci")
-        tm.that(rule.target_type, eq="entry")
-        tm.that(rule.target_attrs, eq="*")
-        tm.ok(rule.target_filter is None)
-        tm.that(len(rule.subjects), eq=1)
-        tm.that(rule.subjects[0].subject_type, eq="group")
-        tm.that(rule.subjects[0].permissions, eq=("add", "delete", "browse"))
+        tests.tm.that(rule.acl_type, eq="orclaci")
+        tests.tm.that(rule.target_type, eq="entry")
+        tests.tm.that(rule.target_attrs, eq="*")
+        tests.tm.ok(rule.target_filter is None)
+        tests.tm.that(len(rule.subjects), eq=1)
+        tests.tm.that(rule.subjects[0].subject_type, eq="group")
+        tests.tm.that(rule.subjects[0].permissions, eq=("add", "delete", "browse"))
 
     @staticmethod
     def test_aci_statement_models_carry_typed_rights() -> None:
         """Test aci statement models carry typed rights."""
-        statement = m.Ldif.AciStatement(
+        statement = tests.m.Ldif.AciStatement(
             dn="dc=ctbc",
             effect="allow",
             rights=("read", "search", "add", "delete"),
-            attrs=m.Ldif.AclAttrSet(names=frozenset({"*"})),
+            attrs=tests.m.Ldif.AclAttrSet(names=frozenset({"*"})),
             targetscope="base",
-            bind=m.Ldif.AclBindRule(
-                include=m.Ldif.AclBindLeaf(
+            bind=tests.m.Ldif.AclBindRule(
+                include=tests.m.Ldif.AclBindLeaf(
                     kind="groupdn",
                     value="ldap:///cn=admins,dc=ctbc",
                     key="cn=admins,dc=ctbc",
@@ -187,7 +194,7 @@ class TestsFlextLdifModelsCollections:
             origin_level="orclaci",
         )
 
-        tm.that(statement.targetscope, eq="base")
-        tm.ok(statement.targetfilter is None)
-        tm.that(statement.rights, eq=("read", "search", "add", "delete"))
-        tm.that(statement.bind.include.kind, eq="groupdn")
+        tests.tm.that(statement.targetscope, eq="base")
+        tests.tm.ok(statement.targetfilter is None)
+        tests.tm.that(statement.rights, eq=("read", "search", "add", "delete"))
+        tests.tm.that(statement.bind.include.kind, eq="groupdn")

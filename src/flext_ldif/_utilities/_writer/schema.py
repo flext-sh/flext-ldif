@@ -6,9 +6,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, p
+import flext_ldif
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
+
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesWriterSchema:
@@ -23,7 +28,7 @@ class FlextLdifUtilitiesWriterSchema:
         if attr_data.single_value:
             parts.append("SINGLE-VALUE")
         collective = (
-            attr_data.metadata.extensions.get(c.Ldif.COLLECTIVE)
+            attr_data.metadata.extensions.get(flext_ldif.c.Ldif.COLLECTIVE)
             if attr_data.metadata is not None
             else False
         )

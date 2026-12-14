@@ -6,10 +6,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence
-from typing import Self
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, m, p, r, u
+import flext_ldif
+from flext_ldif import c, p
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
+    from typing import Self
 
 
 class FlextLdifServersBaseIo:
@@ -37,7 +41,7 @@ class FlextLdifServersBaseIo:
         """
         entry_server = getattr(self, "entry_server", None)
         if entry_server is None:
-            return r[p.Ldif.ParseResponse].fail("Entry server not available")
+            return flext_ldif.r[p.Ldif.ParseResponse].fail("Entry server not available")
         detected_server = getattr(self, "server_type", None)
         detected_server_type: c.Ldif.ServerTypes | None = None
         if isinstance(detected_server, c.Ldif.ServerTypes):
@@ -45,7 +49,7 @@ class FlextLdifServersBaseIo:
         elif isinstance(detected_server, str):
             try:
                 detected_server_type = c.Ldif.ServerTypes(
-                    u.Ldif.normalize_server_type(detected_server),
+                    flext_ldif.u.Ldif.normalize_server_type(detected_server),
                 )
             except ValueError:
                 detected_server_type = None
@@ -56,12 +60,12 @@ class FlextLdifServersBaseIo:
             for entry in parsed_entries:
                 if entry.metadata and detected_server_type is not None:
                     entry.metadata.original_server_type = detected_server_type
-            statistics = m.Ldif.Statistics(
+            statistics = flext_ldif.m.Ldif.Statistics(
                 total_entries=len(parsed_entries),
                 processed_entries=len(parsed_entries),
                 detected_server_type=detected_server_type,
             )
-            return m.Ldif.ParseResponse.model_validate({
+            return flext_ldif.m.Ldif.ParseResponse.model_validate({
                 "entries": parsed_entries,
                 "statistics": statistics,
                 "detected_server_type": detected_server_type,
@@ -85,7 +89,7 @@ class FlextLdifServersBaseIo:
         """
         entry_server = getattr(self, "entry_server", None)
         if not entry_server:
-            return r[str].fail("Entry server not available")
+            return flext_ldif.r[str].fail("Entry server not available")
         write_result: p.Result[str] = entry_server.write(entries, write_options).map(
             FlextLdifServersBaseIo._ensure_trailing_newline,
         )
@@ -105,12 +109,12 @@ class FlextLdifServersBaseIo:
         """
         parse_result = self.parse_ldif(ldif_text)
         if not parse_result.success:
-            return r[p.Ldif.Entry].from_failure(parse_result)
-        entries = u.Ldif.as_entries(parse_result.unwrap())
+            return flext_ldif.r[p.Ldif.Entry].from_failure(parse_result)
+        entries = flext_ldif.u.Ldif.as_entries(parse_result.unwrap())
         if not entries:
-            return r[p.Ldif.Entry].fail("No entries parsed")
+            return flext_ldif.r[p.Ldif.Entry].fail("No entries parsed")
         first_entry = entries[0]
-        return r[p.Ldif.Entry].ok(first_entry)
+        return flext_ldif.r[p.Ldif.Entry].ok(first_entry)
 
 
 __all__: list[str] = ["FlextLdifServersBaseIo"]

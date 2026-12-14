@@ -9,10 +9,14 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import base64
-from collections.abc import Sequence
-from typing import ClassVar
+from typing import TYPE_CHECKING
 
-from tests import c, ldif, m, tm
+import tests
+from tests import c
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from typing import ClassVar
 
 
 class TestsFlextLdifParseValueFidelity:
@@ -43,14 +47,14 @@ class TestsFlextLdifParseValueFidelity:
             The written ``description`` lines.
 
         """
-        entry = m.Ldif.Entry(
-            dn=m.Ldif.DN(value=TestsFlextLdifParseValueFidelity.DN),
-            attributes=m.Ldif.Attributes(
+        entry = tests.m.Ldif.Entry(
+            dn=tests.m.Ldif.DN(value=TestsFlextLdifParseValueFidelity.DN),
+            attributes=tests.m.Ldif.Attributes(
                 attributes={"objectClass": ["top"], "description": [value]},
             ),
         )
-        content = tm.not_none(
-            tm.ok(ldif().write([entry], server_type=server_type)).content,
+        content = tests.tm.not_none(
+            tests.tm.ok(tests.ldif().write([entry], server_type=server_type)).content,
         )
         return [line for line in content.split("\n") if line.startswith("description")]
 
@@ -62,8 +66,10 @@ class TestsFlextLdifParseValueFidelity:
             The record's ``description`` values.
 
         """
-        entry = tm.ok(ldif().parse_ldif(content, server_type=server_type)).entries[0]
-        return list(tm.not_none(entry.attributes).attributes["description"])
+        entry = tests.tm.ok(
+            tests.ldif().parse_ldif(content, server_type=server_type)
+        ).entries[0]
+        return list(tests.tm.not_none(entry.attributes).attributes["description"])
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -79,12 +85,14 @@ class TestsFlextLdifParseValueFidelity:
     ) -> None:
         """Both spellings' values are kept, in order, under one attribute."""
         content = f"dn: cn=a,dc=example\n{first}: top\n{second}: person\ncn: a\nCN: b\n"
-        entry = tm.ok(ldif().parse_ldif(content, server_type=server_type)).entries[0]
-        attributes = tm.not_none(entry.attributes).attributes
+        entry = tests.tm.ok(
+            tests.ldif().parse_ldif(content, server_type=server_type)
+        ).entries[0]
+        attributes = tests.tm.not_none(entry.attributes).attributes
         by_lower = {name.lower(): values for name, values in attributes.items()}
-        tm.that(len(attributes), eq=len(by_lower))
-        tm.that(by_lower["objectclass"], eq=["top", "person"])
-        tm.that(by_lower["cn"], eq=["a", "b"])
+        tests.tm.that(len(attributes), eq=len(by_lower))
+        tests.tm.that(by_lower["objectclass"], eq=["top", "person"])
+        tests.tm.that(by_lower["cn"], eq=["a", "b"])
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -93,12 +101,12 @@ class TestsFlextLdifParseValueFidelity:
     ) -> None:
         """A binary payload is never decoded with replacement characters."""
         cls = TestsFlextLdifParseValueFidelity
-        tm.that(base64.b64decode(cls.BINARY_B64), eq=cls.BINARY)
+        tests.tm.that(base64.b64decode(cls.BINARY_B64), eq=cls.BINARY)
         content = f"dn: {cls.DN}\nobjectClass: top\ndescription:: {cls.BINARY_B64}\n"
         value = cls.parsed_description(content, server_type)[0]
-        tm.that(value, lacks=cls.REPLACEMENT)
-        tm.that(cls.value_bytes(value), eq=cls.BINARY)
-        tm.that(
+        tests.tm.that(value, lacks=cls.REPLACEMENT)
+        tests.tm.that(cls.value_bytes(value), eq=cls.BINARY)
+        tests.tm.that(
             cls.written_lines(value, server_type),
             eq=[f"description:: {cls.BINARY_B64}"],
         )
@@ -119,9 +127,9 @@ class TestsFlextLdifParseValueFidelity:
             f"dn: {TestsFlextLdifParseValueFidelity.DN}\nobjectClass: top\n"
             f"description:: {payload}\n"
         )
-        error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
-        tm.that(error, has="line 3")
-        tm.that(error, has="base64")
+        error = tests.tm.fail(tests.ldif().parse_ldif(content, server_type=server_type))
+        tests.tm.that(error, has="line 3")
+        tests.tm.that(error, has="base64")
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -152,7 +160,7 @@ class TestsFlextLdifParseValueFidelity:
         """Only the FILL spaces after the colon are dropped from a plain value."""
         cls = TestsFlextLdifParseValueFidelity
         content = f"dn: {cls.DN}\nobjectClass: top\ndescription:{value_spec}\n"
-        tm.that(cls.parsed_description(content, server_type), eq=[expected])
+        tests.tm.that(cls.parsed_description(content, server_type), eq=[expected])
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -174,7 +182,7 @@ class TestsFlextLdifParseValueFidelity:
         cls = TestsFlextLdifParseValueFidelity
         lines = cls.written_lines(value, server_type)
         content = f"dn: {cls.DN}\nobjectClass: top\n" + "\n".join(lines) + "\n"
-        tm.that(cls.parsed_description(content, server_type), eq=[value])
+        tests.tm.that(cls.parsed_description(content, server_type), eq=[value])
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -184,7 +192,7 @@ class TestsFlextLdifParseValueFidelity:
         content = (
             f"dn: {cls.DN}\r\nobjectClass: top\r\ndescription: abc\r\n def\r\n\r\n"
         )
-        tm.that(cls.parsed_description(content, server_type), eq=["abcdef"])
+        tests.tm.that(cls.parsed_description(content, server_type), eq=["abcdef"])
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -204,8 +212,10 @@ class TestsFlextLdifParseValueFidelity:
             f"dn: {TestsFlextLdifParseValueFidelity.DN}\nchangetype: modrdn\n"
             f"newrdn: cn=b\ndeleteoldrdn: {flag}\n"
         )
-        entry = tm.ok(ldif().parse_ldif(content, server_type=server_type)).entries[0]
-        tm.that(entry.deleteoldrdn, eq=expected)
+        entry = tests.tm.ok(
+            tests.ldif().parse_ldif(content, server_type=server_type)
+        ).entries[0]
+        tests.tm.that(entry.deleteoldrdn, eq=expected)
 
     @staticmethod
     @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
@@ -213,7 +223,7 @@ class TestsFlextLdifParseValueFidelity:
     def test_edge_tab_is_written_base64(server_type: str, value: str) -> None:
         """A TAB at a value edge is never left to a reader's whitespace rules."""
         encoded = base64.b64encode(value.encode()).decode("ascii")
-        tm.that(
+        tests.tm.that(
             TestsFlextLdifParseValueFidelity.written_lines(value, server_type),
             eq=[f"description:: {encoded}"],
         )

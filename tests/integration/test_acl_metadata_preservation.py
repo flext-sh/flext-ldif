@@ -12,7 +12,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, ldif, p, t, tm, u
+from typing import TYPE_CHECKING
+
+import tests
+from tests import c, p, u
+
+if TYPE_CHECKING:
+    from tests import t
 
 
 class TestsFlextLdifAclMetadataPreservation:
@@ -27,7 +33,7 @@ class TestsFlextLdifAclMetadataPreservation:
             The resulting ``p.Ldif.LdifClient``.
 
         """
-        return ldif()
+        return tests.ldif()
 
     @staticmethod
     def _extensions(entry: p.Ldif.Entry) -> t.JsonMapping:
@@ -37,7 +43,7 @@ class TestsFlextLdifAclMetadataPreservation:
             The resulting ``t.JsonMapping``.
 
         """
-        metadata = tm.not_none(entry.metadata)
+        metadata = tests.tm.not_none(entry.metadata)
         return metadata.extensions
 
     @staticmethod
@@ -53,10 +59,10 @@ class TestsFlextLdifAclMetadataPreservation:
 
         """
         result = api.parse_ldif(ldif_text, server_type=server_type)
-        tm.ok(result)
+        tests.tm.ok(result)
         response: p.Ldif.ParseResponse = result.unwrap()
         entries = response.entries
-        tm.that(len(entries), eq=1)
+        tests.tm.that(len(entries), eq=1)
         entry: p.Ldif.Entry = entries[0]
         return entry
 
@@ -115,7 +121,7 @@ class TestsFlextLdifAclMetadataPreservation:
             "cn: test\n"
         )
         entry = self._parse_single(api, ldif_text, c.Tests.OID)
-        tm.that(self._extensions(entry).get(extension_key), eq=expected)
+        tests.tm.that(self._extensions(entry).get(extension_key), eq=expected)
 
     def test_oid_all_features_preserved_together(self, api: p.Ldif.LdifClient) -> None:
         """A single OID ACL carrying every feature preserves them all at once."""
@@ -129,14 +135,14 @@ class TestsFlextLdifAclMetadataPreservation:
             "cn: test\n"
         )
         extensions = self._extensions(self._parse_single(api, ldif_text, c.Tests.OID))
-        tm.that(extensions.get(c.Ldif.ACL_BINDMODE), eq="Simple")
-        tm.that(extensions.get(c.Ldif.ACL_DENY_GROUP_OVERRIDE), eq=True, is_=bool)
-        tm.that(extensions.get(c.Ldif.ACL_APPEND_TO_ALL), eq=True, is_=bool)
-        tm.that(
+        tests.tm.that(extensions.get(c.Ldif.ACL_BINDMODE), eq="Simple")
+        tests.tm.that(extensions.get(c.Ldif.ACL_DENY_GROUP_OVERRIDE), eq=True, is_=bool)
+        tests.tm.that(extensions.get(c.Ldif.ACL_APPEND_TO_ALL), eq=True, is_=bool)
+        tests.tm.that(
             extensions.get(c.Ldif.ACL_BIND_IP_FILTER),
             eq="orclipaddress=192.168.1.*",
         )
-        tm.that(
+        tests.tm.that(
             extensions.get(c.Ldif.ACL_CONSTRAIN_TO_ADDED_OBJECT),
             eq="objectclass=person",
         )
@@ -226,7 +232,7 @@ class TestsFlextLdifAclMetadataPreservation:
             "cn: test\n"
         )
         entry = self._parse_single(api, ldif_text, c.Tests.OUD)
-        tm.that(self._extensions(entry).get(extension_key), eq=expected)
+        tests.tm.that(self._extensions(entry).get(extension_key), eq=expected)
 
     def test_oud_all_features_preserved_together(self, api: p.Ldif.LdifClient) -> None:
         """A single OUD ACI carrying every feature preserves them all at once."""
@@ -243,18 +249,20 @@ class TestsFlextLdifAclMetadataPreservation:
             "cn: test\n"
         )
         extensions = self._extensions(self._parse_single(api, ldif_text, c.Tests.OUD))
-        tm.that(extensions.get(c.Ldif.ACL_TARGETATTR_FILTERS), eq="add=cn:(cn=admin)")
-        tm.that(
+        tests.tm.that(
+            extensions.get(c.Ldif.ACL_TARGETATTR_FILTERS), eq="add=cn:(cn=admin)"
+        )
+        tests.tm.that(
             extensions.get(c.Ldif.ACL_TARGET_CONTROL),
             eq="1.3.6.1.4.1.42.2.27.9.5.2",
         )
-        tm.that(extensions.get(c.Ldif.ACL_EXTOP), eq="1.3.6.1.4.1.26027.1.6.1")
-        tm.that(extensions.get(c.Ldif.ACL_BIND_IP_FILTER), eq="192.168.1.0/24")
-        tm.that(extensions.get(c.Ldif.ACL_BIND_DNS), eq="*.example.com")
-        tm.that(extensions.get(c.Ldif.ACL_BIND_DAYOFWEEK), eq="Mon,Tue,Wed")
-        tm.not_none(extensions.get(c.Ldif.ACL_BIND_TIMEOFDAY))
-        tm.that(extensions.get(c.Ldif.ACL_AUTHMETHOD), eq="ssl")
-        tm.not_none(extensions.get(c.Ldif.ACL_SSF))
+        tests.tm.that(extensions.get(c.Ldif.ACL_EXTOP), eq="1.3.6.1.4.1.26027.1.6.1")
+        tests.tm.that(extensions.get(c.Ldif.ACL_BIND_IP_FILTER), eq="192.168.1.0/24")
+        tests.tm.that(extensions.get(c.Ldif.ACL_BIND_DNS), eq="*.example.com")
+        tests.tm.that(extensions.get(c.Ldif.ACL_BIND_DAYOFWEEK), eq="Mon,Tue,Wed")
+        tests.tm.not_none(extensions.get(c.Ldif.ACL_BIND_TIMEOFDAY))
+        tests.tm.that(extensions.get(c.Ldif.ACL_AUTHMETHOD), eq="ssl")
+        tests.tm.not_none(extensions.get(c.Ldif.ACL_SSF))
 
     # -- Round-trip preservation (parse -> write -> parse) ----------------
 
@@ -270,13 +278,13 @@ class TestsFlextLdifAclMetadataPreservation:
         entry = self._parse_single(api, original, c.Tests.OID)
 
         write_result = api.write([entry], server_type=c.Tests.OID)
-        tm.ok(write_result)
-        written = tm.not_none(write_result.unwrap().content)
+        tests.tm.ok(write_result)
+        written = tests.tm.not_none(write_result.unwrap().content)
 
         reparsed = self._parse_single(api, written, c.Tests.OID)
         extensions = self._extensions(reparsed)
-        tm.that(extensions.get(c.Ldif.ACL_BINDMODE), eq="Simple")
-        tm.that(extensions.get(c.Ldif.ACL_DENY_GROUP_OVERRIDE), eq=True, is_=bool)
+        tests.tm.that(extensions.get(c.Ldif.ACL_BINDMODE), eq="Simple")
+        tests.tm.that(extensions.get(c.Ldif.ACL_DENY_GROUP_OVERRIDE), eq=True, is_=bool)
 
     def test_oud_aci_survives_round_trip(self, api: p.Ldif.LdifClient) -> None:
         """OUD ACI metadata is identical after a write/re-parse round-trip."""
@@ -291,10 +299,12 @@ class TestsFlextLdifAclMetadataPreservation:
         entry = self._parse_single(api, original, c.Tests.OUD)
 
         write_result = api.write([entry], server_type=c.Tests.OUD)
-        tm.ok(write_result)
-        written = tm.not_none(write_result.unwrap().content)
+        tests.tm.ok(write_result)
+        written = tests.tm.not_none(write_result.unwrap().content)
 
         reparsed = self._parse_single(api, written, c.Tests.OUD)
         extensions = self._extensions(reparsed)
-        tm.that(extensions.get(c.Ldif.ACL_TARGETATTR_FILTERS), eq="add=cn:(cn=admin)")
-        tm.that(extensions.get(c.Ldif.ACL_BIND_IP_FILTER), eq="192.168.1.0/24")
+        tests.tm.that(
+            extensions.get(c.Ldif.ACL_TARGETATTR_FILTERS), eq="add=cn:(cn=admin)"
+        )
+        tests.tm.that(extensions.get(c.Ldif.ACL_BIND_IP_FILTER), eq="192.168.1.0/24")

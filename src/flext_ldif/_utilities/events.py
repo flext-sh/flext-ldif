@@ -6,9 +6,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import FlextLdifModels, c, p, t
+import flext_ldif
+from flext_ldif import c, p, t
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
 
 
 class FlextLdifUtilitiesEvents:
@@ -126,7 +130,7 @@ class FlextLdifUtilitiesEvents:
             else 0.0
         )
         event: p.Ldif.ConversionEvent = (
-            FlextLdifModels.Ldif.ConversionEvent.model_validate({
+            flext_ldif.FlextLdifModels.Ldif.ConversionEvent.model_validate({
                 "event_type": "ldif.conversion",
                 "aggregate_id": aggregate_id,
                 "conversion_operation": settings.conversion_operation,
@@ -152,7 +156,7 @@ class FlextLdifUtilitiesEvents:
             The resulting ``FlextLdifModels.Ldif.DnEvent``.
 
         """
-        event: p.Ldif.DnEvent = FlextLdifModels.Ldif.DnEvent.model_validate({
+        event: p.Ldif.DnEvent = flext_ldif.FlextLdifModels.Ldif.DnEvent.model_validate({
             "event_type": "ldif.dn",
             "aggregate_id": settings.input_dn,
             "dn_operation": settings.dn_operation,

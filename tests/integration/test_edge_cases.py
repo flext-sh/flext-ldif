@@ -16,7 +16,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, ldif, p, tm, u
+import tests
+from tests import c, p, u
 
 _ZERO_WIDTH = "zero" + "\u200b" + "width" + "\u200b" + "spaces"
 
@@ -33,7 +34,7 @@ class TestsFlextLdifIntegrationEdgeCases:
             The resulting ``p.Ldif.LdifClient``.
 
         """
-        return ldif()
+        return tests.ldif()
 
     # -- Empty / minimal content -------------------------------------------
 
@@ -50,8 +51,8 @@ class TestsFlextLdifIntegrationEdgeCases:
         """Empty, whitespace-only, and comment-only input yield zero entries."""
         result = api.parse_ldif(content)
 
-        tm.ok(result)
-        tm.that(result.value.entries, eq=[])
+        tests.tm.ok(result)
+        tests.tm.that(result.value.entries, eq=[])
 
     @staticmethod
     def test_single_entry_with_only_dn_preserves_dn(
@@ -60,10 +61,10 @@ class TestsFlextLdifIntegrationEdgeCases:
         """A minimal DN-only entry yields exactly one entry with that DN."""
         result = api.parse_ldif("dn: cn=Single,dc=example,dc=com\n")
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entries = result.value.entries
-        tm.that(len(entries), eq=1)
-        tm.that(entries[0].dn_str.lower(), eq="cn=single,dc=example,dc=com")
+        tests.tm.that(len(entries), eq=1)
+        tests.tm.that(entries[0].dn_str.lower(), eq="cn=single,dc=example,dc=com")
 
     @staticmethod
     def test_single_entry_with_one_attribute_preserves_value(
@@ -72,10 +73,10 @@ class TestsFlextLdifIntegrationEdgeCases:
         """DN plus a single attribute round-trips the attribute value."""
         result = api.parse_ldif("dn: cn=OneAttr,dc=example,dc=com\ncn: OneAttr\n")
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entries = result.value.entries
-        tm.that(len(entries), eq=1)
-        tm.that(entries[0].attributes_dict["cn"], eq=["OneAttr"])
+        tests.tm.that(len(entries), eq=1)
+        tests.tm.that(entries[0].attributes_dict["cn"], eq=["OneAttr"])
 
     # -- Large / complex content -------------------------------------------
 
@@ -93,10 +94,10 @@ class TestsFlextLdifIntegrationEdgeCases:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entries = result.value.entries
-        tm.that(len(entries), eq=1)
-        tm.that(entries[0].attributes_dict["mail"], eq=expected)
+        tests.tm.that(len(entries), eq=1)
+        tests.tm.that(entries[0].attributes_dict["mail"], eq=expected)
 
     @staticmethod
     def test_entry_preserves_all_distinct_attribute_names(
@@ -112,9 +113,9 @@ class TestsFlextLdifIntegrationEdgeCases:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         attrs = result.value.entries[0].attributes_dict
-        tm.that(
+        tests.tm.that(
             set(attrs)
             >= {
                 "objectClass",
@@ -141,8 +142,10 @@ class TestsFlextLdifIntegrationEdgeCases:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
-        tm.that(result.value.entries[0].attributes_dict["description"], eq=[long_value])
+        tests.tm.ok(result)
+        tests.tm.that(
+            result.value.entries[0].attributes_dict["description"], eq=[long_value]
+        )
 
     @staticmethod
     def test_deeply_nested_dn_hierarchy_preserved(api: p.Ldif.LdifClient) -> None:
@@ -153,10 +156,10 @@ class TestsFlextLdifIntegrationEdgeCases:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entries = result.value.entries
-        tm.that(len(entries), eq=1)
-        tm.that(entries[0].dn_str.lower(), eq=full_dn.lower())
+        tests.tm.that(len(entries), eq=1)
+        tests.tm.that(entries[0].dn_str.lower(), eq=full_dn.lower())
 
     # -- Boundary values ----------------------------------------------------
 
@@ -165,10 +168,10 @@ class TestsFlextLdifIntegrationEdgeCases:
         """Single-character DN and attribute values are accepted and kept."""
         result = api.parse_ldif("dn: cn=A,dc=B\nobjectClass: X\ncn: A\nsn: B\n")
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entry = result.value.entries[0]
-        tm.that(entry.attributes_dict["cn"], eq=["A"])
-        tm.that(entry.attributes_dict["sn"], eq=["B"])
+        tests.tm.that(entry.attributes_dict["cn"], eq=["A"])
+        tests.tm.that(entry.attributes_dict["sn"], eq=["B"])
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -187,8 +190,8 @@ class TestsFlextLdifIntegrationEdgeCases:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
-        tm.that(result.value.entries[0].attributes_dict[attribute], eq=[value])
+        tests.tm.ok(result)
+        tests.tm.that(result.value.entries[0].attributes_dict[attribute], eq=[value])
 
     @staticmethod
     def test_many_rdn_components_preserved(api: p.Ldif.LdifClient) -> None:
@@ -199,18 +202,18 @@ class TestsFlextLdifIntegrationEdgeCases:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
-        tm.that(result.value.entries[0].dn_str.lower(), eq=full_dn.lower())
+        tests.tm.ok(result)
+        tests.tm.that(result.value.entries[0].dn_str.lower(), eq=full_dn.lower())
 
     @staticmethod
     def test_minimum_single_rdn_dn_parses(api: p.Ldif.LdifClient) -> None:
         """The shortest valid single-RDN DN parses to one preserved entry."""
         result = api.parse_ldif("dn: cn=MinDN\nobjectClass: top\ncn: MinDN\n")
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entries = result.value.entries
-        tm.that(len(entries), eq=1)
-        tm.that(entries[0].dn_str.lower(), eq="cn=mindn")
+        tests.tm.that(len(entries), eq=1)
+        tests.tm.that(entries[0].dn_str.lower(), eq="cn=mindn")
 
     # -- Unicode / encoding boundaries -------------------------------------
 
@@ -236,8 +239,8 @@ class TestsFlextLdifIntegrationEdgeCases:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
-        tm.that(result.value.entries[0].attributes_dict["description"], eq=[text])
+        tests.tm.ok(result)
+        tests.tm.that(result.value.entries[0].attributes_dict["description"], eq=[text])
 
     @staticmethod
     def test_base64_encoded_value_is_decoded(api: p.Ldif.LdifClient) -> None:
@@ -246,8 +249,10 @@ class TestsFlextLdifIntegrationEdgeCases:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
-        tm.that(result.value.entries[0].attributes_dict["description"], eq=["hello"])
+        tests.tm.ok(result)
+        tests.tm.that(
+            result.value.entries[0].attributes_dict["description"], eq=["hello"]
+        )
 
     # -- Roundtrip invariants ----------------------------------------------
 
@@ -255,14 +260,14 @@ class TestsFlextLdifIntegrationEdgeCases:
     def test_empty_roundtrip_produces_no_entries(api: p.Ldif.LdifClient) -> None:
         """Parsing empty input then writing yields empty/version-only output."""
         result = api.parse_ldif("")
-        tm.ok(result)
-        tm.that(result.value.entries, eq=[])
+        tests.tm.ok(result)
+        tests.tm.that(result.value.entries, eq=[])
 
         write_result = api.write(result.value.entries)
-        tm.ok(write_result)
+        tests.tm.ok(write_result)
         written = write_result.value.content
-        written = tm.not_none(written)
-        tm.that(written.strip() in {"", "version: 1"}, truth=True)
+        written = tests.tm.not_none(written)
+        tests.tm.that(written.strip() in {"", "version: 1"}, truth=True)
 
     @staticmethod
     def test_single_entry_roundtrip_preserves_dn_and_value(
@@ -270,19 +275,19 @@ class TestsFlextLdifIntegrationEdgeCases:
     ) -> None:
         """Parse -> write -> parse preserves the entry DN and attribute."""
         result = api.parse_ldif("dn: cn=Test,dc=example,dc=com\ncn: Test\n")
-        tm.ok(result)
+        tests.tm.ok(result)
 
         write_result = api.write(result.value.entries)
-        tm.ok(write_result)
+        tests.tm.ok(write_result)
         content = write_result.value.content
-        content = tm.not_none(content)
+        content = tests.tm.not_none(content)
 
         roundtrip = api.parse_ldif(content)
-        tm.ok(roundtrip)
+        tests.tm.ok(roundtrip)
         entries = roundtrip.value.entries
-        tm.that(len(entries), eq=1)
-        tm.that(entries[0].dn_str.lower(), eq="cn=test,dc=example,dc=com")
-        tm.that(entries[0].attributes_dict["cn"], eq=["Test"])
+        tests.tm.that(len(entries), eq=1)
+        tests.tm.that(entries[0].dn_str.lower(), eq="cn=test,dc=example,dc=com")
+        tests.tm.that(entries[0].attributes_dict["cn"], eq=["Test"])
 
     @staticmethod
     def test_many_entries_roundtrip_preserves_count_and_dns(
@@ -295,16 +300,16 @@ class TestsFlextLdifIntegrationEdgeCases:
             for i in range(100)
         )
         result = api.parse_ldif(source)
-        tm.ok(result)
+        tests.tm.ok(result)
         original_dns = [e.dn_str.lower() for e in result.value.entries]
-        tm.that(len(original_dns), eq=100)
+        tests.tm.that(len(original_dns), eq=100)
 
         write_result = api.write(result.value.entries)
-        tm.ok(write_result)
+        tests.tm.ok(write_result)
         content = write_result.value.content
-        content = tm.not_none(content)
+        content = tests.tm.not_none(content)
 
         roundtrip = api.parse_ldif(content)
-        tm.ok(roundtrip)
+        tests.tm.ok(roundtrip)
         roundtrip_dns = [e.dn_str.lower() for e in roundtrip.value.entries]
-        tm.that(roundtrip_dns, eq=original_dns)
+        tests.tm.that(roundtrip_dns, eq=original_dns)

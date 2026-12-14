@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tests import c, p, tm, u
+import tests
+from tests import c, p
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -25,9 +26,9 @@ def _assert_descriptor(
 ) -> None:
     """Assert one public descriptor check returns the expected verdict."""
     result = validate(name)
-    is_valid_result = u.Tests.assert_success(result)
+    is_valid_result = tests.u.Tests.assert_success(result)
 
-    tm.that(is_valid_result, eq=is_valid)
+    tests.tm.that(is_valid_result, eq=is_valid)
 
 
 class TestsFlextLdifValidationService:
@@ -95,12 +96,14 @@ class TestsFlextLdifValidationService:
         name: str,
     ) -> None:
         """Both public descriptor checks share one RFC 4512 verdict."""
-        attribute_verdict = u.Tests.assert_success(api.validate_attribute_name(name))
-        objectclass_verdict = u.Tests.assert_success(
+        attribute_verdict = tests.u.Tests.assert_success(
+            api.validate_attribute_name(name)
+        )
+        objectclass_verdict = tests.u.Tests.assert_success(
             api.validate_objectclass_name(name),
         )
 
-        tm.that(objectclass_verdict, eq=attribute_verdict)
+        tests.tm.that(objectclass_verdict, eq=attribute_verdict)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -112,7 +115,7 @@ class TestsFlextLdifValidationService:
         name: str,
     ) -> None:
         """Repeated validation of the same descriptor is stable."""
-        first = u.Tests.assert_success(api.validate_attribute_name(name))
-        second = u.Tests.assert_success(api.validate_attribute_name(name))
+        first = tests.u.Tests.assert_success(api.validate_attribute_name(name))
+        second = tests.u.Tests.assert_success(api.validate_attribute_name(name))
 
-        tm.that(second, eq=first)
+        tests.tm.that(second, eq=first)

@@ -7,9 +7,14 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableMapping, MutableSequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, m, p, r, t, u
+import flext_ldif
+from flext_ldif import c, m, p
 from flext_ldif.services import FlextLdifCategorizationFiltering
+
+if TYPE_CHECKING:
+    from flext_ldif import t
 
 
 class FlextLdifCategorization(FlextLdifCategorizationFiltering):
@@ -35,7 +40,7 @@ class FlextLdifCategorization(FlextLdifCategorizationFiltering):
                 rules=self.categorization_rules,
             )
             is_rejected = category == c.Ldif.Category.REJECTED
-            updated_entry = u.Ldif.update_entry_statistics(
+            updated_entry = flext_ldif.u.Ldif.update_entry_statistics(
                 entry,
                 category=category,
                 mark_rejected=(
@@ -64,7 +69,7 @@ class FlextLdifCategorization(FlextLdifCategorizationFiltering):
                     category=cat,
                     entries_count=len(cat_entries),
                 )
-        return r[p.Ldif.FlexibleCategories].ok(categories)
+        return flext_ldif.r[p.Ldif.FlexibleCategories].ok(categories)
 
     def categorize_entry(
         self,
@@ -91,7 +96,7 @@ class FlextLdifCategorization(FlextLdifCategorizationFiltering):
             )
         effective_server_type_raw = server_type or self.server_type
         try:
-            effective_server_type = u.Ldif.normalize_server_type(
+            effective_server_type = flext_ldif.u.Ldif.normalize_server_type(
                 effective_server_type_raw,
             )
         except c.EXC_TYPE_VALIDATION as e:
@@ -140,7 +145,7 @@ class FlextLdifCategorization(FlextLdifCategorizationFiltering):
             The resulting ``p.Result[MutableSequence[p.Ldif.Entry]]``.
 
         """
-        normalized_entries = u.Ldif.as_entries(entries)
+        normalized_entries = flext_ldif.u.Ldif.as_entries(entries)
 
         def validate_entry(entry: p.Ldif.Entry) -> p.Result[p.Ldif.Entry]:
             """Validate and normalize entry DN.
@@ -150,8 +155,8 @@ class FlextLdifCategorization(FlextLdifCategorizationFiltering):
 
             """
             dn_str = str(entry.dn) if entry.dn else ""
-            if not u.Ldif.validate_dn(dn_str):
-                rejected_entry = u.Ldif.update_entry_statistics(
+            if not flext_ldif.u.Ldif.validate_dn(dn_str):
+                rejected_entry = flext_ldif.u.Ldif.update_entry_statistics(
                     entry,
                     mark_rejected=(
                         c.Ldif.RejectionCategory.INVALID_DN.value,
@@ -165,11 +170,11 @@ class FlextLdifCategorization(FlextLdifCategorizationFiltering):
                     "Entry DN failed RFC 4514 validation",
                     entry_dn=dn_str,
                 )
-                return r[p.Ldif.Entry].fail_op("DN validation", dn_str[:80])
-            norm_result = u.Ldif.norm(dn_str)
+                return flext_ldif.r[p.Ldif.Entry].fail_op("DN validation", dn_str[:80])
+            norm_result = flext_ldif.u.Ldif.norm(dn_str)
             normalized_dn = norm_result.map_or(None)
             if normalized_dn is None:
-                rejected_entry = u.Ldif.update_entry_statistics(
+                rejected_entry = flext_ldif.u.Ldif.update_entry_statistics(
                     entry,
                     mark_rejected=(
                         c.Ldif.RejectionCategory.INVALID_DN.value,
@@ -182,12 +187,14 @@ class FlextLdifCategorization(FlextLdifCategorizationFiltering):
                 self.rejection_tracker[
                     c.Ldif.RejectionTrackerKey.INVALID_DN_RFC4514
                 ].append(m.Ldif.Entry.model_validate(rejected_entry))
-                return r[p.Ldif.Entry].fail_op(
+                return flext_ldif.r[p.Ldif.Entry].fail_op(
                     "DN normalization",
                     norm_result.error or c.Ldif.ERR_UNKNOWN,
                 )
             dn_obj = m.Ldif.DN(value=normalized_dn)
-            return r[p.Ldif.Entry].ok(entry.model_copy(update={"dn": dn_obj}))
+            return flext_ldif.r[p.Ldif.Entry].ok(
+                entry.model_copy(update={"dn": dn_obj})
+            )
 
         validated: MutableSequence[p.Ldif.Entry] = [
             validation_result.value
@@ -218,7 +225,7 @@ class FlextLdifCategorization(FlextLdifCategorizationFiltering):
                 sample_count=len(sample_rejected_dns),
                 rejected_dns_preview=", ".join(sample_rejected_dns),
             )
-        return r[MutableSequence[p.Ldif.Entry]].ok(validated)
+        return flext_ldif.r[MutableSequence[p.Ldif.Entry]].ok(validated)
 
 
 __all__: list[str] = ["FlextLdifCategorization"]

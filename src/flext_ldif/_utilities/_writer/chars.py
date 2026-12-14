@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif import c
+import flext_ldif
 
 
 class FlextLdifUtilitiesWriterChars:
@@ -26,16 +26,20 @@ class FlextLdifUtilitiesWriterChars:
         """
         if not value:
             return False
-        if value[0] in c.Ldif.BASE64_START_CHARS | c.Ldif.BASE64_EDGE_CHARS:
+        if (
+            value[0]
+            in flext_ldif.c.Ldif.BASE64_START_CHARS
+            | flext_ldif.c.Ldif.BASE64_EDGE_CHARS
+        ):
             return True
-        if check_trailing_space and value[-1] in c.Ldif.BASE64_EDGE_CHARS:
+        if check_trailing_space and value[-1] in flext_ldif.c.Ldif.BASE64_EDGE_CHARS:
             return True
         for char in value:
             byte_val = ord(char)
             if (
-                byte_val < c.Ldif.SAFE_CHAR_MIN
-                or byte_val > c.Ldif.SAFE_CHAR_MAX
-                or byte_val in c.Ldif.SAFE_CHAR_EXCLUDE
+                byte_val < flext_ldif.c.Ldif.SAFE_CHAR_MIN
+                or byte_val > flext_ldif.c.Ldif.SAFE_CHAR_MAX
+                or byte_val in flext_ldif.c.Ldif.SAFE_CHAR_EXCLUDE
             ):
                 return True
         return False

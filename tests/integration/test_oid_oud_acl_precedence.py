@@ -11,9 +11,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
-from tests import tm, u
+import tests
+
+if TYPE_CHECKING:
+    from typing import ClassVar
+
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -39,10 +43,12 @@ class TestsFlextLdifOidOudAclPrecedence:
             Success, the failure text, and the ``aci`` values of ``cn=t``.
 
         """
-        result = u.Tests.migrate_oid_to_oud(tmp_path, f"{cls.BASE}orclaci: {acl}\n")
+        result = tests.u.Tests.migrate_oid_to_oud(
+            tmp_path, f"{cls.BASE}orclaci: {acl}\n"
+        )
         if result.failure:
             return False, result.error or "", []
-        return True, "", u.Tests.acis_by_dn(result.value).get("cn=t,dc=ctbc", [])
+        return True, "", tests.u.Tests.acis_by_dn(result.value).get("cn=t,dc=ctbc", [])
 
     def test_specific_denial_beats_a_group_grant(self, tmp_path: Path) -> None:
         """C1: the member's denial is not lifted by the group's grant."""
@@ -51,8 +57,8 @@ class TestsFlextLdifOidOudAclPrecedence:
             'access to entry by dn="cn=membro,dc=ctbc" (nobrowse) '
             'by group="cn=g,dc=ctbc" (browse) by * (none)',
         )
-        tm.that(ok, eq=True)
-        tm.that(
+        tests.tm.that(ok, eq=True)
+        tests.tm.that(
             acis,
             has='(targetattr="*")(version 3.0; acl "orclaci 1.1 R5"; deny '
             '(read,compare) userdn="ldap:///cn=membro,dc=ctbc";)',
@@ -64,8 +70,8 @@ class TestsFlextLdifOidOudAclPrecedence:
             tmp_path,
             'access to entry by group="cn=g,dc=ctbc" (nobrowse) by * (browse)',
         )
-        tm.that(ok, eq=True)
-        tm.that(
+        tests.tm.that(ok, eq=True)
+        tests.tm.that(
             acis,
             has='(targetattr="*")(version 3.0; acl "orclaci 1.1 R5"; deny '
             '(read,compare) groupdn="ldap:///cn=g,dc=ctbc";)',
@@ -77,8 +83,8 @@ class TestsFlextLdifOidOudAclPrecedence:
             tmp_path,
             'access to entry by dn="cn=membro,dc=ctbc" (browse) by * (browse,add)',
         )
-        tm.that(ok, eq=True)
-        tm.that(
+        tests.tm.that(ok, eq=True)
+        tests.tm.that(
             [item for item in acis if "allow (add)" in item],
             eq=[
                 (
@@ -94,8 +100,8 @@ class TestsFlextLdifOidOudAclPrecedence:
         ok, _, acis = self._migrate(
             tmp_path, "access to entry by self (browse,add) by * (browse)"
         )
-        tm.that(ok, eq=True)
-        tm.that(
+        tests.tm.that(ok, eq=True)
+        tests.tm.that(
             [item for item in acis if "allow (add)" in item],
             eq=[
                 (
@@ -113,8 +119,8 @@ class TestsFlextLdifOidOudAclPrecedence:
         ok, _, acis = self._migrate(
             tmp_path, "access to entry by self (browse) by * (none)"
         )
-        tm.that(ok, eq=True)
-        tm.that(
+        tests.tm.that(ok, eq=True)
+        tests.tm.that(
             [item for item in acis if "deny (add)" in item],
             eq=[
                 (

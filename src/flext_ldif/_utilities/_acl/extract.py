@@ -7,10 +7,15 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
 from flext_cli import r
 
-from flext_ldif import c, p, t
+import flext_ldif
+from flext_ldif import t
+
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesACLExtract:
@@ -55,7 +60,7 @@ class FlextLdifUtilitiesACLExtract:
         """
         if not content or not pattern:
             return None
-        match = c.Ldif.compile_pattern(pattern).search(content)
+        match = flext_ldif.c.Ldif.compile_pattern(pattern).search(content)
         if not match:
             return None
         extraction = FlextLdifUtilitiesACLExtract._extract_from_match(match, group)
@@ -86,7 +91,9 @@ class FlextLdifUtilitiesACLExtract:
         if not content or not allow_deny_pattern:
             return []
         permissions: MutableSequence[str] = []
-        matches = c.Ldif.compile_pattern(allow_deny_pattern, ignorecase=True).finditer(
+        matches = flext_ldif.c.Ldif.compile_pattern(
+            allow_deny_pattern, ignorecase=True
+        ).finditer(
             content,
         )
         min_groups_for_action = 1
@@ -138,7 +145,9 @@ class FlextLdifUtilitiesACLExtract:
         patterns = bind_patterns or default_patterns
         all_bind_rules: MutableSequence[t.MutableStrMapping] = []
         for bind_type, pattern in dict(patterns).items():
-            matches = c.Ldif.compile_pattern(pattern, ignorecase=True).findall(content)
+            matches = flext_ldif.c.Ldif.compile_pattern(
+                pattern, ignorecase=True
+            ).findall(content)
             all_bind_rules.extend([
                 {"type": bind_type, "value": match} for match in matches
             ])

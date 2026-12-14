@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import base64
 
-from tests import c, p, tm
+import tests
+from tests import c, p
 
 
 class TestsFlextLdifAdAclRoundTrip:
@@ -33,9 +34,9 @@ class TestsFlextLdifAdAclRoundTrip:
     ) -> None:
         """AD ACL serialization preserves the parsed attribute and encoding."""
         server_type = c.Ldif.ServerTypes.AD.value
-        acl = tm.ok(api.parse_acl_string(acl_line, server_type=server_type))
-        writer = tm.ok(api.acl(server_type))
-        tm.that(tm.ok(writer.write(acl)), eq=acl_line)
+        acl = tests.tm.ok(api.parse_acl_string(acl_line, server_type=server_type))
+        writer = tests.tm.ok(api.acl(server_type))
+        tests.tm.that(tests.tm.ok(writer.write(acl)), eq=acl_line)
 
     @staticmethod
     def test_ad_acl_write_keeps_support_for_unprefixed_sddl(
@@ -44,6 +45,8 @@ class TestsFlextLdifAdAclRoundTrip:
         """A bare SDDL value still receives the AD attribute name."""
         server_type = c.Ldif.ServerTypes.AD.value
         sddl = "D:(A;;RPWP;;;AU)"
-        acl = tm.ok(api.parse_acl_string(sddl, server_type=server_type))
-        writer = tm.ok(api.acl(server_type))
-        tm.that(tm.ok(writer.write(acl)), eq=f"nTSecurityDescriptor: {sddl}")
+        acl = tests.tm.ok(api.parse_acl_string(sddl, server_type=server_type))
+        writer = tests.tm.ok(api.acl(server_type))
+        tests.tm.that(
+            tests.tm.ok(writer.write(acl)), eq=f"nTSecurityDescriptor: {sddl}"
+        )

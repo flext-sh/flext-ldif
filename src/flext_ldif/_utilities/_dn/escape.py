@@ -10,7 +10,7 @@ import string
 
 from flext_cli import u
 
-from flext_ldif import c
+import flext_ldif
 
 
 class FlextLdifUtilitiesDNEscape:
@@ -45,7 +45,7 @@ class FlextLdifUtilitiesDNEscape:
 
             """
             i, char = item
-            is_special = char in c.Ldif.DN_ESCAPE_CHARS
+            is_special = char in flext_ldif.c.Ldif.DN_ESCAPE_CHARS
             is_leading_space = i == 0 and char == " "
             is_trailing_space = i == len(value) - 1 and char == " "
             is_leading_sharp = i == 0 and char == "#"

@@ -15,8 +15,8 @@ from __future__ import annotations
 import inspect
 
 import flext_ldif
-from flext_ldif import FlextLdif
-from tests import c, ldif, tm, u
+import tests
+from tests import c
 from tests.unit import TestsFlextLdifTypingsUnit
 
 REQUIRED_PUBLIC_API: tuple[TestsFlextLdifTypingsUnit.PublicSymbol, ...] = (
@@ -111,17 +111,17 @@ class TestsFlextLdifApiFreeze:
     @staticmethod
     def test_all_retains_the_consumer_facade_contract() -> None:
         """Generated exports retain required consumer names as the API grows."""
-        tm.that(set(REQUIRED_PUBLIC_API) - set(flext_ldif.__all__), eq=set[str]())
+        tests.tm.that(set(REQUIRED_PUBLIC_API) - set(flext_ldif.__all__), eq=set[str]())
 
     @staticmethod
     def test_all_entries_are_unique() -> None:
         """The advertised surface never lists a name twice."""
-        tm.that(list(flext_ldif.__all__), unique=True)
+        tests.tm.that(list(flext_ldif.__all__), unique=True)
 
     @staticmethod
     def test_public_surface_and_private_symbols_are_disjoint() -> None:
         """No private implementation class is advertised as public."""
-        tm.that(set(PUBLIC_API) & set(PRIVATE_ROOT_SYMBOLS), eq=set[str]())
+        tests.tm.that(set(PUBLIC_API) & set(PRIVATE_ROOT_SYMBOLS), eq=set[str]())
 
     @staticmethod
     @c.Tests.MARK.parametrize("symbol", PUBLIC_API)
@@ -129,7 +129,7 @@ class TestsFlextLdifApiFreeze:
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Accessing any advertised name yields a bound, non-None object."""
-        tm.that(getattr(flext_ldif, symbol), ne=None)
+        tests.tm.that(getattr(flext_ldif, symbol), ne=None)
 
     @staticmethod
     @c.Tests.MARK.parametrize("symbol", PUBLIC_API)
@@ -139,7 +139,7 @@ class TestsFlextLdifApiFreeze:
         """Repeated access returns the identical object (stable identity)."""
         first = getattr(flext_ldif, symbol)
         second = getattr(flext_ldif, symbol)
-        tm.ok(first is second)
+        tests.tm.ok(first is second)
 
     @staticmethod
     @c.Tests.MARK.parametrize("symbol", PUBLIC_API)
@@ -147,7 +147,7 @@ class TestsFlextLdifApiFreeze:
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Every public name shows up in ``dir()`` for interactive discovery."""
-        tm.ok(symbol in dir(flext_ldif))
+        tests.tm.ok(symbol in dir(flext_ldif))
 
     @staticmethod
     @c.Tests.MARK.parametrize("symbol", CLASS_SYMBOLS)
@@ -155,7 +155,7 @@ class TestsFlextLdifApiFreeze:
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Every ``FlextLdif*`` public name is a class consumers can use."""
-        tm.ok(inspect.isclass(getattr(flext_ldif, symbol)))
+        tests.tm.ok(inspect.isclass(getattr(flext_ldif, symbol)))
 
     @staticmethod
     @c.Tests.MARK.parametrize(("alias", "owner"), FACADE_ALIAS_OWNERS)
@@ -164,12 +164,12 @@ class TestsFlextLdifApiFreeze:
         owner: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Short facade aliases are the same object as their named owner."""
-        tm.ok(getattr(flext_ldif, alias) is getattr(flext_ldif, owner))
+        tests.tm.ok(getattr(flext_ldif, alias) is getattr(flext_ldif, owner))
 
     @staticmethod
     def test_ldif_singleton_is_a_flext_ldif_instance() -> None:
         """The ``ldif`` convenience handle is an instance of ``FlextLdif``."""
-        tm.that(type(ldif), eq=FlextLdif)
+        tests.tm.that(type(tests.ldif), eq=flext_ldif.FlextLdif)
 
     @staticmethod
     @c.Tests.MARK.parametrize("symbol", METADATA_STRING_SYMBOLS)
@@ -178,13 +178,13 @@ class TestsFlextLdifApiFreeze:
     ) -> None:
         """Package metadata is exposed as populated strings."""
         value = getattr(flext_ldif, symbol)
-        tm.that(value, is_=str)
-        tm.that(value, ne="")
+        tests.tm.that(value, is_=str)
+        tests.tm.that(value, ne="")
 
     @staticmethod
     def test_version_info_is_a_tuple() -> None:
         """``__version_info__`` is exposed as a tuple for structured checks."""
-        tm.that(flext_ldif.__version_info__, is_=tuple)
+        tests.tm.that(flext_ldif.__version_info__, is_=tuple)
 
     @staticmethod
     @c.Tests.MARK.parametrize("symbol", PRIVATE_ROOT_SYMBOLS)
@@ -192,7 +192,7 @@ class TestsFlextLdifApiFreeze:
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Implementation classes never appear in the advertised surface."""
-        tm.fail(symbol in flext_ldif.__all__)
+        tests.tm.fail(symbol in flext_ldif.__all__)
 
     @staticmethod
     @c.Tests.MARK.parametrize("symbol", PRIVATE_ROOT_SYMBOLS)
@@ -200,12 +200,12 @@ class TestsFlextLdifApiFreeze:
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Accessing a private implementation class raises ``AttributeError``."""
-        with u.Tests.raises(AttributeError):
+        with tests.u.Tests.raises(AttributeError):
             getattr(flext_ldif, symbol)
 
     @staticmethod
     def test_unknown_attribute_raises_attribute_error() -> None:
         """The lazy ``__getattr__`` rejects names outside the public surface."""
         missing_name = "FlextLdifDoesNotExist"
-        with u.Tests.raises(AttributeError):
+        with tests.u.Tests.raises(AttributeError):
             getattr(flext_ldif, missing_name)

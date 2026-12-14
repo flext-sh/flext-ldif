@@ -11,15 +11,19 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from tests import c, ldif, m, tm
+import tests
+from tests import c
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
 from tests import p, t
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
 
 pytestmark = c.Tests.MARK.docker
 
@@ -58,13 +62,13 @@ class TestsFlextLdifSimpleLdap:
             attributes=["*"],
         )
         ldap_entry = ldap_connection.entries[0]
-        entry_dn = tm.not_none(ldap_entry.entry_dn)
+        entry_dn = tests.tm.not_none(ldap_entry.entry_dn)
         attrs: t.MutableAttributeMapping = {
             attr: [str(value) for value in ldap_entry[attr].values]
             for attr in ldap_entry.entry_attributes
         }
-        entry_result = m.Ldif.Entry.create(dn=entry_dn, attributes=attrs)
-        tm.ok(entry_result)
+        entry_result = tests.m.Ldif.Entry.create(dn=entry_dn, attributes=attrs)
+        tests.tm.ok(entry_result)
         entry: p.Ldif.Entry = entry_result.unwrap()
         return entry
 
@@ -82,9 +86,9 @@ class TestsFlextLdifSimpleLdap:
             search_scope=c.Ldap3SearchScope.BASE.value,
         )
 
-        tm.that(ldap_connection.bound)
-        tm.that(found)
-        tm.that(len(ldap_connection.entries) >= 1)
+        tests.tm.that(ldap_connection.bound)
+        tests.tm.that(found)
+        tests.tm.that(len(ldap_connection.entries) >= 1)
 
     def test_entry_create_exposes_attributes_through_public_api(
         self,
@@ -100,11 +104,11 @@ class TestsFlextLdifSimpleLdap:
 
         try:
             attributes = entry.attributes_dict
-            tm.that(entry.dn_str, eq=f"cn={username},{base_dn}")
-            tm.that(attributes, has="cn")
-            tm.that(attributes, has="sn")
-            tm.that(attributes["cn"], has=username)
-            tm.that(attributes["sn"], has="Test")
+            tests.tm.that(entry.dn_str, eq=f"cn={username},{base_dn}")
+            tests.tm.that(attributes, has="cn")
+            tests.tm.that(attributes, has="sn")
+            tests.tm.that(attributes["cn"], has=username)
+            tests.tm.that(attributes["sn"], has="Test")
         finally:
             ldap_connection.delete(f"cn={username},{base_dn}")
 
@@ -120,15 +124,15 @@ class TestsFlextLdifSimpleLdap:
         entry = self._capture_live_entry(ldap_connection, base_dn, username)
 
         try:
-            write_result = ldif().write([entry])
+            write_result = tests.ldif().write([entry])
 
-            tm.ok(write_result)
+            tests.tm.ok(write_result)
             response = write_result.unwrap()
-            tm.not_none(response.content)
-            tm.that(response.statistics.total_entries, eq=1)
-            tm.that(response.statistics.processed_entries, eq=1)
-            tm.that(response.content, has=f"cn: {username}")
-            tm.that(response.content, has="sn: Test")
+            tests.tm.not_none(response.content)
+            tests.tm.that(response.statistics.total_entries, eq=1)
+            tests.tm.that(response.statistics.processed_entries, eq=1)
+            tests.tm.that(response.content, has=f"cn: {username}")
+            tests.tm.that(response.content, has="sn: Test")
         finally:
             ldap_connection.delete(f"cn={username},{base_dn}")
 
@@ -142,26 +146,26 @@ class TestsFlextLdifSimpleLdap:
         base_dn = ldap_container.get("base_dn", "dc=flext,dc=local")
         username = make_test_username("RoundtripTest")
         entry = self._capture_live_entry(ldap_connection, base_dn, username)
-        api = ldif()
+        api = tests.ldif()
 
         try:
             write_result = api.write([entry])
-            tm.ok(write_result)
-            content = tm.not_none(write_result.unwrap().content)
+            tests.tm.ok(write_result)
+            content = tests.tm.not_none(write_result.unwrap().content)
 
             parse_result = api.parse_string(content)
 
-            tm.ok(parse_result)
+            tests.tm.ok(parse_result)
             parsed = parse_result.unwrap().entries
-            tm.that(len(parsed), eq=1)
+            tests.tm.that(len(parsed), eq=1)
             recovered = parsed[0]
-            tm.that(recovered.dn_str, eq=entry.dn_str)
+            tests.tm.that(recovered.dn_str, eq=entry.dn_str)
             recovered_values = [
                 value
                 for values in recovered.attributes_dict.values()
                 for value in values
             ]
-            tm.that(recovered_values, has=username)
-            tm.that(recovered_values, has="Test")
+            tests.tm.that(recovered_values, has=username)
+            tests.tm.that(recovered_values, has="Test")
         finally:
             ldap_connection.delete(f"cn={username},{base_dn}")

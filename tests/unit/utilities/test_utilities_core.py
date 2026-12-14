@@ -11,9 +11,10 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from examples import ExamplesFlextLdifUtilities
+import examples
 
-from tests import c, m, t, tm, u
+import tests
+from tests import c, t
 
 
 @c.Tests.MARK.unit
@@ -24,10 +25,10 @@ class TestsFlextLdifUtilitiesCore:
     def test_example_facade_builds_entry_with_supplied_surname() -> None:
         """The public example facade exposes its shared entry builder."""
         surname = "Example regression surname"
-        entry = ExamplesFlextLdifUtilities.create_user_entry(7, sn=surname)
+        entry = examples.ExamplesFlextLdifUtilities.create_user_entry(7, sn=surname)
 
-        attributes = tm.not_none(entry.attributes)
-        tm.that(attributes["sn"], eq=[surname])
+        attributes = tests.tm.not_none(entry.attributes)
+        tests.tm.that(attributes["sn"], eq=[surname])
 
     # ---- DN splitting -------------------------------------------------
 
@@ -55,18 +56,18 @@ class TestsFlextLdifUtilitiesCore:
         expected: list[str],
     ) -> None:
         """Split keeps escaped commas/backslashes inside their component."""
-        tm.that(u.Ldif.split(dn), eq=expected)
+        tests.tm.that(tests.u.Ldif.split(dn), eq=expected)
 
     @staticmethod
     def test_split_empty_dn_yields_no_components() -> None:
         """An empty DN string splits into zero components."""
-        tm.that(u.Ldif.split(""), empty=True)
+        tests.tm.that(tests.u.Ldif.split(""), empty=True)
 
     @staticmethod
     def test_dn_model_accepts_escaped_commas() -> None:
         """The DN model preserves an escaped-comma value verbatim."""
-        dn = m.Ldif.DN(value="cn=Test\\, User,ou=Users,dc=example,dc=com")
-        tm.that(dn.value, eq="cn=Test\\, User,ou=Users,dc=example,dc=com")
+        dn = tests.m.Ldif.DN(value="cn=Test\\, User,ou=Users,dc=example,dc=com")
+        tests.tm.that(dn.value, eq="cn=Test\\, User,ou=Users,dc=example,dc=com")
 
     # ---- DN validation ------------------------------------------------
 
@@ -86,7 +87,7 @@ class TestsFlextLdifUtilitiesCore:
     )
     def test_validate_accepts_wellformed_dns(dn: str) -> None:
         """Well-formed DNs (including hex escapes) validate as True."""
-        tm.ok(u.Ldif.validate(dn))
+        tests.tm.ok(tests.u.Ldif.validate(dn))
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -105,17 +106,19 @@ class TestsFlextLdifUtilitiesCore:
     )
     def test_validate_rejects_malformed_dns(dn: str) -> None:
         """Empty attrs, empty components, and bad escapes validate as False."""
-        tm.fail(u.Ldif.validate(dn))
+        tests.tm.fail(tests.u.Ldif.validate(dn))
 
     # ---- DN parsing / comparison -------------------------------------
 
     @staticmethod
     def test_parse_returns_attribute_value_pairs() -> None:
         """Parse yields ordered (attr, value) pairs for every component."""
-        parsed: t.MutableStrPairSequence = tm.ok(
-            u.Ldif.parse_definition("cn=John,ou=Users,dc=example"),
+        parsed: t.MutableStrPairSequence = tests.tm.ok(
+            tests.u.Ldif.parse_definition("cn=John,ou=Users,dc=example"),
         )
-        tm.that(list(parsed), eq=[("cn", "John"), ("ou", "Users"), ("dc", "example")])
+        tests.tm.that(
+            list(parsed), eq=[("cn", "John"), ("ou", "Users"), ("dc", "example")]
+        )
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -127,36 +130,42 @@ class TestsFlextLdifUtilitiesCore:
         error_fragment: str,
     ) -> None:
         """Parse returns a failure result describing the malformed input."""
-        tm.fail(u.Ldif.parse_definition(bad_dn), contains=error_fragment)
+        tests.tm.fail(tests.u.Ldif.parse_definition(bad_dn), contains=error_fragment)
 
     @staticmethod
     def test_compare_dns_reports_failure_when_operand_missing() -> None:
         """compare_dns fails (not silently defaults) when an operand is None."""
-        tm.fail(u.Ldif.compare_dns(None, "cn=x,dc=y"), contains="must be provided")
+        tests.tm.fail(
+            tests.u.Ldif.compare_dns(None, "cn=x,dc=y"), contains="must be provided"
+        )
 
     @staticmethod
     def test_compare_dns_is_reflexive() -> None:
         """Comparing a DN to itself yields equality (0)."""
-        result: int = tm.ok(
-            u.Ldif.compare_dns("cn=John,dc=example", "cn=John,dc=example"),
+        result: int = tests.tm.ok(
+            tests.u.Ldif.compare_dns("cn=John,dc=example", "cn=John,dc=example"),
         )
-        tm.that(result, eq=0)
+        tests.tm.that(result, eq=0)
 
     @staticmethod
     def test_compare_dns_is_case_insensitive_on_equal_values() -> None:
         """DNs differing only by case compare equal."""
-        result: int = tm.ok(
-            u.Ldif.compare_dns("cn=John,dc=Example", "cn=john,dc=example"),
+        result: int = tests.tm.ok(
+            tests.u.Ldif.compare_dns("cn=John,dc=Example", "cn=john,dc=example"),
         )
-        tm.that(result, eq=0)
+        tests.tm.that(result, eq=0)
 
     @staticmethod
     def test_compare_dns_is_antisymmetric() -> None:
         """Swapping arguments flips the sign of the ordering."""
-        forward: int = tm.ok(u.Ldif.compare_dns("cn=alpha,dc=x", "cn=beta,dc=x"))
-        backward: int = tm.ok(u.Ldif.compare_dns("cn=beta,dc=x", "cn=alpha,dc=x"))
-        tm.that(forward, eq=-backward)
-        tm.ok(forward < 0)
+        forward: int = tests.tm.ok(
+            tests.u.Ldif.compare_dns("cn=alpha,dc=x", "cn=beta,dc=x")
+        )
+        backward: int = tests.tm.ok(
+            tests.u.Ldif.compare_dns("cn=beta,dc=x", "cn=alpha,dc=x")
+        )
+        tests.tm.that(forward, eq=-backward)
+        tests.tm.ok(forward < 0)
 
     # ---- DN value escaping -------------------------------------------
 
@@ -167,34 +176,34 @@ class TestsFlextLdifUtilitiesCore:
     )
     def test_esc_unesc_roundtrip_is_identity(value: str) -> None:
         """unesc(esc(value)) reconstructs the original value."""
-        tm.that(u.Ldif.unesc(u.Ldif.esc(value)), eq=value)
+        tests.tm.that(tests.u.Ldif.unesc(tests.u.Ldif.esc(value)), eq=value)
 
     @staticmethod
     def test_esc_encodes_reserved_comma() -> None:
         """A reserved comma is escaped away so it can't act as a separator."""
-        escaped = u.Ldif.esc("Test, Value")
-        tm.ok("," not in escaped.replace("\\,", ""))
-        tm.that(escaped, eq="Test\\2c Value")
+        escaped = tests.u.Ldif.esc("Test, Value")
+        tests.tm.ok("," not in escaped.replace("\\,", ""))
+        tests.tm.that(escaped, eq="Test\\2c Value")
 
     @staticmethod
     def test_unesc_decodes_escaped_comma() -> None:
         """Unesc turns an escaped comma back into a literal comma."""
-        tm.that(u.Ldif.unesc("Test\\,Value"), eq="Test,Value")
+        tests.tm.that(tests.u.Ldif.unesc("Test\\,Value"), eq="Test,Value")
 
     # ---- DN cleaning --------------------------------------------------
 
     @staticmethod
     def test_clean_dn_removes_padding_around_equals_and_commas() -> None:
         """clean_dn collapses stray whitespace around '=' and separators."""
-        cleaned = u.Ldif.clean_dn("  cn = John  ,  ou = Users  ,  dc = example  ")
-        tm.ok(" = " not in cleaned)
-        tm.ok(" , " not in cleaned)
+        cleaned = tests.u.Ldif.clean_dn("  cn = John  ,  ou = Users  ,  dc = example  ")
+        tests.tm.ok(" = " not in cleaned)
+        tests.tm.ok(" , " not in cleaned)
 
     @staticmethod
     def test_clean_dn_is_idempotent() -> None:
         """Cleaning an already-clean DN returns it unchanged."""
-        once = u.Ldif.clean_dn("  cn = John  ,  ou = Users  ")
-        tm.that(u.Ldif.clean_dn(once), eq=once)
+        once = tests.u.Ldif.clean_dn("  cn = John  ,  ou = Users  ")
+        tests.tm.that(tests.u.Ldif.clean_dn(once), eq=once)
 
 
 @c.Tests.MARK.unit
@@ -209,38 +218,38 @@ class TestsFlextLdifUtilitiesObjectClass:
         kind: str,
     ) -> None:
         """An AUXILIARY class lacking SUP gains the 'top' superior."""
-        oc = m.Ldif.SchemaObjectClass(
+        oc = tests.m.Ldif.SchemaObjectClass(
             oid="1.2.3.4",
             name="orcldasattrcategory",
             kind=kind,
             sup=None,
         )
-        u.Ldif.fix_missing_sup(oc)
-        tm.that(oc.sup, eq="top")
+        tests.u.Ldif.fix_missing_sup(oc)
+        tests.tm.that(oc.sup, eq="top")
 
     @staticmethod
     def test_fix_missing_sup_preserves_existing_sup() -> None:
         """An AUXILIARY class that already has a SUP is left untouched."""
-        oc = m.Ldif.SchemaObjectClass(
+        oc = tests.m.Ldif.SchemaObjectClass(
             oid="1.2.3.4.5",
             name="testAuxiliary",
             kind=c.Ldif.SchemaKind.AUXILIARY,
             sup="top",
         )
-        u.Ldif.fix_missing_sup(oc)
-        tm.that(oc.sup, eq="top")
+        tests.u.Ldif.fix_missing_sup(oc)
+        tests.tm.that(oc.sup, eq="top")
 
     @staticmethod
     def test_fix_missing_sup_ignores_structural_classes() -> None:
         """STRUCTURAL classes are not given a synthetic SUP."""
-        oc = m.Ldif.SchemaObjectClass(
+        oc = tests.m.Ldif.SchemaObjectClass(
             oid="1.2.3.4.6",
             name="testStructural",
             kind=c.Ldif.SchemaKind.STRUCTURAL,
             sup=None,
         )
-        u.Ldif.fix_missing_sup(oc)
-        tm.that(oc.sup, none=True)
+        tests.u.Ldif.fix_missing_sup(oc)
+        tests.tm.that(oc.sup, none=True)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -264,14 +273,14 @@ class TestsFlextLdifUtilitiesObjectClass:
         expected_kind: c.Ldif.SchemaKind,
     ) -> None:
         """Kind is corrected to match the kind of its declared superior."""
-        oc = m.Ldif.SchemaObjectClass(
+        oc = tests.m.Ldif.SchemaObjectClass(
             oid="1.2.3.4.9",
             name="testClass",
             kind=start_kind,
             sup=sup,
         )
-        u.Ldif.fix_kind_mismatch(oc)
-        tm.that(oc.kind, eq=expected_kind)
+        tests.u.Ldif.fix_kind_mismatch(oc)
+        tests.tm.that(oc.kind, eq=expected_kind)
 
     # ---- Attribute-name normalization --------------------------------
 
@@ -282,20 +291,22 @@ class TestsFlextLdifUtilitiesCoreSchemaAndLdif:
     @staticmethod
     def test_normalize_name_strips_binary_suffix_and_normalizes_separators() -> None:
         """normalize_name drops ';binary' and canonicalizes underscores."""
-        tm.that(u.Ldif.normalize_name("testAttr_name;binary"), eq="testAttr-name")
+        tests.tm.that(
+            tests.u.Ldif.normalize_name("testAttr_name;binary"), eq="testAttr-name"
+        )
 
     @staticmethod
     def test_normalize_name_applies_custom_char_replacements() -> None:
         """Custom char replacements are honored."""
-        tm.that(
-            u.Ldif.normalize_name("test_attr_name", char_replacements={"_": "-"}),
+        tests.tm.that(
+            tests.u.Ldif.normalize_name("test_attr_name", char_replacements={"_": "-"}),
             eq="test-attr-name",
         )
 
     @staticmethod
     def test_normalize_name_passes_none_through() -> None:
         """A None name normalizes to None."""
-        tm.that(u.Ldif.normalize_name(None), none=True)
+        tests.tm.that(tests.u.Ldif.normalize_name(None), none=True)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -316,39 +327,41 @@ class TestsFlextLdifUtilitiesCoreSchemaAndLdif:
         expected: tuple[str | None, str | None],
     ) -> None:
         """Matching-rule normalization returns an (equality, substr) pair."""
-        tm.that(u.Ldif.normalize_matching_rules(equality, substr), eq=expected)
+        tests.tm.that(
+            tests.u.Ldif.normalize_matching_rules(equality, substr), eq=expected
+        )
 
     # ---- Schema extension extraction ---------------------------------
 
     @staticmethod
     def test_extract_extensions_empty_definition_yields_none() -> None:
         """An empty schema definition exposes no extensions."""
-        tm.that(u.Ldif.extract_extensions(""), empty=True)
+        tests.tm.that(tests.u.Ldif.extract_extensions(""), empty=True)
 
     @staticmethod
     def test_extract_extensions_captures_x_prefixed_extensions() -> None:
         """X- prefixed extension values are captured under their key."""
-        result = u.Ldif.extract_extensions(
+        result = tests.u.Ldif.extract_extensions(
             "( 1.2.3 NAME 'test' X-CUSTOM 'value' X-OTHER 'data' )",
         )
-        tm.that(result.get("X-CUSTOM"), eq=["value"])
-        tm.that(result.get("X-OTHER"), eq=["data"])
+        tests.tm.that(result.get("X-CUSTOM"), eq=["value"])
+        tests.tm.that(result.get("X-OTHER"), eq=["data"])
 
     @staticmethod
     def test_extract_extensions_captures_desc() -> None:
         """A DESC clause is exposed as its own extension key."""
-        result = u.Ldif.extract_extensions(
+        result = tests.u.Ldif.extract_extensions(
             "( 1.2.3 NAME 'test' DESC 'Test attribute' )",
         )
-        tm.that(result.get("DESC"), eq=["Test attribute"])
+        tests.tm.that(result.get("DESC"), eq=["Test attribute"])
 
     @staticmethod
     def test_unfold_lines_joins_rfc2849_continuations() -> None:
         """A space-prefixed continuation line is folded back onto its base."""
-        result = u.Ldif.unfold_lines(
+        result = tests.u.Ldif.unfold_lines(
             "dn: cn=verylongname\n withfoldedcontinuation,dc=example,dc=com\n",
         )
-        tm.that(
+        tests.tm.that(
             any("verylongnamewithfoldedcontinuation" in line for line in result),
             eq=True,
         )
@@ -365,13 +378,13 @@ class TestsFlextLdifUtilitiesCoreSchemaAndLdif:
         expected: str,
     ) -> None:
         """Vendor aliases normalize to their canonical server type."""
-        tm.that(u.Ldif.normalize_server_type(raw), eq=expected)
+        tests.tm.that(tests.u.Ldif.normalize_server_type(raw), eq=expected)
 
     @staticmethod
     def test_matches_recognizes_allowed_server_type() -> None:
         """Matches is True only when the type is among the allowed set."""
-        tm.ok(u.Ldif.matches("oid", "oid", "oud"))
-        tm.fail(u.Ldif.matches("ad", "oid", "oud"))
+        tests.tm.ok(tests.u.Ldif.matches("oid", "oid", "oud"))
+        tests.tm.fail(tests.u.Ldif.matches("ad", "oid", "oud"))
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -392,7 +405,7 @@ class TestsFlextLdifUtilitiesCoreSchemaAndLdif:
         expected: bool,
     ) -> None:
         """Validation flags reflect each server type's declared capabilities."""
-        tm.that(
-            u.Ldif.validation_rule_flags(server_type).model_dump()[flag],
+        tests.tm.that(
+            tests.u.Ldif.validation_rule_flags(server_type).model_dump()[flag],
             eq=expected,
         )

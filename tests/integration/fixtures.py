@@ -13,7 +13,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from tests import c, r, t, u
+import tests
+from tests import t, u
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
@@ -43,11 +44,11 @@ def _probe_ldap_bind(
         bound: bool = conn.bind()
         conn.unbind()
     except u.Tests.ldap_connectivity_errors() as exc:
-        return r[None].fail(str(exc), exception=exc)
+        return tests.r[None].fail(str(exc), exception=exc)
     else:
         if bound:
-            return r[None].ok(None)
-        return r[None].fail("LDAP bind returned False")
+            return tests.r[None].ok(None)
+        return tests.r[None].fail("LDAP bind returned False")
 
 
 @u.Tests.fixture(scope="session")
@@ -59,9 +60,9 @@ def ldap_container(worker_id: str) -> t.JsonMapping:
 
     """
     docker_control = u.Tests.get_docker_control()
-    server_url = f"ldap://localhost:{c.Tests.DOCKER_PORT}"
+    server_url = f"ldap://localhost:{tests.c.Tests.DOCKER_PORT}"
     lock = u.Tests.FileLock(
-        Path.home() / ".flext" / f"{c.Tests.DOCKER_CONTAINER_NAME}.lock",
+        Path.home() / ".flext" / f"{tests.c.Tests.DOCKER_CONTAINER_NAME}.lock",
     )
     with lock:
         execute_result = docker_control.execute()
@@ -72,7 +73,7 @@ def ldap_container(worker_id: str) -> t.JsonMapping:
         # seconds of connect timeout, so counting only the sleeps would let the
         # wait run several times past the budget and trip the pytest-timeout
         # before this fixture can report a clean skip.
-        deadline = time.monotonic() + float(c.Tests.DOCKER_PROBE_MAX_WAIT_SECONDS)
+        deadline = time.monotonic() + float(tests.c.Tests.DOCKER_PROBE_MAX_WAIT_SECONDS)
         while time.monotonic() < deadline:
             bind_result = _probe_ldap_bind(server_url, admin_dn, admin_password)
             if bind_result.success:
@@ -85,8 +86,8 @@ def ldap_container(worker_id: str) -> t.JsonMapping:
         "host": "localhost",
         "bind_dn": admin_dn,
         "password": admin_password,
-        "base_dn": c.Tests.DOCKER_BASE_DN,
-        "port": c.Tests.DOCKER_PORT,
+        "base_dn": tests.c.Tests.DOCKER_BASE_DN,
+        "port": tests.c.Tests.DOCKER_PORT,
         "use_ssl": False,
         "worker_id": worker_id,
     }
@@ -123,7 +124,7 @@ def make_test_base_dn(unique_dn_suffix: str) -> Callable[[str], str]:
     """Return a factory that creates unique test base DNs."""
 
     def _make(ou: str) -> str:
-        return f"ou={ou}-{unique_dn_suffix},{c.Tests.DOCKER_BASE_DN}"
+        return f"ou={ou}-{unique_dn_suffix},{tests.c.Tests.DOCKER_BASE_DN}"
 
     return _make
 
@@ -172,7 +173,7 @@ def clean_test_ou(
     ldap_connection.search(
         test_ou_dn,
         "(objectClass=*)",
-        search_scope=c.Ldap3SearchScope.SUBTREE.value,
+        search_scope=tests.c.Ldap3SearchScope.SUBTREE.value,
     )
     entries: Sequence[p.Ldif.Ldap3Entry] = list(ldap_connection.entries)
     if entries:
@@ -184,7 +185,7 @@ def clean_test_ou(
     ldap_connection.search(
         test_ou_dn,
         "(objectClass=*)",
-        search_scope=c.Ldap3SearchScope.SUBTREE.value,
+        search_scope=tests.c.Ldap3SearchScope.SUBTREE.value,
     )
     entries2: Sequence[p.Ldif.Ldap3Entry] = list(ldap_connection.entries)
     if entries2:

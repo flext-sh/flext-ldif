@@ -13,7 +13,8 @@ from __future__ import annotations
 
 from collections.abc import MutableMapping
 
-from tests import c, tm, u
+import tests
+from tests import c
 
 
 class TestsFlextLdifSchemaTransformer:
@@ -47,12 +48,12 @@ class TestsFlextLdifSchemaTransformer:
         expected: str,
     ) -> None:
         """Configured suffixes and char replacements produce the RFC name."""
-        result = u.Ldif.normalize_name(
+        result = tests.u.Ldif.normalize_name(
             name_value,
             suffixes_to_remove=suffixes,
             char_replacements=replacements,
         )
-        tm.that(result, eq=expected)
+        tests.tm.that(result, eq=expected)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -69,8 +70,8 @@ class TestsFlextLdifSchemaTransformer:
         expected: str,
     ) -> None:
         """With no config, defaults strip ``;binary`` and map ``_`` to ``-``."""
-        result = u.Ldif.normalize_name(name_value)
-        tm.that(result, eq=expected)
+        result = tests.u.Ldif.normalize_name(name_value)
+        tests.tm.that(result, eq=expected)
 
     @staticmethod
     @c.Tests.MARK.parametrize("empty", ["", None])
@@ -78,26 +79,26 @@ class TestsFlextLdifSchemaTransformer:
         empty: str | None,
     ) -> None:
         """Empty string and None are returned as-is (no transformation)."""
-        result = u.Ldif.normalize_name(empty)
-        tm.that(result, eq=empty)
+        result = tests.u.Ldif.normalize_name(empty)
+        tests.tm.that(result, eq=empty)
 
     @staticmethod
     def test_normalize_name_is_idempotent() -> None:
         """Re-normalizing an already-normalized name is a fixed point."""
-        once = u.Ldif.normalize_name("oracle_cert;binary")
-        twice = u.Ldif.normalize_name(once)
-        tm.that(once, eq="oracle-cert")
-        tm.that(twice, eq="oracle-cert")
+        once = tests.u.Ldif.normalize_name("oracle_cert;binary")
+        twice = tests.u.Ldif.normalize_name(once)
+        tests.tm.that(once, eq="oracle-cert")
+        tests.tm.that(twice, eq="oracle-cert")
 
     @staticmethod
     def test_normalize_name_without_matches_preserves_identity() -> None:
         """A name with no suffix/char hits comes back byte-identical."""
-        result = u.Ldif.normalize_name(
+        result = tests.u.Ldif.normalize_name(
             "plainName",
             suffixes_to_remove=[";binary"],
             char_replacements={"_": "-"},
         )
-        tm.that(result, eq="plainName")
+        tests.tm.that(result, eq="plainName")
 
     # ------------------------------------------------------------------
     # normalize_matching_rules
@@ -106,18 +107,18 @@ class TestsFlextLdifSchemaTransformer:
     @staticmethod
     def test_matching_rules_moves_substr_rule_out_of_equality() -> None:
         """A SUBSTR rule mistakenly in EQUALITY is relocated to SUBSTR."""
-        equality, substr = u.Ldif.normalize_matching_rules(
+        equality, substr = tests.u.Ldif.normalize_matching_rules(
             "caseIgnoreSubstringsMatch",
             None,
             substr_rules_in_equality={"caseIgnoreSubstringsMatch": "caseIgnoreMatch"},
         )
-        tm.that(equality, eq="caseIgnoreMatch")
-        tm.that(substr, eq="caseIgnoreSubstringsMatch")
+        tests.tm.that(equality, eq="caseIgnoreMatch")
+        tests.tm.that(substr, eq="caseIgnoreSubstringsMatch")
 
     @staticmethod
     def test_matching_rules_normalizes_relocated_substr_value() -> None:
         """Relocated SUBSTR value is canonicalized via normalized_substr_values."""
-        equality, substr = u.Ldif.normalize_matching_rules(
+        equality, substr = tests.u.Ldif.normalize_matching_rules(
             "caseIgnoreSubStringsMatch",
             None,
             normalized_substr_values={
@@ -125,19 +126,19 @@ class TestsFlextLdifSchemaTransformer:
             },
             substr_rules_in_equality={"caseIgnoreSubStringsMatch": "caseIgnoreMatch"},
         )
-        tm.that(equality, eq="caseIgnoreMatch")
-        tm.that(substr, eq="caseIgnoreSubstringsMatch")
+        tests.tm.that(equality, eq="caseIgnoreMatch")
+        tests.tm.that(substr, eq="caseIgnoreSubstringsMatch")
 
     @staticmethod
     def test_matching_rules_applies_equality_replacement() -> None:
         """Server-specific EQUALITY replacements map to the RFC rule."""
-        equality, substr = u.Ldif.normalize_matching_rules(
+        equality, substr = tests.u.Ldif.normalize_matching_rules(
             "accessDirectiveMatch",
             None,
             replacements={"accessDirectiveMatch": "caseIgnoreMatch"},
         )
-        tm.that(equality, eq="caseIgnoreMatch")
-        tm.that(substr, none=True)
+        tests.tm.that(equality, eq="caseIgnoreMatch")
+        tests.tm.that(substr, none=True)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -160,33 +161,33 @@ class TestsFlextLdifSchemaTransformer:
         exp_substr: str | None,
     ) -> None:
         """Without config maps, EQUALITY/SUBSTR pass through untouched."""
-        result_equality, result_substr = u.Ldif.normalize_matching_rules(
+        result_equality, result_substr = tests.u.Ldif.normalize_matching_rules(
             equality,
             substr,
         )
-        tm.that(result_equality, eq=exp_equality)
-        tm.that(result_substr, eq=exp_substr)
+        tests.tm.that(result_equality, eq=exp_equality)
+        tests.tm.that(result_substr, eq=exp_substr)
 
     @staticmethod
     def test_matching_rules_replacement_ignores_unlisted_rule() -> None:
         """A replacement map that lacks the rule leaves EQUALITY unchanged."""
-        equality, substr = u.Ldif.normalize_matching_rules(
+        equality, substr = tests.u.Ldif.normalize_matching_rules(
             "distinguishedNameMatch",
             None,
             replacements={"accessDirectiveMatch": "caseIgnoreMatch"},
         )
-        tm.that(equality, eq="distinguishedNameMatch")
-        tm.that(substr, none=True)
+        tests.tm.that(equality, eq="distinguishedNameMatch")
+        tests.tm.that(substr, none=True)
 
     @staticmethod
     def test_matching_rules_preserves_existing_substr() -> None:
         """An already-present SUBSTR rule is never dropped."""
-        equality, substr = u.Ldif.normalize_matching_rules(
+        equality, substr = tests.u.Ldif.normalize_matching_rules(
             "caseIgnoreMatch",
             "caseIgnoreSubstringsMatch",
         )
-        tm.that(equality, eq="caseIgnoreMatch")
-        tm.that(substr, eq="caseIgnoreSubstringsMatch")
+        tests.tm.that(equality, eq="caseIgnoreMatch")
+        tests.tm.that(substr, eq="caseIgnoreSubstringsMatch")
 
     # ------------------------------------------------------------------
     # normalize_syntax_oid
@@ -216,26 +217,26 @@ class TestsFlextLdifSchemaTransformer:
         expected: str,
     ) -> None:
         """Surrounding quotes are removed, then replacement mapping is applied."""
-        result = u.Ldif.normalize_syntax_oid(syntax, replacements=replacements)
-        tm.that(result, eq=expected)
+        result = tests.u.Ldif.normalize_syntax_oid(syntax, replacements=replacements)
+        tests.tm.that(result, eq=expected)
 
     @staticmethod
     @c.Tests.MARK.parametrize("empty", ["", None])
     def test_syntax_oid_returns_falsy_input_unchanged(empty: str | None) -> None:
         """Empty string and None are returned unchanged."""
-        result = u.Ldif.normalize_syntax_oid(empty)
-        tm.that(result, eq=empty)
+        result = tests.u.Ldif.normalize_syntax_oid(empty)
+        tests.tm.that(result, eq=empty)
 
     @staticmethod
     def test_syntax_oid_leaves_one_sided_quote_intact() -> None:
         """Only a fully quote-wrapped OID is unquoted; a lone quote stays."""
-        result = u.Ldif.normalize_syntax_oid("'1.3.6.1.4.1.1466.115.121.1.15")
-        tm.that(result, eq="'1.3.6.1.4.1.1466.115.121.1.15")
+        result = tests.u.Ldif.normalize_syntax_oid("'1.3.6.1.4.1.1466.115.121.1.15")
+        tests.tm.that(result, eq="'1.3.6.1.4.1.1466.115.121.1.15")
 
     @staticmethod
     def test_syntax_oid_is_idempotent() -> None:
         """Normalizing an already-clean OID is a fixed point."""
-        once = u.Ldif.normalize_syntax_oid("'1.3.6.1.4.1.1466.115.121.1.15'")
-        twice = u.Ldif.normalize_syntax_oid(once)
-        tm.that(once, eq="1.3.6.1.4.1.1466.115.121.1.15")
-        tm.that(twice, eq="1.3.6.1.4.1.1466.115.121.1.15")
+        once = tests.u.Ldif.normalize_syntax_oid("'1.3.6.1.4.1.1466.115.121.1.15'")
+        twice = tests.u.Ldif.normalize_syntax_oid(once)
+        tests.tm.that(once, eq="1.3.6.1.4.1.1466.115.121.1.15")
+        tests.tm.that(twice, eq="1.3.6.1.4.1.1466.115.121.1.15")

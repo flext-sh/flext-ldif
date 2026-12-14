@@ -12,7 +12,8 @@ from __future__ import annotations
 
 from collections.abc import MutableSequence, Sequence
 
-from examples import m, p, r, t
+import examples
+from examples import p, t
 
 
 class ExamplesFlextLdifSchemaBuilding:
@@ -29,7 +30,7 @@ class ExamplesFlextLdifSchemaBuilding:
             The resulting ``m.Ldif.Entry | None``.
 
         """
-        result = m.Ldif.Entry.create(dn=dn, attributes=attributes)
+        result = examples.m.Ldif.Entry.create(dn=dn, attributes=attributes)
         return result.unwrap() if result.success else None
 
     @staticmethod
@@ -127,7 +128,7 @@ class ExamplesFlextLdifSchemaBuilding:
         schema_entries.extend(
             ExamplesFlextLdifSchemaBuilding.object_class_entries(object_classes),
         )
-        return r[MutableSequence[p.Ldif.Entry]].ok(schema_entries)
+        return examples.r[MutableSequence[p.Ldif.Entry]].ok(schema_entries)
 
 
 # Module-level rebinding of the namespace surface: the lazy package export and

@@ -6,11 +6,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence, Sequence
+from collections.abc import MutableSequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextvars import copy_context
+from typing import TYPE_CHECKING
 
-from flext_ldif import m, p, r, s, t, u
+import flext_ldif
+from flext_ldif import p, s, t
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 class FlextLdifProcessing(s[p.Ldif.Response]):
@@ -26,10 +31,12 @@ class FlextLdifProcessing(s[p.Ldif.Response]):
             msg = "Entry attributes cannot be None"
             raise ValueError(msg)
         attrs_dict = entry.attributes.attributes
-        validated: p.Ldif.ProcessingResult = m.Ldif.ProcessingResult.model_validate({
-            "dn": dn_str,
-            "attributes": attrs_dict,
-        })
+        validated: p.Ldif.ProcessingResult = (
+            flext_ldif.m.Ldif.ProcessingResult.model_validate({
+                "dn": dn_str,
+                "attributes": attrs_dict,
+            })
+        )
         return validated
 
     def process_entries(
@@ -48,7 +55,9 @@ class FlextLdifProcessing(s[p.Ldif.Response]):
             options.model_dump(mode="python") if options is not None else {}
         )
         payload.update(kwargs)
-        validated_options = m.Ldif.ProcessEntriesOptions.model_validate(payload)
+        validated_options = flext_ldif.m.Ldif.ProcessEntriesOptions.model_validate(
+            payload
+        )
         if validated_options.parallel:
             max_workers_actual = min(len(entries), validated_options.max_workers)
             with ThreadPoolExecutor(max_workers=max_workers_actual) as executor:
@@ -57,11 +66,12 @@ class FlextLdifProcessing(s[p.Ldif.Response]):
                     for entry in entries
                 ]
                 results = [future.result() for future in as_completed(futures)]
-            return r[MutableSequence[p.Ldif.ProcessingResult]].ok(results)
+            return flext_ldif.r[MutableSequence[p.Ldif.ProcessingResult]].ok(results)
         _ = validated_options.batch_size
         return (
-            r[MutableSequence[p.Ldif.ProcessingResult]]
-            .from_result(u.process(entries, self._process_entry))
+            flext_ldif
+            .r[MutableSequence[p.Ldif.ProcessingResult]]
+            .from_result(flext_ldif.u.process(entries, self._process_entry))
             .map(list)
         )
 

@@ -14,7 +14,8 @@ from collections.abc import MutableMapping
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from examples import create_entry_or_none, ldif, p, r, t, u
+import examples
+from examples import p, t
 
 if TYPE_CHECKING:
     from flext_ldif import FlextLdif
@@ -107,7 +108,7 @@ class ExamplesFlextLdifSchemaMigration:
                     attrs_dict["mail"] = attr_values
                 else:
                     attrs_dict[attr_name] = attr_values
-        return create_entry_or_none(
+        return examples.create_entry_or_none(
             dn=ExamplesFlextLdifSchemaMigration._migrated_dn(ldif_entry),
             attributes=attrs_dict,
         )
@@ -126,9 +127,9 @@ class ExamplesFlextLdifSchemaMigration:
         """
         validation_result = api.validate_entries(entries)
         if not validation_result.success:
-            return r[t.JsonMapping].fail(validation_result.error)
+            return examples.r[t.JsonMapping].fail(validation_result.error)
         report = validation_result.unwrap()
-        return r[t.JsonMapping].ok({
+        return examples.r[t.JsonMapping].ok({
             "valid": report.valid_entries,
             "invalid": report.invalid_entries,
             "errors": len(report.errors),
@@ -142,7 +143,7 @@ class ExamplesFlextLdifSchemaMigration:
             The resulting ``p.Result[t.JsonMapping]``.
 
         """
-        api = ldif()
+        api = examples.ldif()
         source_dir, migrated_dir = (
             ExamplesFlextLdifSchemaMigration._prepare_migration_dirs()
         )
@@ -175,8 +176,8 @@ class ExamplesFlextLdifSchemaMigration:
             output_file = migrated_dir / "migrated_schema_compliant.ldif"
             write_result = api.write_ldif_file(migrated_entries, output_file)
             migration_results["output_written"] = write_result.success
-        return r[t.JsonMapping].ok(
-            u.json_mapping_adapter().validate_python(migration_results),
+        return examples.r[t.JsonMapping].ok(
+            examples.u.json_mapping_adapter().validate_python(migration_results),
         )
 
 

@@ -7,13 +7,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import p
+import tests
 
 
 class TestsFlextLdifTypingsService:
     """Service test typings namespace."""
 
-    type ServerClass = type[p.Ldif.SchemaServer]
+    type ServerClass = type[tests.p.Ldif.SchemaServer]
 
 
 __all__: list[str] = ["TestsFlextLdifTypingsService"]

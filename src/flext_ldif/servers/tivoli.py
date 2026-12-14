@@ -10,7 +10,8 @@ import re
 from collections.abc import MutableSequence
 from typing import ClassVar, override
 
-from flext_ldif import c, m, p, r, t, u
+import flext_ldif
+from flext_ldif import c, m, p, t
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._base import FlextLdifServersDialectSchema
 from flext_ldif.servers._rfc import (
@@ -166,7 +167,7 @@ class FlextLdifServersTivoli(FlextLdifServersRfc):
 
             """
             try:
-                attr_name, content = u.Ldif.split_acl_line(acl_line)
+                attr_name, content = flext_ldif.u.Ldif.split_acl_line(acl_line)
                 _ = attr_name
                 access_match = (
                     FlextLdifServersTivoli.Constants.ACL_ACCESS_PATTERN_RE.search(
@@ -197,9 +198,11 @@ class FlextLdifServersTivoli(FlextLdifServersRfc):
                     server_type=self._get_server_type(),
                     raw_acl=acl_line,
                 )
-                return r[p.Ldif.Acl].ok(acl)
+                return flext_ldif.r[p.Ldif.Acl].ok(acl)
             except c.EXC_BASIC_TYPE as exc:
-                return r[p.Ldif.Acl].fail_op("IBM Tivoli DS ACL parsing", exc)
+                return flext_ldif.r[p.Ldif.Acl].fail_op(
+                    "IBM Tivoli DS ACL parsing", exc
+                )
 
         @override
         def _write_acl(self, acl_data: p.Ldif.Acl) -> p.Result[str]:
@@ -224,7 +227,7 @@ class FlextLdifServersTivoli(FlextLdifServersRfc):
             """
             acl_attribute = FlextLdifServersTivoli.Constants.ACL_PRIMARY_ATTRIBUTE_NAME
             if acl_data.raw_acl:
-                return r[str].ok(acl_data.raw_acl)
+                return flext_ldif.r[str].ok(acl_data.raw_acl)
             parts: MutableSequence[str] = []
             if acl_data.target and acl_data.target.target_dn:
                 parts.append(acl_data.target.target_dn)
@@ -241,7 +244,7 @@ class FlextLdifServersTivoli(FlextLdifServersRfc):
                 if acl_content
                 else f"{acl_attribute}:"
             )
-            return r[str].ok(acl_str)
+            return flext_ldif.r[str].ok(acl_str)
 
         @staticmethod
         def _active_tivoli_permissions(
@@ -284,7 +287,7 @@ class FlextLdifServersTivoli(FlextLdifServersRfc):
 
             """
             constants = FlextLdifServersTivoli.Constants
-            return u.Ldif.entry_carries_markers(
+            return flext_ldif.u.Ldif.entry_carries_markers(
                 entry_dn, attributes, constants.ENTRY_DETECTION
             )
 
@@ -306,7 +309,7 @@ class FlextLdifServersTivoli(FlextLdifServersRfc):
                 The resulting ``str``.
 
             """
-            norm_result = u.Ldif.norm(entry_dn)
+            norm_result = flext_ldif.u.Ldif.norm(entry_dn)
             if norm_result.success:
                 normalized: str = norm_result.value
                 return normalized
@@ -322,7 +325,9 @@ class FlextLdifServersTivoli(FlextLdifServersRfc):
             try:
                 return self._process_tivoli_entry(entry)
             except c.EXC_BASIC_TYPE as exc:
-                return r[p.Ldif.Entry].fail_op("IBM Tivoli DS entry processing", exc)
+                return flext_ldif.r[p.Ldif.Entry].fail_op(
+                    "IBM Tivoli DS entry processing", exc
+                )
 
         def _process_tivoli_entry(self, entry: p.Ldif.Entry) -> p.Result[p.Ldif.Entry]:
             """Normalize IBM Tivoli DS entry attributes.
@@ -332,11 +337,11 @@ class FlextLdifServersTivoli(FlextLdifServersRfc):
 
             """
             if not entry.dn:
-                return r[p.Ldif.Entry].fail(
+                return flext_ldif.r[p.Ldif.Entry].fail(
                     "Entry DN is required for Tivoli DS normalization",
                 )
             if not entry.attributes:
-                return r[p.Ldif.Entry].fail(
+                return flext_ldif.r[p.Ldif.Entry].fail(
                     "Entry attributes are required for Tivoli DS normalization",
                 )
             attributes: t.MutableStrSequenceMapping = {**entry.attributes.attributes}
@@ -356,7 +361,7 @@ class FlextLdifServersTivoli(FlextLdifServersRfc):
                 "attributes": processed_attributes,
             })
             processed_entry = entry.model_copy(update={"attributes": new_attrs})
-            return r[p.Ldif.Entry].ok(processed_entry)
+            return flext_ldif.r[p.Ldif.Entry].ok(processed_entry)
 
         @staticmethod
         def _is_config_entry(entry_dn: str) -> bool:

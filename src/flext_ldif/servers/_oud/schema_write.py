@@ -18,9 +18,13 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableMapping, MutableSequence
-from typing import ClassVar
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, m, p, r, t, u
+import flext_ldif
+from flext_ldif import c, p, t, u
+
+if TYPE_CHECKING:
+    from typing import ClassVar
 
 
 class FlextLdifServersOudSchemaWrite:
@@ -51,10 +55,10 @@ class FlextLdifServersOudSchemaWrite:
 
         """
         if not cls.carries_schema_definitions(entry):
-            return r[p.Ldif.Entry].ok(entry)
+            return flext_ldif.r[p.Ldif.Entry].ok(entry)
         servers_result = cls._resolve_write_schema_servers(entry, registry=registry)
         if servers_result.failure:
-            return r[p.Ldif.Entry].from_failure(servers_result)
+            return flext_ldif.r[p.Ldif.Entry].from_failure(servers_result)
         source_schema, target_schema = servers_result.value
         attributes_result = cls._normalize_schema_attributes(
             entry,
@@ -62,7 +66,7 @@ class FlextLdifServersOudSchemaWrite:
             target_schema,
         )
         if attributes_result.failure:
-            return r[p.Ldif.Entry].from_failure(attributes_result)
+            return flext_ldif.r[p.Ldif.Entry].from_failure(attributes_result)
         return cls._normalize_schema_change_operations(
             attributes_result.value,
             source_schema,
@@ -112,7 +116,9 @@ class FlextLdifServersOudSchemaWrite:
         try:
             source_type = u.Ldif.normalize_server_type(source_type).value
         except ValueError as exc:
-            return r[tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]].fail_op(
+            return flext_ldif.r[
+                tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]
+            ].fail_op(
                 "resolve source schema for OUD write",
                 exc,
             )
@@ -120,17 +126,19 @@ class FlextLdifServersOudSchemaWrite:
         for name in (source_type, c.Ldif.ServerTypes.OUD.value):
             result = registry.fetch_plugin(c.Ldif.SERVERS, name)
             if result.failure:
-                return r[tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]].from_failure(
-                    result
-                )
+                return flext_ldif.r[
+                    tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]
+                ].from_failure(result)
             server = result.value
             if not isinstance(server, p.Ldif.ServerServer):
-                return r[tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]].fail_op(
+                return flext_ldif.r[
+                    tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]
+                ].fail_op(
                     "resolve schema for OUD write",
                     "Stored dialect lacks server capability",
                 )
             schemas.append(server.schema_server)
-        return r[tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]].ok((
+        return flext_ldif.r[tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]].ok((
             schemas[0],
             schemas[1],
         ))
@@ -149,7 +157,7 @@ class FlextLdifServersOudSchemaWrite:
 
         """
         if entry.attributes is None:
-            return r[p.Ldif.Entry].ok(entry)
+            return flext_ldif.r[p.Ldif.Entry].ok(entry)
         normalized_values: t.MutableStrSequenceMapping = {}
         for attr_name, values in entry.attributes.attributes.items():
             if attr_name.lower() not in cls._SCHEMA_DEFINITION_ATTRS:
@@ -163,12 +171,12 @@ class FlextLdifServersOudSchemaWrite:
                     target_schema=target_schema,
                 )
                 if normalized_result.failure:
-                    return r[p.Ldif.Entry].from_failure(normalized_result)
+                    return flext_ldif.r[p.Ldif.Entry].from_failure(normalized_result)
                 new_values.append(normalized_result.value)
             if new_values != list(values):
                 normalized_values[attr_name] = new_values
         if not normalized_values:
-            return r[p.Ldif.Entry].ok(entry)
+            return flext_ldif.r[p.Ldif.Entry].ok(entry)
         merged_attributes: t.MutableStrSequenceMapping = dict(
             entry.attributes.attributes.items(),
         )
@@ -180,10 +188,10 @@ class FlextLdifServersOudSchemaWrite:
             ).items()
             if attr_name.lower() not in normalized_values
         }
-        return r[p.Ldif.Entry].ok(
+        return flext_ldif.r[p.Ldif.Entry].ok(
             entry.model_copy(
                 update={
-                    "attributes": m.Ldif.Attributes.model_validate({
+                    "attributes": flext_ldif.m.Ldif.Attributes.model_validate({
                         "attributes": merged_attributes,
                         "attribute_metadata": pruned_metadata,
                         "metadata": entry.attributes.metadata,
@@ -206,7 +214,7 @@ class FlextLdifServersOudSchemaWrite:
 
         """
         if not entry.change_operations:
-            return r[p.Ldif.Entry].ok(entry)
+            return flext_ldif.r[p.Ldif.Entry].ok(entry)
         normalized_operations: MutableSequence[p.Ldif.ChangeOperation] = []
         changed = False
         for change_operation in entry.change_operations:
@@ -222,7 +230,7 @@ class FlextLdifServersOudSchemaWrite:
                     target_schema=target_schema,
                 )
                 if normalized_result.failure:
-                    return r[p.Ldif.Entry].from_failure(normalized_result)
+                    return flext_ldif.r[p.Ldif.Entry].from_failure(normalized_result)
                 if normalized_result.value != value_data.value:
                     changed = True
                 new_values.append(
@@ -238,8 +246,8 @@ class FlextLdifServersOudSchemaWrite:
                 change_operation.model_copy(update={"values": new_values}),
             )
         if not changed:
-            return r[p.Ldif.Entry].ok(entry)
-        return r[p.Ldif.Entry].ok(
+            return flext_ldif.r[p.Ldif.Entry].ok(entry)
+        return flext_ldif.r[p.Ldif.Entry].ok(
             entry.model_copy(update={"change_operations": normalized_operations}),
         )
 
@@ -260,7 +268,7 @@ class FlextLdifServersOudSchemaWrite:
         if attr_name.lower() == c.Ldif.ATTRIBUTE_TYPES.lower():
             parse_result = source_schema.parse_attribute(value)
             if parse_result.failure:
-                return r[str].fail_op(
+                return flext_ldif.r[str].fail_op(
                     f"parse {attr_name} definition for OUD write",
                     parse_result.error,
                 )
@@ -268,13 +276,13 @@ class FlextLdifServersOudSchemaWrite:
         else:
             parse_result_oc = source_schema.parse_objectclass(value)
             if parse_result_oc.failure:
-                return r[str].fail_op(
+                return flext_ldif.r[str].fail_op(
                     f"parse {attr_name} definition for OUD write",
                     parse_result_oc.error,
                 )
             write_result = target_schema.write_objectclass(parse_result_oc.value)
         if write_result.failure:
-            return r[str].fail_op(
+            return flext_ldif.r[str].fail_op(
                 f"serialize {attr_name} definition for OUD write",
                 write_result.error,
             )

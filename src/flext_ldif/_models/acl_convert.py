@@ -18,7 +18,8 @@ from typing import Annotated
 
 from flext_core import m
 
-from flext_ldif import p, t
+import flext_ldif
+from flext_ldif import t
 
 
 class FlextLdifModelsAclConvert:
@@ -158,7 +159,7 @@ class FlextLdifModelsAclConvert:
             ],
             m.Field(
                 default_factory=lambda: MappingProxyType[
-                    str, p.Ldif.AclSecurityGroup
+                    str, flext_ldif.p.Ldif.AclSecurityGroup
                 ]({}),
                 description="Group entries keyed by DN key",
             ),

@@ -12,12 +12,18 @@ from __future__ import annotations
 import os
 from importlib.util import find_spec
 from pathlib import Path
-from typing import TYPE_CHECKING, ClassVar, Final
+from typing import TYPE_CHECKING
 
 from flext_tests import u
-from flext_tests.docker import FlextTestsDocker
 
-from tests import c, p, tk
+import tests
+from tests import c, p
+
+if TYPE_CHECKING:
+    from typing import ClassVar, Final
+
+    from flext_tests.docker import FlextTestsDocker
+
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -263,7 +269,7 @@ class TestsFlextLdifLdapClient:
             ),
             c.Tests.PROJECT_ROOT,
         )
-        return tk.shared(
+        return tests.tk.shared(
             c.Tests.DOCKER_CONTAINER_NAME,
             repository_root=repository_root,
         )

@@ -6,11 +6,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping, MutableSequence
 from typing import TYPE_CHECKING
 
-from flext_ldif import c
+import flext_ldif
 from flext_ldif._utilities import _entry
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, MutableSequence
+
 
 if TYPE_CHECKING:
     from flext_ldif import p, t
@@ -71,11 +74,11 @@ class FlextLdifUtilitiesEntryRfcViolations:
             The previous context extended with this validation's facts.
 
         """
-        context = c.Ldif.RfcValidationContext
+        context = flext_ldif.c.Ldif.RfcValidationContext
         return {
             **previous,
             context.VALIDATOR_KEY: context.VALIDATOR_NAME,
-            c.Ldif.DictKeys.DN: dn_value,
+            flext_ldif.c.Ldif.DictKeys.DN: dn_value,
             context.ATTRIBUTE_COUNT_KEY: str(
                 len(entry.attributes.attributes) if entry.attributes is not None else 0
             ),

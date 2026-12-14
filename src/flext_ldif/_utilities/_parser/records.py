@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import MutableSequence
 
-from flext_ldif import c
+import flext_ldif
 
 
 class FlextLdifUtilitiesParserRecords:
@@ -28,9 +28,9 @@ class FlextLdifUtilitiesParserRecords:
         """
         lines: MutableSequence[tuple[int, str]] = []
         current: tuple[int, str] | None = None
-        continuation_marks = (c.Ldif.LINE_CONTINUATION_SPACE, "\t")
+        continuation_marks = (flext_ldif.c.Ldif.LINE_CONTINUATION_SPACE, "\t")
         for number, separated_line in enumerate(
-            ldif_content.split(c.Ldif.LINE_SEPARATOR),
+            ldif_content.split(flext_ldif.c.Ldif.LINE_SEPARATOR),
             start=1,
         ):
             raw_line = separated_line.removesuffix("\r")

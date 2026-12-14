@@ -8,37 +8,40 @@ from __future__ import annotations
 
 from collections.abc import MutableSequence
 
-from flext_ldif import FlextLdifProtocols
+import flext_ldif
 
 
 class FlextLdifTypesDomain:
     """Composite LDIF aliases built from canonical protocols."""
 
-    type AclPayload = FlextLdifProtocols.Ldif.Acl | str
-    type EntryPayload = FlextLdifProtocols.Ldif.Entry | str
-    type EntryLike = FlextLdifProtocols.Ldif.Entry
-    type EntrySequence = MutableSequence[FlextLdifProtocols.Ldif.Entry]
-    type EntryOrEntries = FlextLdifProtocols.Ldif.Entry | EntrySequence
-    type SchemaAttributeLike = FlextLdifProtocols.Ldif.SchemaAttribute
-    type SchemaObjectClassLike = FlextLdifProtocols.Ldif.SchemaObjectClass
+    type AclPayload = flext_ldif.FlextLdifProtocols.Ldif.Acl | str
+    type EntryPayload = flext_ldif.FlextLdifProtocols.Ldif.Entry | str
+    type EntryLike = flext_ldif.FlextLdifProtocols.Ldif.Entry
+    type EntrySequence = MutableSequence[flext_ldif.FlextLdifProtocols.Ldif.Entry]
+    type EntryOrEntries = flext_ldif.FlextLdifProtocols.Ldif.Entry | EntrySequence
+    type SchemaAttributeLike = flext_ldif.FlextLdifProtocols.Ldif.SchemaAttribute
+    type SchemaObjectClassLike = flext_ldif.FlextLdifProtocols.Ldif.SchemaObjectClass
     type SchemaItem = SchemaAttributeLike | SchemaObjectClassLike
-    type AclLike = FlextLdifProtocols.Ldif.Acl
+    type AclLike = flext_ldif.FlextLdifProtocols.Ldif.Acl
     type AclAttributeNames = frozenset[str]
     type AclSequence = MutableSequence[AclLike]
     type ConvertedModel = EntryLike | SchemaItem | AclLike
     type SchemaConversionValue = SchemaItem | str
     type EventType = (
-        FlextLdifProtocols.Ldif.ConversionEvent | FlextLdifProtocols.Ldif.DnEvent
+        flext_ldif.FlextLdifProtocols.Ldif.ConversionEvent
+        | flext_ldif.FlextLdifProtocols.Ldif.DnEvent
     )
-    type ResponseLike = FlextLdifProtocols.Ldif.Response
-    type ParseResponseLike = FlextLdifProtocols.Ldif.ParseResponse
-    type ValidationResultLike = FlextLdifProtocols.Ldif.ValidationResult
-    type MigrationPipelineResultLike = FlextLdifProtocols.Ldif.MigrationPipelineResult
-    type WriteResponseLike = FlextLdifProtocols.Ldif.WriteResponse
-    type ServerServerLike = FlextLdifProtocols.Ldif.ServerServer
+    type ResponseLike = flext_ldif.FlextLdifProtocols.Ldif.Response
+    type ParseResponseLike = flext_ldif.FlextLdifProtocols.Ldif.ParseResponse
+    type ValidationResultLike = flext_ldif.FlextLdifProtocols.Ldif.ValidationResult
+    type MigrationPipelineResultLike = (
+        flext_ldif.FlextLdifProtocols.Ldif.MigrationPipelineResult
+    )
+    type WriteResponseLike = flext_ldif.FlextLdifProtocols.Ldif.WriteResponse
+    type ServerServerLike = flext_ldif.FlextLdifProtocols.Ldif.ServerServer
     type AclBrowsePlacement = tuple[
-        FlextLdifProtocols.Ldif.AclBindLeaf,
-        FlextLdifProtocols.Ldif.AclBindLeaf | None,
+        flext_ldif.FlextLdifProtocols.Ldif.AclBindLeaf,
+        flext_ldif.FlextLdifProtocols.Ldif.AclBindLeaf | None,
         str | None,
         str,
         str | None,

@@ -6,9 +6,15 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import FlextLdifShared, c, m, p
+import flext_ldif
+from flext_ldif import c
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
+
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesServerConfig:
@@ -22,7 +28,7 @@ class FlextLdifUtilitiesServerConfig:
             The resulting ``c.Ldif.ServerTypes``.
 
         """
-        return FlextLdifShared.normalize_server_type(server_type)
+        return flext_ldif.FlextLdifShared.normalize_server_type(server_type)
 
     @staticmethod
     def resolve_all_server_types() -> MutableSequence[str]:
@@ -109,7 +115,7 @@ class FlextLdifUtilitiesServerConfig:
             normalized_server_type,
             frozenset(),
         )
-        return m.Ldif.ServerValidationRules(
+        return flext_ldif.m.Ldif.ServerValidationRules(
             requires_objectclass="requires_objectclass" in validation_capabilities,
             requires_naming_attr="requires_naming_attr" in validation_capabilities,
             requires_binary_option="requires_binary_option" in validation_capabilities,

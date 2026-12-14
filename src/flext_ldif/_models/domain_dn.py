@@ -7,11 +7,15 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableMapping, MutableSequence, Sequence
-from typing import Annotated, ClassVar, Self, override
+from typing import TYPE_CHECKING, Annotated, ClassVar, Self, override
 
 from flext_cli import m, r
 
-from flext_ldif import c, p, t
+import flext_ldif
+from flext_ldif import t
+
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifModelsDomainDN:
@@ -190,7 +194,7 @@ class FlextLdifModelsDomainDN:
             if current.strip():
                 components.append(current.strip())
             for component in components:
-                if not c.Ldif.DN_COMPONENT_RE.match(component):
+                if not flext_ldif.c.Ldif.DN_COMPONENT_RE.match(component):
                     msg = (
                         f"RFC 4514 § 2.3: invalid DN component {component!r} in DN "
                         f"{value!r}"

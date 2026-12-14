@@ -12,7 +12,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, ldif, p, tm, u
+import tests
+from tests import c, p, u
 
 
 class TestsFlextLdifErrorRecovery:
@@ -22,7 +23,7 @@ class TestsFlextLdifErrorRecovery:
     @staticmethod
     def api() -> p.Ldif.LdifClient:
         """Return a configured LDIF facade instance (public DSL alias)."""
-        return ldif()
+        return tests.ldif()
 
     # ------------------------------------------------------------------
     # Well-formed parsing: DN and attributes are preserved verbatim.
@@ -39,14 +40,14 @@ class TestsFlextLdifErrorRecovery:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         response = result.unwrap()
-        tm.that(len(response.entries), eq=1)
+        tests.tm.that(len(response.entries), eq=1)
         entry = response.entries[0]
-        dn = tm.not_none(entry.dn)
-        tm.that(dn.value, eq="cn=Test,dc=example,dc=com")
-        attributes = tm.not_none(entry.attributes)
-        tm.that(set(attributes.attributes), eq={"objectClass", "cn", "sn"})
+        dn = tests.tm.not_none(entry.dn)
+        tests.tm.that(dn.value, eq="cn=Test,dc=example,dc=com")
+        attributes = tests.tm.not_none(entry.attributes)
+        tests.tm.that(set(attributes.attributes), eq={"objectClass", "cn", "sn"})
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -81,11 +82,11 @@ class TestsFlextLdifErrorRecovery:
         """
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entries = result.unwrap().entries
-        tm.that(len(entries), eq=1)
-        dn = tm.not_none(entries[0].dn)
-        tm.that(dn.value, eq=expected_dn)
+        tests.tm.that(len(entries), eq=1)
+        dn = tests.tm.not_none(entries[0].dn)
+        tests.tm.that(dn.value, eq=expected_dn)
 
     # ------------------------------------------------------------------
     # Attribute value semantics.
@@ -103,10 +104,10 @@ class TestsFlextLdifErrorRecovery:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entry = result.unwrap().entries[0]
-        attributes = tm.not_none(entry.attributes)
-        tm.that(
+        attributes = tests.tm.not_none(entry.attributes)
+        tests.tm.that(
             attributes.attributes["mail"],
             eq=["a@example.com", "b@example.com", "c@example.com"],
         )
@@ -120,10 +121,10 @@ class TestsFlextLdifErrorRecovery:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entry = result.unwrap().entries[0]
-        attributes = tm.not_none(entry.attributes)
-        tm.that(attributes.attributes["description"], eq=[""])
+        attributes = tests.tm.not_none(entry.attributes)
+        tests.tm.that(attributes.attributes["description"], eq=[""])
 
     @staticmethod
     def test_folded_continuation_lines_concatenate_into_single_value(
@@ -137,10 +138,10 @@ class TestsFlextLdifErrorRecovery:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entry = result.unwrap().entries[0]
-        attributes = tm.not_none(entry.attributes)
-        tm.that(attributes.attributes["description"], eq=["abcd"])
+        attributes = tests.tm.not_none(entry.attributes)
+        tests.tm.that(attributes.attributes["description"], eq=["abcd"])
 
     @staticmethod
     def test_very_long_value_is_not_truncated(api: p.Ldif.LdifClient) -> None:
@@ -153,10 +154,10 @@ class TestsFlextLdifErrorRecovery:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entry = result.unwrap().entries[0]
-        attributes = tm.not_none(entry.attributes)
-        tm.that(attributes.attributes["description"], eq=[long_value])
+        attributes = tests.tm.not_none(entry.attributes)
+        tests.tm.that(attributes.attributes["description"], eq=[long_value])
 
     @staticmethod
     def test_base64_binary_attribute_is_parsed_as_named_attribute(
@@ -170,10 +171,10 @@ class TestsFlextLdifErrorRecovery:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entry = result.unwrap().entries[0]
-        attributes = tm.not_none(entry.attributes)
-        tm.that(attributes.attributes, has="jpegPhoto")
+        attributes = tests.tm.not_none(entry.attributes)
+        tests.tm.that(attributes.attributes, has="jpegPhoto")
 
     @staticmethod
     def test_unicode_attribute_value_is_preserved(api: p.Ldif.LdifClient) -> None:
@@ -185,10 +186,10 @@ class TestsFlextLdifErrorRecovery:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entry = result.unwrap().entries[0]
-        attributes = tm.not_none(entry.attributes)
-        tm.that(attributes.attributes["description"], eq=["café, naïve, résumé"])
+        attributes = tests.tm.not_none(entry.attributes)
+        tests.tm.that(attributes.attributes["description"], eq=["café, naïve, résumé"])
 
     # ------------------------------------------------------------------
     # Malformed input never raises and is never dropped silently: the
@@ -227,10 +228,10 @@ class TestsFlextLdifErrorRecovery:
         cause: str,
     ) -> None:
         """A record that cannot become an entry fails with its line and cause."""
-        error = tm.fail(api.parse_ldif(content))
+        error = tests.tm.fail(api.parse_ldif(content))
 
-        tm.that(error, has=f"line {line}")
-        tm.that(error, has=cause)
+        tests.tm.that(error, has=f"line {line}")
+        tests.tm.that(error, has=cause)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -259,10 +260,10 @@ class TestsFlextLdifErrorRecovery:
         cause: str,
     ) -> None:
         """A malformed record line fails the parse with its line, never dropped."""
-        error = tm.fail(api.parse_ldif(content))
+        error = tests.tm.fail(api.parse_ldif(content))
 
-        tm.that(error, has=f"line {line}")
-        tm.that(error, has=cause)
+        tests.tm.that(error, has=f"line {line}")
+        tests.tm.that(error, has=cause)
 
     @staticmethod
     def test_dn_only_entry_parses_with_empty_attributes(
@@ -273,12 +274,12 @@ class TestsFlextLdifErrorRecovery:
 
         result = api.parse_ldif(content)
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entries = result.unwrap().entries
-        tm.that(len(entries), eq=1)
+        tests.tm.that(len(entries), eq=1)
         entry = entries[0]
-        dn = tm.not_none(entry.dn)
-        tm.that(dn.value, eq="cn=Minimal,dc=example,dc=com")
+        dn = tests.tm.not_none(entry.dn)
+        tests.tm.that(dn.value, eq="cn=Minimal,dc=example,dc=com")
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -300,8 +301,8 @@ class TestsFlextLdifErrorRecovery:
         """Truncated / orphaned / unterminated input recovers the valid entries."""
         result = api.parse_ldif(content)
 
-        tm.ok(result)
-        tm.that(len(result.unwrap().entries), eq=expected_count)
+        tests.tm.ok(result)
+        tests.tm.that(len(result.unwrap().entries), eq=expected_count)
 
     @staticmethod
     @c.Tests.MARK.parametrize(
@@ -334,9 +335,9 @@ class TestsFlextLdifErrorRecovery:
 
         # The contract is a structured result: querying success must never raise,
         # and on success the entries collection is always a list.
-        tm.that(result.success, is_=bool)
+        tests.tm.that(result.success, is_=bool)
         if result.success:
-            tm.that(result.unwrap().entries, is_=list)
+            tests.tm.that(result.unwrap().entries, is_=list)
 
     # ------------------------------------------------------------------
     # Round-trip invariant.
@@ -352,21 +353,21 @@ class TestsFlextLdifErrorRecovery:
         )
 
         first = api.parse_ldif(content)
-        tm.ok(first)
+        tests.tm.ok(first)
         original = first.unwrap().entries
 
         written = api.write(original)
-        tm.ok(written)
-        serialized = tm.not_none(written.unwrap().content)
+        tests.tm.ok(written)
+        serialized = tests.tm.not_none(written.unwrap().content)
 
         second = api.parse_ldif(serialized)
-        tm.ok(second)
+        tests.tm.ok(second)
         reparsed = second.unwrap().entries
 
-        tm.that(len(reparsed), eq=len(original))
-        original_dn = tm.not_none(original[0].dn)
-        reparsed_dn = tm.not_none(reparsed[0].dn)
-        tm.that(reparsed_dn.value, eq=original_dn.value)
-        original_attributes = tm.not_none(original[0].attributes)
-        reparsed_attributes = tm.not_none(reparsed[0].attributes)
-        tm.that(reparsed_attributes.attributes, eq=original_attributes.attributes)
+        tests.tm.that(len(reparsed), eq=len(original))
+        original_dn = tests.tm.not_none(original[0].dn)
+        reparsed_dn = tests.tm.not_none(reparsed[0].dn)
+        tests.tm.that(reparsed_dn.value, eq=original_dn.value)
+        original_attributes = tests.tm.not_none(original[0].attributes)
+        reparsed_attributes = tests.tm.not_none(reparsed[0].attributes)
+        tests.tm.that(reparsed_attributes.attributes, eq=original_attributes.attributes)

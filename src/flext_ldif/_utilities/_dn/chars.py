@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from collections.abc import MutableSequence
 
-from flext_ldif import c
+import flext_ldif
 
 
 class FlextLdifUtilitiesDNChars:
@@ -25,7 +25,10 @@ class FlextLdifUtilitiesDNChars:
         if not char or len(char) != 1:
             return False
         code = ord(char)
-        if code < c.Ldif.SAFE_CHAR_MIN or code > c.Ldif.SAFE_CHAR_MAX:
+        if (
+            code < flext_ldif.c.Ldif.SAFE_CHAR_MIN
+            or code > flext_ldif.c.Ldif.SAFE_CHAR_MAX
+        ):
             return False
         return code not in excluded
 
@@ -37,7 +40,7 @@ class FlextLdifUtilitiesDNChars:
             The resulting ``bool``.
 
         """
-        return cls._is_rfc_char_class(char, c.Ldif.DN_LUTF1_EXCLUDE)
+        return cls._is_rfc_char_class(char, flext_ldif.c.Ldif.DN_LUTF1_EXCLUDE)
 
     @classmethod
     def sutf1_char(cls, char: str) -> bool:
@@ -47,7 +50,7 @@ class FlextLdifUtilitiesDNChars:
             The resulting ``bool``.
 
         """
-        return cls._is_rfc_char_class(char, c.Ldif.DN_SUTF1_EXCLUDE)
+        return cls._is_rfc_char_class(char, flext_ldif.c.Ldif.DN_SUTF1_EXCLUDE)
 
     @classmethod
     def tutf1_char(cls, char: str) -> bool:
@@ -57,7 +60,7 @@ class FlextLdifUtilitiesDNChars:
             The resulting ``bool``.
 
         """
-        return cls._is_rfc_char_class(char, c.Ldif.DN_TUTF1_EXCLUDE)
+        return cls._is_rfc_char_class(char, flext_ldif.c.Ldif.DN_TUTF1_EXCLUDE)
 
     @staticmethod
     def utfmb_char(char: str) -> bool:
@@ -69,7 +72,7 @@ class FlextLdifUtilitiesDNChars:
             The resulting ``bool``.
 
         """
-        return len(char) == 1 and ord(char) > c.Ldif.SAFE_CHAR_MAX
+        return len(char) == 1 and ord(char) > flext_ldif.c.Ldif.SAFE_CHAR_MAX
 
     @classmethod
     def valid_dn_string(
@@ -97,7 +100,7 @@ class FlextLdifUtilitiesDNChars:
         )
         if is_bad_lead and strict:
             errors.append(f"Invalid lead character: {value[0]!r}")
-        min_len_for_escape = c.Ldif.MIN_DN_LENGTH
+        min_len_for_escape = flext_ldif.c.Ldif.MIN_DN_LENGTH
         is_escaped_trail = len(value) >= min_len_for_escape and value[-2] == "\\"
         is_bad_trail = not (
             cls.tutf1_char(value[-1]) or cls.utfmb_char(value[-1])

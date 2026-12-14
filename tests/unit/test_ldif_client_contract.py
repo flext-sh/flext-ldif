@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import sys
 
-from tests import c, ldif, m, p, settings, tm, u
+import tests
+from tests import c, p
 
 
 class TestsFlextLdifClientContract:
@@ -19,8 +20,8 @@ class TestsFlextLdifClientContract:
     def test_uppercase_namespace_reads_existing_nested_environment_keys() -> None:
         """Existing environment keys configure the actual uppercase settings field."""
         encoding = "latin-1"
-        result = tm.ok(
-            u.Cli.run(
+        result = tests.tm.ok(
+            tests.u.Cli.run(
                 (
                     sys.executable,
                     "-c",
@@ -32,7 +33,7 @@ class TestsFlextLdifClientContract:
                         "client.settings.Ldif.ldif_strict_validation)"
                     ),
                 ),
-                m.Cli.RunRequest(
+                tests.m.Cli.RunRequest(
                     env={
                         "FLEXT_LDIF_LDIF__LDIF_ENCODING": encoding,
                         "FLEXT_LDIF_LDIF__LDIF_STRICT_VALIDATION": (
@@ -42,15 +43,15 @@ class TestsFlextLdifClientContract:
                 ),
             ),
         )
-        tm.that(result.stdout, eq=f"True {encoding} False\n")
+        tests.tm.that(result.stdout, eq=f"True {encoding} False\n")
 
     @staticmethod
     def test_facade_satisfies_ldif_client() -> None:
         """Test the facade serves as a client carrying the LDIF settings branch."""
-        client: p.Ldif.LdifClient = ldif()
+        client: p.Ldif.LdifClient = tests.ldif()
         branch = client.settings.Ldif
-        tm.that(branch.ldif_encoding, eq=settings.Ldif.ldif_encoding)
-        tm.that(
+        tests.tm.that(branch.ldif_encoding, eq=tests.settings.Ldif.ldif_encoding)
+        tests.tm.that(
             branch.ldif_strict_validation,
-            eq=settings.Ldif.ldif_strict_validation,
+            eq=tests.settings.Ldif.ldif_strict_validation,
         )

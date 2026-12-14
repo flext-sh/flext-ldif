@@ -6,11 +6,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import c, p
+import flext_ldif
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
+
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesSchemaFormat:
@@ -76,7 +81,9 @@ class FlextLdifUtilitiesSchemaFormat:
             )
             if not has_obsolete:
                 has_obsolete = bool(
-                    attr_data.metadata.extensions.get(c.Ldif.ObsoleteField.OBSOLETE),
+                    attr_data.metadata.extensions.get(
+                        flext_ldif.c.Ldif.ObsoleteField.OBSOLETE
+                    ),
                 )
         if not has_obsolete:
             return
@@ -189,7 +196,9 @@ class FlextLdifUtilitiesSchemaFormat:
         original = str(getattr(schema_details, "original_string_complete", ""))
         if not original:
             return None
-        definition_match = c.Ldif.SCHEMA_DEFINITION_PARENS_RE.search(original)
+        definition_match = flext_ldif.c.Ldif.SCHEMA_DEFINITION_PARENS_RE.search(
+            original
+        )
         if definition_match:
             return [definition_match.group(0)]
         return None
@@ -223,7 +232,9 @@ class FlextLdifUtilitiesSchemaFormat:
         )
         if not original:
             return None
-        definition_match = c.Ldif.SCHEMA_DEFINITION_PARENS_RE.search(original)
+        definition_match = flext_ldif.c.Ldif.SCHEMA_DEFINITION_PARENS_RE.search(
+            original
+        )
         return [definition_match.group(0)] if definition_match else None
 
 
