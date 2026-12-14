@@ -8,7 +8,10 @@ from __future__ import annotations
 
 from collections import UserDict
 
-from tests import c, m, p, t, tm, u
+import flext_infra
+
+import tests
+from tests import c, p, t, u
 
 
 class TestsFlextLdifAclService:
@@ -19,19 +22,19 @@ class TestsFlextLdifAclService:
         api: p.Ldif.LdifClient,
     ) -> None:
         """An OpenLDAP read grant produces concrete, readable permission fields."""
-        acl = tm.ok(
+        acl = tests.tm.ok(
             api.parse_acl_string(
                 "access to * by * read",
                 server_type=c.Tests.OPENLDAP1,
             ),
         )
-        permissions = tm.not_none(acl.permissions)
-        tm.that(permissions, is_=m.Ldif.AclPermissions)
-        tm.ok(permissions.read)
-        tm.ok(permissions.search)
-        tm.fail(permissions.write)
+        permissions = tests.tm.not_none(acl.permissions)
+        tests.tm.that(permissions, is_=tests.m.Ldif.AclPermissions)
+        tests.tm.ok(permissions.read)
+        tests.tm.ok(permissions.search)
+        tests.tm.fail(permissions.write)
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def svc(api: p.Ldif.LdifClient) -> p.Ldif.LdifClient:
         """Provide ``svc``.
@@ -47,26 +50,26 @@ class TestsFlextLdifAclService:
         """Test service check returns empty response."""
         result = svc.service_check()
         resp = u.Tests.assert_success(result)
-        tm.that(resp, is_=m.Ldif.AclResponse)
-        tm.that(len(resp.acls), eq=c.Tests.ACL_SERVICE_CHECK_EMPTY_ACLS)
+        tests.tm.that(resp, is_=tests.m.Ldif.AclResponse)
+        tests.tm.that(len(resp.acls), eq=c.Tests.ACL_SERVICE_CHECK_EMPTY_ACLS)
 
     @staticmethod
     def test_evaluate_empty_acls_denies_access(svc: p.Ldif.LdifClient) -> None:
         """Test evaluate empty acls denies access."""
         result = svc.evaluate_acl_context([], {})
         eval_result = u.Tests.assert_success(result)
-        tm.fail(eval_result.granted)
+        tests.tm.fail(eval_result.granted)
 
     @staticmethod
     def test_evaluate_no_permissions_required_grants_access(
         svc: p.Ldif.LdifClient,
     ) -> None:
         """Test evaluate no permissions required grants access."""
-        acl = m.Ldif.Acl(name="test-acl")
+        acl = tests.m.Ldif.Acl(name="test-acl")
         permissions_dict = dict(c.Tests.ACL_PERMISSIONS_EMPTY)
         result = svc.evaluate_acl_context([acl], permissions_dict)
         eval_result = u.Tests.assert_success(result)
-        tm.ok(eval_result.granted)
+        tests.tm.ok(eval_result.granted)
 
     @staticmethod
     def test_evaluate_with_dict_permissions_read_only(
@@ -76,18 +79,18 @@ class TestsFlextLdifAclService:
         permissions_dict = dict(c.Tests.ACL_PERMISSIONS_READ_ONLY)
         result = svc.evaluate_acl_context([], permissions_dict)
         eval_result = u.Tests.assert_success(result)
-        tm.fail(eval_result.granted)
+        tests.tm.fail(eval_result.granted)
 
     @staticmethod
     def test_evaluate_with_acl_permissions_model(svc: p.Ldif.LdifClient) -> None:
         """Test evaluate with acl permissions model."""
-        perms = m.Ldif.AclPermissions(read=True)
+        perms = tests.m.Ldif.AclPermissions(read=True)
         result = svc.evaluate_acl_context([], perms)
         eval_result = u.Tests.assert_success(result)
-        tm.fail(eval_result.granted)
+        tests.tm.fail(eval_result.granted)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "required",
         [c.Tests.ACL_PERMISSIONS_EMPTY, c.Tests.ACL_PERMISSIONS_READ_ONLY],
     )
@@ -96,15 +99,15 @@ class TestsFlextLdifAclService:
         required: t.BoolMapping,
     ) -> None:
         """Native permission models and mutable mappings retain their semantics."""
-        permissions = m.Ldif.AclPermissions.model_validate(dict(required))
-        acl = m.Ldif.Acl(name="permission-contract", permissions=permissions)
+        permissions = tests.m.Ldif.AclPermissions.model_validate(dict(required))
+        acl = tests.m.Ldif.Acl(name="permission-contract", permissions=permissions)
         for supplied in (permissions, UserDict(required)):
-            evaluation = tm.ok(svc.evaluate_acl_context([acl], supplied))
-            tm.ok(evaluation.granted)
-            tm.that(tm.not_none(evaluation.matched_acl).name, eq=acl.name)
+            evaluation = tests.tm.ok(svc.evaluate_acl_context([acl], supplied))
+            tests.tm.ok(evaluation.granted)
+            tests.tm.that(tests.tm.not_none(evaluation.matched_acl).name, eq=acl.name)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("scenario", "acl_string", "server_type"),
         tuple(
             (scenario, case[0], case[1])
@@ -119,8 +122,8 @@ class TestsFlextLdifAclService:
     ) -> None:
         """Test parse acl string failure cases."""
         result = svc.parse_acl_string(acl_string, server_type)
-        tm.ok(bool(scenario))
-        tm.fail(result)
+        tests.tm.ok(bool(scenario))
+        tests.tm.fail(result)
 
     @staticmethod
     def test_parse_acl_string_oud_succeeds(svc: p.Ldif.LdifClient) -> None:
@@ -135,7 +138,7 @@ class TestsFlextLdifAclService:
         u.Tests.assert_success(result)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("scenario", "acl_string", "server_type"),
         tuple((sc, data[0], data[1]) for sc, data in c.Tests.ACL_SERVER_CASES.items()),
     )
@@ -147,7 +150,7 @@ class TestsFlextLdifAclService:
     ) -> None:
         """Test parse acl string parametrized."""
         result = svc.parse_acl_string(acl_string, server_type)
-        tm.ok(bool(scenario))
+        tests.tm.ok(bool(scenario))
         u.Tests.assert_success(result)
 
     @staticmethod
@@ -155,9 +158,9 @@ class TestsFlextLdifAclService:
         svc: p.Ldif.LdifClient,
     ) -> None:
         """Test extract acls from entry with aci attribute."""
-        entry = m.Ldif.Entry(
-            dn=m.Ldif.DN(value=c.Tests.ACL_ENTRY_DN),
-            attributes=m.Ldif.Attributes.model_validate({
+        entry = tests.m.Ldif.Entry(
+            dn=tests.m.Ldif.DN(value=c.Tests.ACL_ENTRY_DN),
+            attributes=tests.m.Ldif.Attributes.model_validate({
                 "attributes": {"orclaci": [c.Tests.ACL_ENTRY_ORCLACI_VALUE]},
             }),
         )
@@ -169,24 +172,24 @@ class TestsFlextLdifAclService:
         svc: p.Ldif.LdifClient,
     ) -> None:
         """Test extract acls from entry with no acl attrs."""
-        entry = m.Ldif.Entry(
-            dn=m.Ldif.DN(value=c.Tests.ACL_ENTRY_DN),
-            attributes=m.Ldif.Attributes.model_validate({
+        entry = tests.m.Ldif.Entry(
+            dn=tests.m.Ldif.DN(value=c.Tests.ACL_ENTRY_DN),
+            attributes=tests.m.Ldif.Attributes.model_validate({
                 "attributes": {"cn": ["test"]},
             }),
         )
         result = svc.extract_acls_from_entry(entry, c.Tests.OID)
         resp = u.Tests.assert_success(result)
-        tm.that(len(resp.acls), eq=0)
+        tests.tm.that(len(resp.acls), eq=0)
 
     @staticmethod
     def test_extract_acls_from_entry_with_oud_aci_attribute(
         svc: p.Ldif.LdifClient,
     ) -> None:
         """Test extract acls from entry with oud aci attribute."""
-        entry = m.Ldif.Entry(
-            dn=m.Ldif.DN(value=c.Tests.ACL_ENTRY_DN),
-            attributes=m.Ldif.Attributes.model_validate({
+        entry = tests.m.Ldif.Entry(
+            dn=tests.m.Ldif.DN(value=c.Tests.ACL_ENTRY_DN),
+            attributes=tests.m.Ldif.Attributes.model_validate({
                 "attributes": {"aci": [c.Tests.ACL_ENTRY_ACI_VALUE]},
             }),
         )
@@ -198,42 +201,46 @@ class TestsFlextLdifAclService:
         svc: p.Ldif.LdifClient,
     ) -> None:
         """Test evaluate acl grants when acl has matching permissions."""
-        acl = m.Ldif.Acl(name="test-acl", permissions=m.Ldif.AclPermissions(read=True))
-        required = m.Ldif.AclPermissions(read=True)
+        acl = tests.m.Ldif.Acl(
+            name="test-acl", permissions=tests.m.Ldif.AclPermissions(read=True)
+        )
+        required = tests.m.Ldif.AclPermissions(read=True)
         result = svc.evaluate_acl_context([acl], required)
         eval_result = u.Tests.assert_success(result)
-        tm.ok(eval_result.granted)
+        tests.tm.ok(eval_result.granted)
 
     @staticmethod
     def test_evaluate_acl_denies_when_no_acl_matches_permissions(
         svc: p.Ldif.LdifClient,
     ) -> None:
         """Test evaluate acl denies when no acl matches permissions."""
-        acl = m.Ldif.Acl(name="test-acl", permissions=m.Ldif.AclPermissions(read=False))
-        required = m.Ldif.AclPermissions(read=True)
+        acl = tests.m.Ldif.Acl(
+            name="test-acl", permissions=tests.m.Ldif.AclPermissions(read=False)
+        )
+        required = tests.m.Ldif.AclPermissions(read=True)
         result = svc.evaluate_acl_context([acl], required)
         eval_result = u.Tests.assert_success(result)
-        tm.fail(eval_result.granted)
+        tests.tm.fail(eval_result.granted)
 
     @staticmethod
     def test_evaluate_acl_with_null_permissions_denies(
         svc: p.Ldif.LdifClient,
     ) -> None:
         """Test evaluate acl with null permissions denies."""
-        acl = m.Ldif.Acl(name="no-perms-acl")
-        required = m.Ldif.AclPermissions(read=True)
+        acl = tests.m.Ldif.Acl(name="no-perms-acl")
+        required = tests.m.Ldif.AclPermissions(read=True)
         result = svc.evaluate_acl_context([acl], required)
         eval_result = u.Tests.assert_success(result)
-        tm.fail(eval_result.granted)
+        tests.tm.fail(eval_result.granted)
 
     @staticmethod
     def test_extract_acls_from_entry_with_failed_parse(
         svc: p.Ldif.LdifClient,
     ) -> None:
         """An invalid OpenLDAP ACL propagates as the first parse failure."""
-        entry = m.Ldif.Entry(
-            dn=m.Ldif.DN(value=c.Tests.ACL_ENTRY_DN),
-            attributes=m.Ldif.Attributes.model_validate({
+        entry = tests.m.Ldif.Entry(
+            dn=tests.m.Ldif.DN(value=c.Tests.ACL_ENTRY_DN),
+            attributes=tests.m.Ldif.Attributes.model_validate({
                 "attributes": {"aci": [c.Tests.ACL_INVALID_SERVER_TYPE]},
             }),
         )

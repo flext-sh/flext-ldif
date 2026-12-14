@@ -31,12 +31,10 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif import c, m, p, r, t
-from flext_ldif.servers._oid import (
-    FlextLdifConstantsServersOid,
-    FlextLdifServersOidAclRegion,
-    FlextLdifServersOidAclToOud,
-)
+import flext_ldif
+from flext_ldif import m, p, t
+from flext_ldif.servers import _oid
+from flext_ldif.servers._oid import FlextLdifServersOidAclRegion
 
 
 class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
@@ -56,7 +54,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
 
     def is_privilege(self, leaf: p.Ldif.AclBindLeaf) -> bool:
         """Return whether a group leaf is a source privilege group (Q5)."""
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         if leaf.kind != constants.AclLeafKind.GROUP:
             return False
         group = self._directory.groups.get(leaf.key)
@@ -84,8 +82,12 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
 
         """
         rule = decision.rule
-        result = r[tuple[list[p.Ldif.AclBindLeaf], dict[str, list[p.Ldif.AclBindLeaf]]]]
-        own_acp = self.rules_at(rule.key, c.Ldif.AclConvertType.ORCLACI.value)
+        result = flext_ldif.r[
+            tuple[list[p.Ldif.AclBindLeaf], dict[str, list[p.Ldif.AclBindLeaf]]]
+        ]
+        own_acp = self.rules_at(
+            rule.key, flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
+        )
         if any(item.rule.deny_group_override for item in (*own_acp, rule)):
             return result.ok(([], {}))
         excluded: list[p.Ldif.AclBindLeaf] = []
@@ -131,10 +133,10 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The leaves to exclude from the whole denial, or the failure.
 
         """
-        to_oud = FlextLdifServersOidAclToOud
+        to_oud = _oid.FlextLdifServersOidAclToOud
         rule, right = decision.rule, decision.resolution.right
-        result = r[list[p.Ldif.AclBindLeaf]]
-        acp = c.Ldif.AclConvertType.ORCLACI.value
+        result = flext_ldif.r[list[p.Ldif.AclBindLeaf]]
+        acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
         leaves: list[p.Ldif.AclBindLeaf] = []
         for key in self._keys:
             if not to_oud.is_ancestor_or_self(key, rule.key):
@@ -177,9 +179,9 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             matches a filter, or the failure when one does.
 
         """
-        constants = FlextLdifConstantsServersOid
-        to_oud = FlextLdifServersOidAclToOud
-        result = r[list[p.Ldif.AclDecision]]
+        constants = _oid.FlextLdifConstantsServersOid
+        to_oud = _oid.FlextLdifServersOidAclToOud
+        result = flext_ldif.r[list[p.Ldif.AclDecision]]
         rule = decision.rule
         where = f"{rule.level} {rule.index}.{decision.resolution.clause}"
         anchor = rule.key if decision.form.anchor is None else decision.form.anchor
@@ -235,9 +237,9 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The denial split by filter, the denial itself, or the failure.
 
         """
-        constants = FlextLdifConstantsServersOid
-        to_oud = FlextLdifServersOidAclToOud
-        result = r[list[p.Ldif.AclDecision]]
+        constants = _oid.FlextLdifConstantsServersOid
+        to_oud = _oid.FlextLdifServersOidAclToOud
+        result = flext_ldif.r[list[p.Ldif.AclDecision]]
         bind, rule = decision.bind, decision.rule
         live = {
             item: kept
@@ -331,10 +333,10 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             placements: subject, required subject, filter, anchor, scope.
 
         """
-        constants = FlextLdifConstantsServersOid
-        to_oud = FlextLdifServersOidAclToOud
-        acp = c.Ldif.AclConvertType.ORCLACI.value
-        entry = c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
+        constants = _oid.FlextLdifConstantsServersOid
+        to_oud = _oid.FlextLdifServersOidAclToOud
+        acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
+        entry = flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
         base = constants.AclScope.BASE.value
         own_scope = base if rule.level == entry else None
         chain = [(key, acp) for key in self.farther_acp_keys(rule)]
@@ -470,9 +472,9 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The forms (one per matching parent under E7), or the failure.
 
         """
-        constants = FlextLdifConstantsServersOid
-        result = r[list[p.Ldif.AclForm]]
-        entry_level = rule.level == c.Ldif.AclConvertType.ORCLENTRYLEVELACI
+        constants = _oid.FlextLdifConstantsServersOid
+        result = flext_ldif.r[list[p.Ldif.AclForm]]
+        entry_level = rule.level == flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI
         scope = constants.AclScope.BASE.value if entry_level else None
         deny = resolution.effect == constants.AclEffect.DENY
         if rule.attrs is not None:
@@ -517,13 +519,13 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The add forms, or the failure.
 
         """
-        constants = FlextLdifConstantsServersOid
-        result = r[list[p.Ldif.AclForm]]
+        constants = _oid.FlextLdifConstantsServersOid
+        result = flext_ldif.r[list[p.Ldif.AclForm]]
         deny = resolution.effect == constants.AclEffect.DENY
         constraint = (
             None
             if deny or not resolution.added_object_constraint
-            else FlextLdifServersOidAclToOud.validate_ldap_filter(
+            else _oid.FlextLdifServersOidAclToOud.validate_ldap_filter(
                 resolution.added_object_constraint,
             ).value
         )
@@ -566,14 +568,14 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             One form per matching parent, or the filter failure.
 
         """
-        constants = FlextLdifConstantsServersOid
-        to_oud = FlextLdifServersOidAclToOud
-        result = r[list[p.Ldif.AclForm]]
+        constants = _oid.FlextLdifConstantsServersOid
+        to_oud = _oid.FlextLdifServersOidAclToOud
+        result = flext_ldif.r[list[p.Ldif.AclForm]]
         deny = resolution.effect == constants.AclEffect.DENY
         filter_text = str(rule.target_filter)
         candidates = (
             [rule.key]
-            if rule.level == c.Ldif.AclConvertType.ORCLENTRYLEVELACI
+            if rule.level == flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI
             else sorted(
                 key
                 for key in self._directory.attributes
@@ -631,7 +633,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The resulting ``m.Ldif.AclForm``.
 
         """
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         right = resolution.right
         deny = resolution.effect == constants.AclEffect.DENY
         rights: tuple[str, ...] = (right,)
@@ -673,7 +675,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The resulting ``m.Ldif.AclBindLeaf``.
 
         """
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         if leaf.kind != constants.AclLeafKind.ANYONE:
             return leaf
         return m.Ldif.AclBindLeaf(
@@ -693,10 +695,10 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The grant's statements, or the failure.
 
         """
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         forms = self.form(rule, resolution)
         if forms.failure:
-            return r[list[p.Ldif.AciStatement]].from_failure(forms)
+            return flext_ldif.r[list[p.Ldif.AciStatement]].from_failure(forms)
         no_grants: list[t.Ldif.AclBrowsePlacement] = []
         browse, grants = (
             (True, no_grants)
@@ -758,7 +760,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
                         m.Ldif.AclRegion(anchor=anchor, scope=scope),
                     ),
                 )
-        return r[list[p.Ldif.AciStatement]].ok(statements)
+        return flext_ldif.r[list[p.Ldif.AciStatement]].ok(statements)
 
     def deny_statements(
         self,
@@ -774,8 +776,8 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The denial's statements, or the failure.
 
         """
-        constants = FlextLdifConstantsServersOid
-        result = r[list[p.Ldif.AciStatement]]
+        constants = _oid.FlextLdifConstantsServersOid
+        result = flext_ldif.r[list[p.Ldif.AciStatement]]
         if not rule.key:
             self._event(
                 constants.AclRule.R9,
@@ -830,9 +832,9 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The denial's decisions ready to place, or the failure.
 
         """
-        return r.traverse(self.override_parts(decision), self._overridden_part).map(
-            lambda groups: [item for group in groups for item in group]
-        )
+        return flext_ldif.r.traverse(
+            self.override_parts(decision), self._overridden_part
+        ).map(lambda groups: [item for group in groups for item in group])
 
     def override_parts(
         self,
@@ -879,7 +881,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
         self,
         decision: p.Ldif.AclDecision,
     ) -> p.Result[list[p.Ldif.AclDecision]]:
-        result = r[list[p.Ldif.AclDecision]]
+        result = flext_ldif.r[list[p.Ldif.AclDecision]]
         override = self.privilege_override(decision)
         if override.failure:
             return result.from_failure(override)
@@ -888,7 +890,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
         if widened is None:
             return result.ok([])
         return self._override_split(widened, filtered).flat_map(
-            lambda lifted: r.traverse(lifted, self.filter_precedence).map(
+            lambda lifted: flext_ldif.r.traverse(lifted, self.filter_precedence).map(
                 lambda groups: [item for group in groups for item in group],
             ),
         )
@@ -908,7 +910,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             filtered ``*`` grant that leaves specific subjects out (R6a).
 
         """
-        result = r[list[p.Ldif.AclDecision]]
+        result = flext_ldif.r[list[p.Ldif.AclDecision]]
         rule = decision.rule
         if rule.target_filter is not None:
             return result.ok([decision])
@@ -934,7 +936,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             return result.ok([decision])
         if len(grants) > 1:
             self._event(
-                FlextLdifConstantsServersOid.AclRule.E6,
+                _oid.FlextLdifConstantsServersOid.AclRule.E6,
                 rule,
                 f"overlapping filters {sorted(grants)} decide in OID in a "
                 "non-deterministic order",
@@ -977,11 +979,11 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The parent-bound leaf.
 
         """
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         kinds = constants.AclLeafKind
         if leaf.kind == kinds.SELF:
             value = f"{constants.OUD_USERATTR_PARENT}{constants.OUD_ADD_SELF_ATTR}"
-            return r[p.Ldif.AclBindLeaf].ok(
+            return flext_ldif.r[p.Ldif.AclBindLeaf].ok(
                 leaf.model_copy(
                     update={
                         "kind": kinds.USERATTR,
@@ -991,9 +993,9 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
                 ),
             )
         if leaf.kind != kinds.USERATTR:
-            return r[p.Ldif.AclBindLeaf].ok(leaf)
+            return flext_ldif.r[p.Ldif.AclBindLeaf].ok(leaf)
         value = f"{constants.OUD_USERATTR_PARENT}{leaf.value}"
-        return r[p.Ldif.AclBindLeaf].ok(
+        return flext_ldif.r[p.Ldif.AclBindLeaf].ok(
             leaf.model_copy(update={"value": value, "key": value.lower()}),
         )
 
@@ -1005,16 +1007,16 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The statement ready to render, or the add-subject failure.
 
         """
-        if FlextLdifConstantsServersOid.ACL_RIGHT_ADD not in statement.rights:
-            return r[p.Ldif.AciStatement].ok(statement)
+        if _oid.FlextLdifConstantsServersOid.ACL_RIGHT_ADD not in statement.rights:
+            return flext_ldif.r[p.Ldif.AciStatement].ok(statement)
         bind = statement.bind
-        leaves = r.traverse((bind.include, *bind.exclude), cls._add_leaf)
+        leaves = flext_ldif.r.traverse((bind.include, *bind.exclude), cls._add_leaf)
         if leaves.failure:
-            return r[p.Ldif.AciStatement].fail(
+            return flext_ldif.r[p.Ldif.AciStatement].fail(
                 f"{statement.origin_dn}: {leaves.error}",
             )
         include, *exclude = leaves.value
-        return r[p.Ldif.AciStatement].ok(
+        return flext_ldif.r[p.Ldif.AciStatement].ok(
             statement.model_copy(
                 update={
                     "bind": m.Ldif.AclBindRule.model_validate({
@@ -1032,9 +1034,9 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             All statements, or the first failure.
 
         """
-        constants = FlextLdifConstantsServersOid
-        entry = c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
-        acp = c.Ldif.AclConvertType.ORCLACI.value
+        constants = _oid.FlextLdifConstantsServersOid
+        entry = flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
+        acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
         statements: list[p.Ldif.AciStatement] = []
         for rule in self.rules_at("", entry):
             self._event(
@@ -1056,11 +1058,13 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
                         )
                         if produced.failure:
                             return produced
-                        finalized = r.traverse(produced.value, self.finalize)
+                        finalized = flext_ldif.r.traverse(produced.value, self.finalize)
                         if finalized.failure:
-                            return r[list[p.Ldif.AciStatement]].from_failure(finalized)
+                            return flext_ldif.r[list[p.Ldif.AciStatement]].from_failure(
+                                finalized
+                            )
                         statements.extend(finalized.value)
-        return r[list[p.Ldif.AciStatement]].ok(statements)
+        return flext_ldif.r[list[p.Ldif.AciStatement]].ok(statements)
 
     @staticmethod
     def render_leaf(leaf: p.Ldif.AclBindLeaf) -> str:
@@ -1070,19 +1074,25 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The resulting ``str``.
 
         """
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         kinds = constants.AclLeafKind
-        prefix = c.Ldif.LDAP_PREFIX
-        userdn = c.Ldif.OudSubjectType.USERDN.value
+        prefix = flext_ldif.c.Ldif.LDAP_PREFIX
+        userdn = flext_ldif.c.Ldif.OudSubjectType.USERDN.value
         match leaf.kind:
             case kinds.GROUP:
-                return f'{c.Ldif.OudSubjectType.GROUPDN.value}="{prefix}{leaf.value}"'
+                return f'{(flext_ldif.c.Ldif.OudSubjectType.GROUPDN).value}="{prefix}{
+                    leaf.value
+                }"'
             case kinds.USERATTR:
-                keyword = c.Ldif.OudSubjectType.USERATTR.value
-                return f'{keyword}="{leaf.value}{c.Ldif.UserAttrSuffix.USERDN.value}"'
+                keyword = flext_ldif.c.Ldif.OudSubjectType.USERATTR.value
+                return f'{keyword}="{leaf.value}{
+                    (flext_ldif.c.Ldif.UserAttrSuffix.USERDN).value
+                }"'
             case kinds.GROUPATTR:
-                keyword = c.Ldif.OudSubjectType.USERATTR.value
-                return f'{keyword}="{leaf.value}{c.Ldif.UserAttrSuffix.GROUPDN.value}"'
+                keyword = flext_ldif.c.Ldif.OudSubjectType.USERATTR.value
+                return f'{keyword}="{leaf.value}{
+                    (flext_ldif.c.Ldif.UserAttrSuffix.GROUPDN).value
+                }"'
             case kinds.USER_SUBTREE:
                 url = f"{prefix}{leaf.value}{constants.OUD_USERDN_SUBTREE_URL_SUFFIX}"
                 return f'({userdn}="{url}" and {userdn}!="{prefix}{leaf.value}")'
@@ -1123,15 +1133,17 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
         """
         parts: list[str] = []
         if statement.target:
-            operator = c.Ldif.OUD_ATTR_NEGATION if statement.target_negated else "="
-            parts.append(
-                f'(target{operator}"{c.Ldif.LDAP_PREFIX}{statement.target}")',
+            operator = (
+                flext_ldif.c.Ldif.OUD_ATTR_NEGATION if statement.target_negated else "="
             )
-        names = c.Ldif.OUD_ATTR_OR.join(sorted(statement.attrs.names))
+            parts.append(
+                f'(target{operator}"{flext_ldif.c.Ldif.LDAP_PREFIX}{statement.target}")',
+            )
+        names = flext_ldif.c.Ldif.OUD_ATTR_OR.join(sorted(statement.attrs.names))
         if statement.attrs.negated and names:
-            parts.append(f'(targetattr{c.Ldif.OUD_ATTR_NEGATION}"{names}")')
+            parts.append(f'(targetattr{flext_ldif.c.Ldif.OUD_ATTR_NEGATION}"{names}")')
         else:
-            everything = FlextLdifConstantsServersOid.OUD_TARGETATTR_ALL
+            everything = _oid.FlextLdifConstantsServersOid.OUD_TARGETATTR_ALL
             parts.append(f'(targetattr="{names or everything}")')
         if statement.targetfilter:
             parts.append(f'(targetfilter="{statement.targetfilter}")')
@@ -1149,7 +1161,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
         """
         rights = ",".join(statement.rights)
         clause = f"{statement.effect} ({rights}) {cls.render_bind(statement.bind)};)"
-        head = f'({c.Ldif.ACI_VERSION}; acl "{statement.name}";'
+        head = f'({flext_ldif.c.Ldif.ACI_VERSION}; acl "{statement.name}";'
         return f"{''.join(cls.target_parts(statement))}{head} {clause}"
 
 

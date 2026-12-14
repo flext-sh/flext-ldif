@@ -14,7 +14,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tests import c, ldif, p, tm, u
+import flext_infra
+
+import tests
+from tests import c, p
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -32,7 +35,7 @@ class TestsFlextLdifLdifFixturesIntegration:
         ("openldap2", "openldap2_integration_fixtures.ldif", 45),
     )
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def ldif_client() -> p.Ldif.LdifClient:
         """Provide the public FlextLdif facade under test.
@@ -41,7 +44,7 @@ class TestsFlextLdifLdifFixturesIntegration:
             The resulting ``p.Ldif.LdifClient``.
 
         """
-        return ldif
+        return tests.ldif
 
     @staticmethod
     def _fixture_path(subdir: str, filename: str) -> Path:
@@ -54,7 +57,9 @@ class TestsFlextLdifLdifFixturesIntegration:
         fixture_path: Path = c.Tests.FIXTURES_DIR / subdir / filename
         return fixture_path
 
-    @c.Tests.MARK.parametrize(("subdir", "filename", "min_entries"), _FIXTURE_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("subdir", "filename", "min_entries"), _FIXTURE_CASES
+    )
     def test_parse_succeeds_and_yields_expected_minimum_entries(
         self,
         ldif_client: p.Ldif.LdifClient,
@@ -69,15 +74,17 @@ class TestsFlextLdifLdifFixturesIntegration:
         """
         result = ldif_client.parse_ldif(self._fixture_path(subdir, filename))
 
-        tm.ok(result)
+        tests.tm.ok(result)
         entries = result.value.entries
         if len(entries) < min_entries:
             message = (
                 f"Expected >= {min_entries} entries from {filename}, got {len(entries)}"
             )
-            tm.reject(message)
+            tests.tm.reject(message)
 
-    @c.Tests.MARK.parametrize(("subdir", "filename", "min_entries"), _FIXTURE_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("subdir", "filename", "min_entries"), _FIXTURE_CASES
+    )
     def test_every_parsed_entry_exposes_a_wellformed_dn(
         self,
         ldif_client: p.Ldif.LdifClient,
@@ -88,18 +95,20 @@ class TestsFlextLdifLdifFixturesIntegration:
         """Every parsed entry publishes a non-empty, attribute=value shaped DN."""
         result = ldif_client.parse_ldif(self._fixture_path(subdir, filename))
 
-        tm.ok(result)
-        tm.that(len(result.value.entries) >= min_entries, truth=True)
+        tests.tm.ok(result)
+        tests.tm.that(len(result.value.entries) >= min_entries, truth=True)
         for entry in result.value.entries:
-            dn = tm.not_none(entry.dn)
+            dn = tests.tm.not_none(entry.dn)
             dn_value = dn.value
             if not dn_value:
                 message = f"entry in {filename} has empty DN"
-                tm.reject(message)
-            tm.that(entry.dn_str, eq=dn_value)
-            tm.that(dn_value, has="=")
+                tests.tm.reject(message)
+            tests.tm.that(entry.dn_str, eq=dn_value)
+            tests.tm.that(dn_value, has="=")
 
-    @c.Tests.MARK.parametrize(("subdir", "filename", "min_entries"), _FIXTURE_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("subdir", "filename", "min_entries"), _FIXTURE_CASES
+    )
     def test_statistics_total_matches_returned_entry_count(
         self,
         ldif_client: p.Ldif.LdifClient,
@@ -110,11 +119,13 @@ class TestsFlextLdifLdifFixturesIntegration:
         """Reported statistics agree with the number of entries returned."""
         response = ldif_client.parse_ldif(self._fixture_path(subdir, filename)).value
 
-        tm.that(response.statistics.total_entries, eq=len(response.entries))
-        tm.that(len(response.entries) >= min_entries, truth=True)
-        tm.that(response.detected_server_type, truth=True)
+        tests.tm.that(response.statistics.total_entries, eq=len(response.entries))
+        tests.tm.that(len(response.entries) >= min_entries, truth=True)
+        tests.tm.that(response.detected_server_type, truth=True)
 
-    @c.Tests.MARK.parametrize(("subdir", "filename", "min_entries"), _FIXTURE_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("subdir", "filename", "min_entries"), _FIXTURE_CASES
+    )
     def test_write_then_reparse_preserves_entry_count(
         self,
         ldif_client: p.Ldif.LdifClient,
@@ -124,22 +135,24 @@ class TestsFlextLdifLdifFixturesIntegration:
     ) -> None:
         """Writing parsed entries and reparsing the output round-trips the count."""
         parsed = ldif_client.parse_ldif(self._fixture_path(subdir, filename))
-        tm.ok(parsed)
+        tests.tm.ok(parsed)
         original = parsed.value.entries
-        tm.that(len(original) >= min_entries, truth=True)
+        tests.tm.that(len(original) >= min_entries, truth=True)
 
         written = ldif_client.write(original)
-        tm.ok(written)
+        tests.tm.ok(written)
         content = written.value.content
         if not content:
             message = f"write produced empty content for {filename}"
-            tm.reject(message)
+            tests.tm.reject(message)
 
         reparsed = ldif_client.parse_string(content)
-        tm.ok(reparsed)
-        tm.that(len(reparsed.value.entries), eq=len(original))
+        tests.tm.ok(reparsed)
+        tests.tm.that(len(reparsed.value.entries), eq=len(original))
 
-    @c.Tests.MARK.parametrize(("subdir", "filename", "min_entries"), _FIXTURE_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("subdir", "filename", "min_entries"), _FIXTURE_CASES
+    )
     def test_validate_entries_reports_success_for_wellformed_fixtures(
         self,
         ldif_client: p.Ldif.LdifClient,
@@ -152,16 +165,16 @@ class TestsFlextLdifLdifFixturesIntegration:
             self._fixture_path(subdir, filename),
         ).value.entries
 
-        tm.that(len(entries) >= min_entries, truth=True)
+        tests.tm.that(len(entries) >= min_entries, truth=True)
         validation = ldif_client.validate_entries(entries)
 
-        tm.ok(validation)
+        tests.tm.ok(validation)
         report = validation.value
         if not report.valid:
             message = f"fixture {filename} unexpectedly invalid: {report.errors}"
-            tm.reject(message)
-        tm.that(report.total_entries, eq=len(entries))
-        tm.that(report.invalid_entries, eq=0)
+            tests.tm.reject(message)
+        tests.tm.that(report.total_entries, eq=len(entries))
+        tests.tm.that(report.invalid_entries, eq=0)
 
     def test_parse_string_matches_parse_ldif_for_same_content(
         self,
@@ -170,14 +183,14 @@ class TestsFlextLdifLdifFixturesIntegration:
         """Parsing a file and parsing its written content produce identical DNs."""
         path = self._fixture_path(c.Tests.RFC, "rfc_entries_fixtures.ldif")
         from_file = ldif_client.parse_ldif(path)
-        tm.ok(from_file)
+        tests.tm.ok(from_file)
 
         content = ldif_client.write(from_file.value.entries).value.content
-        content = tm.not_none(content)
+        content = tests.tm.not_none(content)
         from_string = ldif_client.parse_string(content)
-        tm.ok(from_string)
+        tests.tm.ok(from_string)
 
-        tm.that(
+        tests.tm.that(
             [e.dn_str for e in from_string.value.entries],
             eq=[e.dn_str for e in from_file.value.entries],
         )
@@ -191,6 +204,6 @@ class TestsFlextLdifLdifFixturesIntegration:
 
         result = ldif_client.parse_ldif(missing)
 
-        tm.fail(result)
-        tm.not_none(result.error)
-        tm.that(result.error, has="does_not_exist.ldif")
+        tests.tm.fail(result)
+        tests.tm.not_none(result.error)
+        tests.tm.that(result.error, has="does_not_exist.ldif")

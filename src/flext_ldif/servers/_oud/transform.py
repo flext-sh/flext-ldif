@@ -9,20 +9,19 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping, MutableMapping, MutableSequence
-from typing import ClassVar
+from collections.abc import Mapping, MutableMapping, MutableSequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, m, p, r, t, u
-from flext_ldif.servers._oud import (
-    FlextLdifServersOudAci,
-    FlextLdifServersOudAclMetadata,
-)
+import flext_ldif
+from flext_ldif import p, r, t
+from flext_ldif.servers import _oud
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class FlextLdifServersOudTransform:
     """OUD Transform helpers."""
-
-    _module_logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
 
     @staticmethod
     def determine_attribute_order(
@@ -70,7 +69,7 @@ class FlextLdifServersOudTransform:
         attrs_dict: t.Ldif.AttributeDict = {
             k: list(v) for k, v in attrs_dict_raw.items()
         }
-        aci_validation_error = FlextLdifServersOudAci.validate_aci_macros_in_entry(
+        aci_validation_error = _oud.FlextLdifServersOudAci.validate_aci_macros_in_entry(
             attrs_dict,
             validate_aci_macros,
         )
@@ -93,7 +92,9 @@ class FlextLdifServersOudTransform:
             True when the entry carries schema definitions.
 
         """
-        is_schema_entry: bool = u.Ldif.detects_schema_entry(entry, strict=False)
+        is_schema_entry: bool = flext_ldif.u.Ldif.detects_schema_entry(
+            entry, strict=False
+        )
         return is_schema_entry
 
     @staticmethod
@@ -112,7 +113,7 @@ class FlextLdifServersOudTransform:
         """
         if not entry_data.attributes or not entry_data.attributes.attributes:
             return entry_data
-        base_dn, dn_registry = FlextLdifServersOudAclMetadata.extract_acl_metadata(
+        base_dn, dn_registry = _oud.FlextLdifServersOudAclMetadata.extract_acl_metadata(
             entry_data,
         )
         attrs = entry_data.attributes.attributes
@@ -124,7 +125,9 @@ class FlextLdifServersOudTransform:
         normalized_aci_values: MutableSequence[str] = []
         for aci in aci_values:
             aci_str: str = aci
-            normalized_aci, was_filtered = FlextLdifServersOudAci.normalize_aci_value(
+            normalized_aci, was_filtered = (
+                _oud.FlextLdifServersOudAci
+            ).normalize_aci_value(
                 aci_str,
                 base_dn,
                 dn_registry,
@@ -171,10 +174,14 @@ class FlextLdifServersOudTransform:
         metadata = entry_data.metadata
         if metadata is None:
             return entry_data
-        mk = c.Ldif
-        original_dn_value = u.to_str(metadata.extensions.get(mk.ORIGINAL_DN_COMPLETE))
-        dn_diff_raw: t.MutableJsonMapping = u.json_dict_adapter().validate_python(
-            metadata.extensions.get(mk.MINIMAL_DIFFERENCES_DN, {}),
+        mk = flext_ldif.c.Ldif
+        original_dn_value = flext_ldif.u.to_str(
+            metadata.extensions.get(mk.ORIGINAL_DN_COMPLETE)
+        )
+        dn_diff_raw: t.MutableJsonMapping = (
+            flext_ldif.u.json_dict_adapter().validate_python(
+                metadata.extensions.get(mk.MINIMAL_DIFFERENCES_DN, {}),
+            )
         )
         should_restore_dn = (
             bool(original_dn_value)
@@ -183,7 +190,7 @@ class FlextLdifServersOudTransform:
         )
         if should_restore_dn:
             return entry_data.model_copy(
-                update={"dn": m.Ldif.DN(value=original_dn_value)},
+                update={"dn": flext_ldif.m.Ldif.DN(value=original_dn_value)},
             )
         return entry_data
 
@@ -207,8 +214,10 @@ class FlextLdifServersOudTransform:
             return entry_data
         original_case_map = metadata.original_attribute_case
         original_attributes: t.MutableJsonMapping = (
-            u.json_dict_adapter().validate_python(
-                metadata.extensions.get(c.Ldif.ORIGINAL_ATTRIBUTES_COMPLETE, {}),
+            flext_ldif.u.json_dict_adapter().validate_python(
+                metadata.extensions.get(
+                    flext_ldif.c.Ldif.ORIGINAL_ATTRIBUTES_COMPLETE, {}
+                ),
             )
         )
         restored: t.MutableStrSequenceMapping = {}
@@ -223,7 +232,7 @@ class FlextLdifServersOudTransform:
             else:
                 restored_values = fallback_values
             restored[orig_case] = restored_values
-        return u.Ldif.entry_with_attributes(entry_data, restored)
+        return flext_ldif.u.Ldif.entry_with_attributes(entry_data, restored)
 
     @staticmethod
     def apply_syntax_corrections(
@@ -255,11 +264,11 @@ class FlextLdifServersOudTransform:
                 attrs_for_model[raw_key] = list(raw_value)
             else:
                 attrs_for_model[raw_key] = [str(raw_value)]
-        corrected_ldif_attrs = m.Ldif.Attributes.model_validate({
+        corrected_ldif_attrs = flext_ldif.m.Ldif.Attributes.model_validate({
             "attributes": attrs_for_model,
         })
         corrected_entry = entry.model_copy(update={"attributes": corrected_ldif_attrs})
-        FlextLdifServersOudTransform._module_logger.debug(
+        flext_ldif.u.fetch_logger(__name__).debug(
             "OUD servers: Applied syntax corrections before writing (structure "
             "preserved)",
             entry_dn=str(entry.dn) if entry.dn else "",

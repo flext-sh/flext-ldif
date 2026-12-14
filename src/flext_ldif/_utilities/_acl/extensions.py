@@ -6,18 +6,22 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence, Sequence
-from typing import ClassVar
+from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import c, p, t
+import flext_ldif
+from flext_ldif import t
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from typing import ClassVar
 
 
 class FlextLdifUtilitiesACLExtensions:
     """Format ACL bind rules and targets from metadata extensions."""
 
-    _module_logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
     _OPERATOR_PLACEHOLDER: ClassVar[str] = "{operator}"
 
     @staticmethod
@@ -39,7 +43,7 @@ class FlextLdifUtilitiesACLExtensions:
         match value_raw:
             case tuple() as tuple_items if (
                 len(tuple_items) == tuple_length
-                and len(tuple_items) >= c.Ldif.TUPLE_LENGTH_PAIR
+                and len(tuple_items) >= flext_ldif.c.Ldif.TUPLE_LENGTH_PAIR
             ):
                 operator_val = tuple_items[0]
                 value_val = tuple_items[1]
@@ -88,8 +92,8 @@ class FlextLdifUtilitiesACLExtensions:
                     )
                 )
                 result.append(formatted_rule)
-            except c.Ldif.EXC_LDIF_PARSE as e:
-                FlextLdifUtilitiesACLExtensions._module_logger.debug(
+            except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
+                u.fetch_logger(__name__).debug(
                     "Skipping ACL rule processing due to error",
                     error=str(e),
                 )
@@ -117,8 +121,8 @@ class FlextLdifUtilitiesACLExtensions:
                 if not value_raw:
                     continue
                 result.append(format_template.format(value=str(value_raw)))
-            except c.Ldif.EXC_LDIF_PARSE as e:
-                FlextLdifUtilitiesACLExtensions._module_logger.debug(
+            except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
+                u.fetch_logger(__name__).debug(
                     "Skipping ACL rule processing due to error",
                     error=str(e),
                 )

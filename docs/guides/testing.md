@@ -89,7 +89,7 @@ unchecked mapping, cast, or alternate model to satisfy the checker.
 Run tests only through the selected repository's Make dispatcher:
 
 ```bash
-make tests
+ai-hub run -- make tests
 ```
 
 `make tests` discovers the complete applicable inventory and executes native
@@ -116,7 +116,7 @@ explains how those reads affect incremental selection.
 For an explicitly requested complete execution, use:
 
 ```bash
-make tests-full
+ai-hub run -- make tests-full
 ```
 
 `make tests-full` executes the complete applicable population once without a
@@ -133,8 +133,8 @@ exist only under the harness that provides them. That harness runs them through
 the same runner:
 
 ```bash
-make tests-harness
-make tests-harness MARKER=docker
+ai-hub run -- make tests-harness
+ai-hub run -- make tests-harness MARKER=docker
 ```
 
 `make tests-harness` selects only the harness gate markers, through the
@@ -199,7 +199,7 @@ lint, type, coverage, or post-merge proof.
 Run the complete verification phase through the same dispatcher:
 
 ```bash
-make check CHECK_PHASE=complete
+ai-hub run -- make check CHECK_PHASE=complete
 ```
 
 Bare `make check` selects the primary prerequisites. The complete phase retains
@@ -231,7 +231,7 @@ Member copies of this guide are generated projections. Change this root source a
 regenerate from the workspace root:
 
 ```bash
-make check
+ai-hub run -- make check
 ```
 
 Do not edit a member projection by hand.

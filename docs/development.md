@@ -40,7 +40,7 @@ contributing to FLEXT-LDIF.
 ```bash
 # Run from the active workspace root
 make setup
-make tests
+ai-hub run -- make tests
 ```
 
 ### Development Commands
@@ -49,15 +49,15 @@ Run the canonical lifecycle from the active workspace root, not this member dire
 
 ```bash
 make setup
-make check
-make mod
-make check
-make check
-make check
-make check
-make check
-make tests
-make build
+ai-hub run -- make check
+ai-hub run -- make mod
+ai-hub run -- make check
+ai-hub run -- make check
+ai-hub run -- make check
+ai-hub run -- make check
+ai-hub run -- make check
+ai-hub run -- make tests
+ai-hub run -- make build
 ```
 
 The workspace dispatcher owns the environment, test selection, retained Testmon cache,
@@ -161,7 +161,7 @@ grep -c "^dn:" large.ldif
 # Process in chunks using external tools
 split -l 10000 large.ldif chunk_
 for chunk in chunk_*; do
-    python process_ldif_chunk.py "$chunk"
+    ai-hub run -- python process_ldif_chunk.py "$chunk"
 done
 ```
 
@@ -290,7 +290,7 @@ photo:< file:///path/to/photo.jpg
 
 ```bash
 # Monitor memory usage during development
-python -m memory_profiler ldif_script.py
+ai-hub run -- python -m memory_profiler ldif_script.py
 
 # Use line profiler for detailed analysis
 kernprof -l -v ldif_script.py

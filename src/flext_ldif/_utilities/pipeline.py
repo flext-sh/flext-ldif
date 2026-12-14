@@ -6,13 +6,17 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence, Sequence
-from typing import override
+from collections.abc import MutableSequence
+from typing import TYPE_CHECKING, override
 
 from flext_cli import r
 
-from flext_ldif import c, p, t
-from flext_ldif._utilities import FlextLdifUtilitiesEntry
+from flext_ldif import _utilities, c, t
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesPipeline:
@@ -133,7 +137,9 @@ class FlextLdifUtilitiesPipeline:
             if entry.dn is None:
                 errors.append("Entry has no DN (RFC 2849 violation)")
                 return
-            for component in FlextLdifUtilitiesEntry.dn_components(str(entry.dn)):
+            for component in (_utilities.FlextLdifUtilitiesEntry).dn_components(
+                str(entry.dn)
+            ):
                 component_error = self._dn_component_error(component)
                 if component_error is not None:
                     errors.append(component_error)

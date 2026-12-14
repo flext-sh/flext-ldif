@@ -6,17 +6,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import ClassVar
+from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import p
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesMetadataTracking:
     """Track boolean conversions for round-trip delta support."""
-
-    _module_logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
 
     @staticmethod
     def track_boolean_conversion(
@@ -35,7 +34,7 @@ class FlextLdifUtilitiesMetadataTracking:
             target_key = f"{attr_name}:oid_value"
         metadata.boolean_conversions[source_key] = original_value
         metadata.boolean_conversions[target_key] = converted_value
-        FlextLdifUtilitiesMetadataTracking._module_logger.debug(
+        u.fetch_logger(__name__).debug(
             "Boolean conversion tracked",
             attr_name=attr_name,
             format_direction=format_direction,

@@ -14,8 +14,11 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
+import tests
 from flext_ldif import services
-from tests import c, m, p, tm, u
+from tests import c, p
 
 
 class TestsFlextLdifTransformersService:
@@ -26,18 +29,18 @@ class TestsFlextLdifTransformersService:
         api: p.Ldif.LdifClient,
     ) -> None:
         """Conversion preserves the public entry's DN."""
-        entry = u.Tests.create_real_entry(
+        entry = tests.u.Tests.create_real_entry(
             dn=c.Tests.ANALYSIS_DN_VALID,
             attributes={"cn": ["valid"]},
         )
 
-        converted = tm.ok(
+        converted = tests.tm.ok(
             api.convert_model(c.Tests.RFC, c.Tests.RFC, entry),
         )
 
-        tm.that(
+        tests.tm.that(
             converted,
-            is_=m.Ldif.Entry,
+            is_=tests.m.Ldif.Entry,
             attrs_match={"dn.value": c.Tests.ANALYSIS_DN_VALID},
         )
 
@@ -46,7 +49,7 @@ class TestsFlextLdifTransformersService:
         server: p.Ldif.ServerRegistry,
     ) -> None:
         """Identity transformation preserves the entry's DN and attributes."""
-        entry = u.Tests.create_real_entry(
+        entry = tests.u.Tests.create_real_entry(
             dn="cn=keep,dc=example,dc=com",
             attributes={"objectClass": ["top"], "cn": ["keep"]},
         )
@@ -56,10 +59,12 @@ class TestsFlextLdifTransformersService:
             target_server=c.Ldif.ServerTypes.RFC,
         )
 
-        converted = tm.ok(transformer.apply(entry))
-        tm.that(tm.not_none(converted.dn).value, eq="cn=keep,dc=example,dc=com")
-        tm.that(
-            tm.not_none(converted.attributes).attributes,
+        converted = tests.tm.ok(transformer.apply(entry))
+        tests.tm.that(
+            tests.tm.not_none(converted.dn).value, eq="cn=keep,dc=example,dc=com"
+        )
+        tests.tm.that(
+            tests.tm.not_none(converted.attributes).attributes,
             eq={"objectClass": ["top"], "cn": ["keep"]},
         )
 
@@ -68,18 +73,20 @@ class TestsFlextLdifTransformersService:
         server: p.Ldif.ServerRegistry,
     ) -> None:
         """Omitted selectors preserve a standard entry's DN."""
-        entry = u.Tests.create_real_entry(
+        entry = tests.u.Tests.create_real_entry(
             dn="cn=default,dc=example,dc=com",
             attributes={"cn": ["default"]},
         )
 
-        converted = tm.ok(
+        converted = tests.tm.ok(
             services.FlextLdifTransformer(registry=server.registry).apply(entry)
         )
-        tm.that(tm.not_none(converted.dn).value, eq="cn=default,dc=example,dc=com")
+        tests.tm.that(
+            tests.tm.not_none(converted.dn).value, eq="cn=default,dc=example,dc=com"
+        )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("source_server", "target_server"),
         [(c.Ldif.ServerTypes.OID, c.Ldif.ServerTypes.OUD), ("oid", "oud")],
         ids=["enum", "text"],
@@ -90,7 +97,7 @@ class TestsFlextLdifTransformersService:
         target_server: str | c.Ldif.ServerTypes,
     ) -> None:
         """OID ACL conversion agrees for string and enum selectors."""
-        entry = u.Tests.create_real_entry(
+        entry = tests.u.Tests.create_real_entry(
             dn="cn=users,dc=ctbc",
             attributes={
                 "objectClass": ["top"],
@@ -99,8 +106,8 @@ class TestsFlextLdifTransformersService:
                 ],
             },
         )
-        directory = [entry, u.Tests.oid_security_group_entry("cn=admins,dc=ctbc")]
-        conversion = tm.ok(
+        directory = [entry, tests.u.Tests.oid_security_group_entry("cn=admins,dc=ctbc")]
+        conversion = tests.tm.ok(
             services
             .FlextLdifServer(registry=server.registry)
             .acl(str(source_server))
@@ -119,18 +126,18 @@ class TestsFlextLdifTransformersService:
             acl_conversion=conversion,
         )
 
-        converted = tm.ok(transformer.apply(entry))
-        attrs = tm.not_none(converted.attributes).attributes
+        converted = tests.tm.ok(transformer.apply(entry))
+        attrs = tests.tm.not_none(converted.attributes).attributes
 
-        tm.that("orclaci" in attrs, eq=False)
-        tm.that(attrs["aci"], ne=[])
+        tests.tm.that("orclaci" in attrs, eq=False)
+        tests.tm.that(attrs["aci"], ne=[])
 
     @staticmethod
     def test_unknown_server_type_raises_value_error(
         server: p.Ldif.ServerRegistry,
     ) -> None:
         """Test unknown server type raises value error."""
-        entry = u.Tests.create_real_entry(
+        entry = tests.u.Tests.create_real_entry(
             dn="cn=bad,dc=example,dc=com",
             attributes={"cn": ["bad"]},
         )
@@ -140,5 +147,7 @@ class TestsFlextLdifTransformersService:
             target_server=c.Ldif.ServerTypes.RFC,
         )
 
-        with u.Tests.raises(ValueError, match="not-a-server"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match="not-a-server"
+        ):
             transformer.apply(entry)

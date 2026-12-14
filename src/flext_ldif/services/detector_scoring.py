@@ -13,7 +13,8 @@ from __future__ import annotations
 import re
 from collections.abc import MutableSequence
 
-from flext_ldif import c, p, t, u
+import flext_ldif
+from flext_ldif import c, p, t
 from flext_ldif.services import FlextLdifServer
 
 
@@ -39,7 +40,7 @@ class FlextLdifDetectorScoring(FlextLdifServer):
             The resulting ``MutableSequence[str]``.
 
         """
-        types: MutableSequence[str] = u.Ldif.resolve_all_server_types()
+        types: MutableSequence[str] = flext_ldif.u.Ldif.resolve_all_server_types()
         return types
 
     @staticmethod
@@ -98,7 +99,7 @@ class FlextLdifDetectorScoring(FlextLdifServer):
 
         """
         scores: t.MutableIntMapping = dict.fromkeys(self._get_all_server_types(), 0)
-        scores[u.Ldif.resolve_server_type_value("GENERIC")] = 1
+        scores[flext_ldif.u.Ldif.resolve_server_type_value("GENERIC")] = 1
         for score_spec in c.Ldif.DETECTION_SCORE_SPECS:
             server_type, _pattern_attr, _case_sensitive = score_spec
             constants = self._get_server_constants(server_type)
@@ -124,7 +125,7 @@ class FlextLdifDetectorScoring(FlextLdifServer):
         confidence = max_score / total_score if total_score > 0 else 0.0
         detected_key: str = max(scores, key=scores.__getitem__)
         if (
-            confidence < u.Ldif.resolve_confidence_threshold()
+            confidence < flext_ldif.u.Ldif.resolve_confidence_threshold()
             or detected_key == c.Ldif.ServerTypes.GENERIC.value
         ):
             return (rfc_server_type, confidence)
@@ -216,14 +217,14 @@ class FlextLdifDetectorScoring(FlextLdifServer):
         server_type_raw = getattr(constants, "SERVER_TYPE", "") if constants else ""
         if not isinstance(pattern, str) or not isinstance(server_type_raw, str):
             return
-        server_type = u.Ldif.normalize_server_type(server_type_raw)
+        server_type = flext_ldif.u.Ldif.normalize_server_type(server_type_raw)
         if not server_type:
             return
         search_content = content if case_sensitive else content.lower()
         weight = constants.DETECTION_WEIGHT if constants else 0
         if c.Ldif.compile_pattern(pattern).search(search_content):
             scores[server_type] += weight
-        score_attr_match = u.Ldif.resolve_attribute_match_score()
+        score_attr_match = flext_ldif.u.Ldif.resolve_attribute_match_score()
         attributes = constants.DETECTION_ATTRIBUTES if constants else ()
         objectclasses = constants.DETECTION_OBJECTCLASS_NAMES or () if constants else ()
         server_type_lower = server_type.lower()

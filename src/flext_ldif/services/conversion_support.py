@@ -6,12 +6,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from typing import Annotated
+from typing import TYPE_CHECKING, Annotated
 
-from flext_ldif import c, m, p, r, t
-from flext_ldif.servers import FlextLdifServersBase
+import flext_ldif
+from flext_ldif import m, p, t
 from flext_ldif.services import FlextLdifServer
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from flext_ldif.servers import FlextLdifServersBase
 
 
 class FlextLdifConversionSupport(FlextLdifServer):
@@ -66,13 +70,13 @@ class FlextLdifConversionSupport(FlextLdifServer):
         """
         try:
             return convert()
-        except c.Ldif.EXC_LDIF_PARSE as e:
+        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
             self.logger.exception(
                 "Failed to convert %s model",
                 operation,
                 error=str(e),
             )
-            return r[T].fail_op(f"{operation} conversion", e)
+            return flext_ldif.r[T].fail_op(f"{operation} conversion", e)
 
     def _resolve_server(
         self,
@@ -124,9 +128,9 @@ class FlextLdifConversionSupport(FlextLdifServer):
         server = self._resolve_server(server_or_type)
         try:
             schema = self._get_schema_from_attribute(server)
-            return r[p.Ldif.SchemaServer].ok(schema)
+            return flext_ldif.r[p.Ldif.SchemaServer].ok(schema)
         except TypeError as e:
-            return r[p.Ldif.SchemaServer].fail(f"{role} server error: {e}")
+            return flext_ldif.r[p.Ldif.SchemaServer].fail(f"{role} server error: {e}")
 
     def resolve_supported_conversions(
         self,
@@ -141,8 +145,8 @@ class FlextLdifConversionSupport(FlextLdifServer):
             The resulting ``t.MutableBoolMapping``.
 
         """
-        attribute_key = c.Ldif.SchemaItemKind.ATTRIBUTE.value
-        objectclass_key = c.Ldif.SchemaItemKind.OBJECTCLASS.value
+        attribute_key = flext_ldif.c.Ldif.SchemaItemKind.ATTRIBUTE.value
+        objectclass_key = flext_ldif.c.Ldif.SchemaItemKind.OBJECTCLASS.value
         support: t.MutableIntMapping = {
             attribute_key: 0,
             objectclass_key: 0,
@@ -155,7 +159,7 @@ class FlextLdifConversionSupport(FlextLdifServer):
         if concrete_server is None:
             return {
                 attribute_key: False,
-                c.Ldif.DictKeys.OBJECTCLASS: False,
+                flext_ldif.c.Ldif.DictKeys.OBJECTCLASS: False,
                 objectclass_key: False,
                 "acl": False,
                 "entry": False,
@@ -165,7 +169,9 @@ class FlextLdifConversionSupport(FlextLdifServer):
         support = self._check_entry_support(concrete_server, support)
         return {
             attribute_key: bool(support.get(attribute_key, 0)),
-            c.Ldif.DictKeys.OBJECTCLASS: bool(support.get(objectclass_key, 0)),
+            flext_ldif.c.Ldif.DictKeys.OBJECTCLASS: bool(
+                support.get(objectclass_key, 0)
+            ),
             objectclass_key: bool(support.get(objectclass_key, 0)),
             "acl": bool(support.get("acl", 0)),
             "entry": bool(support.get("entry", 0)),
@@ -219,7 +225,7 @@ class FlextLdifConversionSupport(FlextLdifServer):
         """
         return FlextLdifConversionSupport._record_schema_support(
             server_schema.parse_attribute(test_attr_def),
-            c.Ldif.SchemaItemKind.ATTRIBUTE.value,
+            flext_ldif.c.Ldif.SchemaItemKind.ATTRIBUTE.value,
             support,
         )
 
@@ -252,7 +258,7 @@ class FlextLdifConversionSupport(FlextLdifServer):
         """
         return FlextLdifConversionSupport._record_schema_support(
             server_schema.parse_objectclass(test_oc_def),
-            c.Ldif.SchemaItemKind.OBJECTCLASS.value,
+            flext_ldif.c.Ldif.SchemaItemKind.OBJECTCLASS.value,
             support,
         )
 

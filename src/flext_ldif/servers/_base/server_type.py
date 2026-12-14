@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif import u
+import flext_ldif
 
 
 class FlextLdifServersBaseMro:
@@ -68,7 +68,7 @@ class FlextLdifServersBaseMro:
                 None,
             )
             if isinstance(server_type, str) and server_type:
-                normalized: str = u.Ldif.normalize_server_type(server_type)
+                normalized: str = flext_ldif.u.Ldif.normalize_server_type(server_type)
                 return normalized
         msg = (
             f"Cannot find SERVER_TYPE in Constants for server class: "

@@ -6,17 +6,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
 from flext_cli import r
 
-from flext_ldif import c, m, p, t
-from flext_ldif._utilities import FlextLdifUtilitiesMetadata
-from flext_ldif._utilities._acl import (
-    FlextLdifUtilitiesACLExtract,
-    FlextLdifUtilitiesACLFormat,
-    FlextLdifUtilitiesACLPermissions,
-)
+import flext_ldif
+from flext_ldif import _utilities, p, t
+from flext_ldif._utilities import _acl
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
 
 
 class FlextLdifUtilitiesACLParse:
@@ -40,7 +39,7 @@ class FlextLdifUtilitiesACLParse:
         for key, value_tuple in dict(special_values).items():
             if (
                 rule_value.lower() == key.lower()
-                and len(value_tuple) == c.Ldif.TUPLE_LENGTH_PAIR
+                and len(value_tuple) == flext_ldif.c.Ldif.TUPLE_LENGTH_PAIR
             ):
                 return value_tuple
         return None
@@ -86,7 +85,7 @@ class FlextLdifUtilitiesACLParse:
             default_value = default_value_raw
         else:
             default_value = ""
-        return (c.ContextScope.USER, default_value)
+        return (flext_ldif.c.ContextScope.USER, default_value)
 
     @staticmethod
     def parse_targetattr(
@@ -127,7 +126,7 @@ class FlextLdifUtilitiesACLParse:
             Pair of the target attribute list and the target DN.
 
         """
-        targetattr_extracted = FlextLdifUtilitiesACLExtract.extract_component(
+        targetattr_extracted = _acl.FlextLdifUtilitiesACLExtract.extract_component(
             aci_content,
             settings.targetattr_pattern,
             group=2,
@@ -155,7 +154,9 @@ class FlextLdifUtilitiesACLParse:
             Pair of the version string and the ACL name.
 
         """
-        version_match = c.Ldif.compile_pattern(version_pattern).search(aci_content)
+        version_match = flext_ldif.c.Ldif.compile_pattern(version_pattern).search(
+            aci_content
+        )
         version: str = (
             version_match.group(1)
             if version_match
@@ -164,10 +165,10 @@ class FlextLdifUtilitiesACLParse:
             else None
         ) or "3.0"
         acl_name: str = (
-            version_match.group(c.Ldif.TUPLE_LENGTH_PAIR)
+            version_match.group(flext_ldif.c.Ldif.TUPLE_LENGTH_PAIR)
             if version_match
             and version_match.lastindex
-            and (version_match.lastindex >= c.Ldif.TUPLE_LENGTH_PAIR)
+            and (version_match.lastindex >= flext_ldif.c.Ldif.TUPLE_LENGTH_PAIR)
             else None
         ) or default_name
         return (version, acl_name)
@@ -208,7 +209,7 @@ class FlextLdifUtilitiesACLParse:
 
             """
             del _pattern_name
-            return FlextLdifUtilitiesACLExtract.extract_component(
+            return _acl.FlextLdifUtilitiesACLExtract.extract_component(
                 aci_content,
                 pattern,
                 group=1,
@@ -243,18 +244,18 @@ class FlextLdifUtilitiesACLParse:
             Triple of subject type, subject value, and permission flags.
 
         """
-        permissions_list = FlextLdifUtilitiesACLExtract.extract_permissions(
+        permissions_list = _acl.FlextLdifUtilitiesACLExtract.extract_permissions(
             aci_content,
             settings.allow_deny_pattern,
             settings.ops_separator,
             settings.action_filter,
         )
-        bind_rules_data = FlextLdifUtilitiesACLExtract.extract_bind_rules(
+        bind_rules_data = _acl.FlextLdifUtilitiesACLExtract.extract_bind_rules(
             aci_content,
             settings.bind_patterns,
         )
         subject_type_map = {
-            "userdn": c.ContextScope.USER,
+            "userdn": flext_ldif.c.ContextScope.USER,
             "groupdn": "group",
             "roledn": "role",
         }
@@ -263,7 +264,9 @@ class FlextLdifUtilitiesACLParse:
             subject_type_map,
             settings.special_subjects,
         )
-        permissions_dict_raw = FlextLdifUtilitiesACLPermissions.build_permissions_dict(
+        permissions_dict_raw = (
+            _acl.FlextLdifUtilitiesACLPermissions
+        ).build_permissions_dict(
             permissions_list,
             settings.permission_map,
         )
@@ -287,7 +290,7 @@ class FlextLdifUtilitiesACLParse:
             Result carrying the parsed ACL, or a failure.
 
         """
-        valid, aci_content = FlextLdifUtilitiesACLFormat.validate_aci_format(
+        valid, aci_content = _acl.FlextLdifUtilitiesACLFormat.validate_aci_format(
             acl_line,
             settings.aci_prefix,
         )
@@ -313,23 +316,25 @@ class FlextLdifUtilitiesACLParse:
             acl_line,
             settings.extra_patterns,
         )
-        acl_model = m.Ldif.Acl(
+        acl_model = flext_ldif.m.Ldif.Acl(
             name=acl_name,
-            target=m.Ldif.AclTarget.model_validate({
+            target=flext_ldif.m.Ldif.AclTarget.model_validate({
                 "target_dn": target_dn,
                 "attributes": target_attributes,
             }),
-            subject=m.Ldif.AclSubject(
+            subject=flext_ldif.m.Ldif.AclSubject(
                 subject_type=subject_type
-                if FlextLdifUtilitiesACLPermissions.valid_acl_subject_type(subject_type)
-                else c.Ldif.AclSubjectType.USER,
+                if (_acl.FlextLdifUtilitiesACLPermissions).valid_acl_subject_type(
+                    subject_type
+                )
+                else flext_ldif.c.Ldif.AclSubjectType.USER,
                 subject_value=subject_value,
             ),
-            permissions=m.Ldif.AclPermissions(**permissions_dict),
+            permissions=flext_ldif.m.Ldif.AclPermissions(**permissions_dict),
             server_type=settings.server_type,
             raw_acl=acl_line,
-            metadata=m.Ldif.ServerMetadata.model_validate(
-                FlextLdifUtilitiesMetadata.server_metadata_for(
+            metadata=flext_ldif.m.Ldif.ServerMetadata.model_validate(
+                _utilities.FlextLdifUtilitiesMetadata.server_metadata_for(
                     settings.server_type,
                     extensions=extensions or None,
                 ),

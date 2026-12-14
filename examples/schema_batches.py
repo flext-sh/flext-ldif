@@ -13,7 +13,8 @@ from __future__ import annotations
 from collections.abc import MutableMapping, Sequence
 from typing import TYPE_CHECKING
 
-from examples import c, ldif, m, object_class_entries, p, r, t, u
+import examples
+from examples import c, p, t
 
 if TYPE_CHECKING:
     from flext_ldif import FlextLdif
@@ -43,7 +44,7 @@ class ExamplesFlextLdifSchemaBatches:
             ),
         ]
         for name, desc, syntax, single_val in core_attribute_definitions:
-            attr_result = m.Ldif.Entry.create(
+            attr_result = examples.m.Ldif.Entry.create(
                 dn=f"cn={name},cn=schema",
                 attributes={
                     "objectClass": [
@@ -93,7 +94,7 @@ class ExamplesFlextLdifSchemaBatches:
                 ["description", "businessCategory"],
             ),
         ]
-        return object_class_entries(oc_definitions)
+        return examples.object_class_entries(oc_definitions)
 
     @staticmethod
     def _validated_batch_results(
@@ -133,7 +134,7 @@ class ExamplesFlextLdifSchemaBatches:
             The resulting ``p.Result[t.JsonMapping]``.
 
         """
-        api = ldif()
+        api = examples.ldif()
         schema_batches: list[tuple[str, list[p.Ldif.Entry]]] = [
             (
                 "core_attributes",
@@ -156,8 +157,8 @@ class ExamplesFlextLdifSchemaBatches:
                 if not b.endswith("_error") and b != c.MetricType.SUMMARY
             ]),
         }
-        return r[t.JsonMapping].ok(
-            u.json_mapping_adapter().validate_python(batch_results),
+        return examples.r[t.JsonMapping].ok(
+            examples.u.json_mapping_adapter().validate_python(batch_results),
         )
 
 

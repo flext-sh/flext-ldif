@@ -8,11 +8,12 @@ from __future__ import annotations
 
 from typing import overload
 
-from flext_ldif import c, p, r
+import flext_ldif
+from flext_ldif import c, p
+from flext_ldif._utilities import _dn
 from flext_ldif._utilities._dn import (
     FlextLdifUtilitiesDNEscape,
     FlextLdifUtilitiesDNParse,
-    FlextLdifUtilitiesDNRdn,
 )
 
 
@@ -38,13 +39,13 @@ class FlextLdifUtilitiesDNNormalize:
             The resulting ``p.Result[str]``.
 
         """
-        result: p.Result[str] = r[str].fail("DN cannot be None")
+        result: p.Result[str] = flext_ldif.r[str].fail("DN cannot be None")
         if dn is not None:
             dn_str = FlextLdifUtilitiesDNParse.resolve_dn_value(dn)
             if not dn_str:
-                result = r[str].ok(dn_str)
+                result = flext_ldif.r[str].ok(dn_str)
             elif "=" not in dn_str:
-                result = r[str].fail(
+                result = flext_ldif.r[str].fail(
                     f"Failed to normalize DN: Invalid DN format: "
                     f"missing '=' separator in '{dn_str}'"
                 )
@@ -52,7 +53,9 @@ class FlextLdifUtilitiesDNNormalize:
                 try:
                     result = FlextLdifUtilitiesDNNormalize._normalize_components(dn_str)
                 except c.Ldif.EXC_LDIF_PARSE as e:
-                    result = r[str].fail(f"DN normalization error: {e}", exception=e)
+                    result = flext_ldif.r[str].fail(
+                        f"DN normalization error: {e}", exception=e
+                    )
         return result
 
     @staticmethod
@@ -63,9 +66,9 @@ class FlextLdifUtilitiesDNNormalize:
             The resulting ``p.Result[str]``.
 
         """
-        parsed = FlextLdifUtilitiesDNRdn.parse_rdns(dn_str)
+        parsed = _dn.FlextLdifUtilitiesDNRdn.parse_rdns(dn_str)
         if parsed.failure:
-            return r[str].fail(f"Failed to normalize DN: {parsed.error}")
+            return flext_ldif.r[str].fail(f"Failed to normalize DN: {parsed.error}")
         normalized = [
             f"{attr.strip().lower()}={value.strip()}"
             for attr, _, value in (
@@ -74,10 +77,10 @@ class FlextLdifUtilitiesDNNormalize:
             )
         ]
         if not normalized:
-            return r[str].fail(
+            return flext_ldif.r[str].fail(
                 f"Failed to normalize DN: no valid components in '{dn_str}'",
             )
-        return r[str].ok(",".join(normalized))
+        return flext_ldif.r[str].ok(",".join(normalized))
 
     @staticmethod
     def norm_or_fallback(
@@ -137,8 +140,8 @@ class FlextLdifUtilitiesDNNormalize:
 
         """
         if not dn:
-            return r[str].ok("")
-        return FlextLdifUtilitiesDNRdn.parse_rdns(dn).map(
+            return flext_ldif.r[str].ok("")
+        return _dn.FlextLdifUtilitiesDNRdn.parse_rdns(dn).map(
             lambda rdns: ",".join(
                 "+".join(
                     f"{attribute}={FlextLdifUtilitiesDNEscape.esc(value.lower())}"
@@ -160,17 +163,17 @@ class FlextLdifUtilitiesDNNormalize:
         """
         norm1_result = FlextLdifUtilitiesDNNormalize.dn_key(dn1)
         if not norm1_result.success:
-            return r[tuple[str, str]].fail(
+            return flext_ldif.r[tuple[str, str]].fail(
                 f"Comparison failed (RFC 4514): "
                 f"Failed to normalize first DN: {norm1_result.error}",
             )
         norm2_result = FlextLdifUtilitiesDNNormalize.dn_key(dn2)
         if not norm2_result.success:
-            return r[tuple[str, str]].fail(
+            return flext_ldif.r[tuple[str, str]].fail(
                 f"Comparison failed (RFC 4514): "
                 f"Failed to normalize second DN: {norm2_result.error}",
             )
-        return r[tuple[str, str]].ok((
+        return flext_ldif.r[tuple[str, str]].ok((
             norm1_result.value.lower(),
             norm2_result.value.lower(),
         ))
@@ -184,19 +187,19 @@ class FlextLdifUtilitiesDNNormalize:
 
         """
         if not dn1 or not dn2:
-            return r[int].fail("Both DNs must be provided for comparison")
+            return flext_ldif.r[int].fail("Both DNs must be provided for comparison")
         norm_result = FlextLdifUtilitiesDNNormalize._normalize_dns_for_comparison(
             dn1, dn2
         )
         if not norm_result.success:
-            return r[int].from_failure(norm_result)
+            return flext_ldif.r[int].from_failure(norm_result)
         normalized_pair = norm_result.value
         if len(normalized_pair) != c.Ldif.TUPLE_LENGTH_PAIR:
-            return r[int].fail("Normalization returned unexpected DN pair")
+            return flext_ldif.r[int].fail("Normalization returned unexpected DN pair")
         norm1_lower = normalized_pair[0]
         norm2_lower = normalized_pair[1]
         comparison = (norm1_lower > norm2_lower) - (norm1_lower < norm2_lower)
-        return r[int].ok(comparison)
+        return flext_ldif.r[int].ok(comparison)
 
     @staticmethod
     def compare_dns(dn1: str | None, dn2: str | None) -> p.Result[int]:
@@ -209,7 +212,7 @@ class FlextLdifUtilitiesDNNormalize:
         try:
             return FlextLdifUtilitiesDNNormalize._compare_dns_core(dn1, dn2)
         except c.Ldif.EXC_LDIF_PARSE as e:
-            return r[int].fail(f"DN comparison error: {e}", exception=e)
+            return flext_ldif.r[int].fail(f"DN comparison error: {e}", exception=e)
 
 
 __all__: list[str] = ["FlextLdifUtilitiesDNNormalize"]

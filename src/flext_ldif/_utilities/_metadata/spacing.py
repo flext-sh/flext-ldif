@@ -6,7 +6,12 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif import c, t
+from typing import TYPE_CHECKING
+
+import flext_ldif
+
+if TYPE_CHECKING:
+    from flext_ldif import t
 
 
 class FlextLdifUtilitiesMetadataSpacing:
@@ -20,7 +25,7 @@ class FlextLdifUtilitiesMetadataSpacing:
             The trailing whitespace of ``definition[:position]``.
 
         """
-        before = c.Ldif.WHITESPACE_TRAILING_RE.search(definition[:position])
+        before = flext_ldif.c.Ldif.WHITESPACE_TRAILING_RE.search(definition[:position])
         return before.group(1) if before else ""
 
     @staticmethod

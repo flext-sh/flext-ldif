@@ -7,12 +7,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import Annotated, ClassVar, Self
+from typing import TYPE_CHECKING, Annotated, ClassVar
 
 from flext_core import m
 
-from flext_ldif import FlextLdifShared, c, t
+import flext_ldif
+from flext_ldif import c, t
 from flext_ldif._models._settings import FlextLdifModelsSettingsNormalization
+
+if TYPE_CHECKING:
+    from typing import Self
 
 
 class FlextLdifModelsSettingsProcessing:
@@ -34,7 +38,7 @@ class FlextLdifModelsSettingsProcessing:
 
             """
             if isinstance(value, str):
-                return FlextLdifShared.normalize_server_type(value)
+                return flext_ldif.FlextLdifShared.normalize_server_type(value)
             return value
 
         batch_size: Annotated[

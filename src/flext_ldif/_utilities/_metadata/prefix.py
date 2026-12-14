@@ -6,7 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif import c, t
+import flext_ldif
+from flext_ldif import t
 
 
 class FlextLdifUtilitiesMetadataPrefix:
@@ -52,7 +53,7 @@ class FlextLdifUtilitiesMetadataPrefix:
         details[spec.case_key] = prefix_match.group(1)
         colon_pos = definition.find(":")
         if colon_pos >= 0 and colon_pos + 1 < len(definition):
-            spacing_match = c.Ldif.WHITESPACE_LEADING_RE.match(
+            spacing_match = flext_ldif.c.Ldif.WHITESPACE_LEADING_RE.match(
                 definition[colon_pos + 1 :],
             )
             if spacing_match:
@@ -70,7 +71,7 @@ class FlextLdifUtilitiesMetadataPrefix:
         specs = (
             cls.PrefixSpec(
                 marker_present="attributetypes:" in definition.lower(),
-                prefix_pattern=c.Ldif.LDIF_ATTR_TYPES_PREFIX_RE,
+                prefix_pattern=flext_ldif.c.Ldif.LDIF_ATTR_TYPES_PREFIX_RE,
                 case_key="attribute_case",
                 spacing_key="attribute_prefix_spacing",
             ),
@@ -79,7 +80,7 @@ class FlextLdifUtilitiesMetadataPrefix:
                     "objectclasses:" in definition.lower()
                     or "objectClasses:" in definition
                 ),
-                prefix_pattern=c.Ldif.LDIF_OBJECTCLASSES_PREFIX_RE,
+                prefix_pattern=flext_ldif.c.Ldif.LDIF_OBJECTCLASSES_PREFIX_RE,
                 case_key="objectclass_case",
                 spacing_key="objectclass_prefix_spacing",
             ),

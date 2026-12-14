@@ -9,7 +9,8 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import ClassVar, override
 
-from flext_ldif import m, p, u
+import flext_ldif
+from flext_ldif import p, u
 from flext_ldif.servers._oid import (
     FlextLdifServersOidEntryNormalize,
     FlextLdifServersOidEntryParse,
@@ -57,7 +58,9 @@ class FlextLdifServersOidEntry(
             if cleaned_dn != original_dn:
                 entry = entry.model_copy(
                     update={
-                        "dn": m.Ldif.DN.model_validate({"value": cleaned_dn}),
+                        "dn": flext_ldif.m.Ldif.DN.model_validate({
+                            "value": cleaned_dn
+                        }),
                     },
                 )
         finalize_result = self._hook_finalize_entry_parse(

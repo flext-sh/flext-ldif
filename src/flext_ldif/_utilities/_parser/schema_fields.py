@@ -6,9 +6,15 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from flext_cli import r
 
-from flext_ldif import c, p, t
+import flext_ldif
+from flext_ldif import t
+
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesParserSchemaFields:
@@ -24,7 +30,7 @@ class FlextLdifUtilitiesParserSchemaFields:
         """
         if not definition:
             return r[str].fail("Empty definition: cannot extract OID")
-        match = c.Ldif.SCHEMA_OID_CAPTURE_RE.match(definition.strip())
+        match = flext_ldif.c.Ldif.SCHEMA_OID_CAPTURE_RE.match(definition.strip())
         if match:
             return r[str].ok(match.group(1))
         return r[str].fail(f"missing an OID in definition: {definition!r}")
@@ -44,7 +50,9 @@ class FlextLdifUtilitiesParserSchemaFields:
         if not definition:
             return default
         compiled = (
-            pattern if not isinstance(pattern, str) else c.Ldif.compile_pattern(pattern)
+            pattern
+            if not isinstance(pattern, str)
+            else flext_ldif.c.Ldif.compile_pattern(pattern)
         )
         match = compiled.search(definition)
         return match.group(1) if match else default
@@ -63,7 +71,9 @@ class FlextLdifUtilitiesParserSchemaFields:
         if not definition:
             return False
         compiled = (
-            pattern if not isinstance(pattern, str) else c.Ldif.compile_pattern(pattern)
+            pattern
+            if not isinstance(pattern, str)
+            else flext_ldif.c.Ldif.compile_pattern(pattern)
         )
         return compiled.search(definition) is not None
 
@@ -78,17 +88,17 @@ class FlextLdifUtilitiesParserSchemaFields:
         if not definition:
             return {}
         extensions: t.MutableStrSequenceMapping = {}
-        for match in c.Ldif.SCHEMA_X_EXTENSION_RE.finditer(definition):
+        for match in flext_ldif.c.Ldif.SCHEMA_X_EXTENSION_RE.finditer(definition):
             key = f"X-{match.group(1)}"
             value = match.group(2).strip()
             extensions[key] = [value]
-        desc_match = c.Ldif.SCHEMA_DESC_FLEX_RE.search(definition)
+        desc_match = flext_ldif.c.Ldif.SCHEMA_DESC_FLEX_RE.search(definition)
         if desc_match:
             extensions["DESC"] = [desc_match.group(1)]
-        ordering_match = c.Ldif.SCHEMA_ORDERING_TOKEN_RE.search(definition)
+        ordering_match = flext_ldif.c.Ldif.SCHEMA_ORDERING_TOKEN_RE.search(definition)
         if ordering_match:
             extensions["ORDERING"] = [ordering_match.group(1)]
-        substr_match = c.Ldif.SCHEMA_SUBSTR_TOKEN_RE.search(definition)
+        substr_match = flext_ldif.c.Ldif.SCHEMA_SUBSTR_TOKEN_RE.search(definition)
         if substr_match:
             extensions["SUBSTR"] = [substr_match.group(1)]
         return extensions

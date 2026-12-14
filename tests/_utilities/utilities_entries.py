@@ -10,13 +10,18 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import uuid
-from collections.abc import Mapping, MutableMapping, Sequence
+from collections.abc import MutableMapping
 from pathlib import Path
-from typing import ClassVar
+from typing import TYPE_CHECKING, ClassVar
 
 from flext_tests import FlextTestsUtilitiesFixturesDSL
 
-from tests import c, m, p, t
+from tests import c, m, p
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+    from tests import t
 
 
 class TestsFlextLdifEntryBuilders(FlextTestsUtilitiesFixturesDSL):

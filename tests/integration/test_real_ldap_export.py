@@ -19,10 +19,12 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING
 
-from tests import c, ldif, tm, u
+import flext_infra
+
+import tests
+from tests import c, u
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -30,8 +32,11 @@ if TYPE_CHECKING:
 
 from tests import p
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
-@u.Tests.fixture
+
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def flext_api() -> p.Ldif.LdifClient:
     """Public Ldif API instance under test.
 
@@ -39,11 +44,11 @@ def flext_api() -> p.Ldif.LdifClient:
         The resulting ``p.Ldif.LdifClient``.
 
     """
-    return ldif()
+    return tests.ldif()
 
 
-@c.Tests.MARK.docker
-@c.Tests.MARK.integration
+@flext_infra.FlextInfraTestRunner.nodes.mark.docker
+@flext_infra.FlextInfraTestRunner.nodes.mark.integration
 class TestsFlextLdifRealLdapExport:
     """Round-trip behavioral contract of LDIF export from a real LDAP server."""
 
@@ -61,7 +66,7 @@ class TestsFlextLdifRealLdapExport:
         entries: list[p.Ldif.Entry] = []
         for ldap3_entry in ldap3_entries:
             result = adapter.ldap3_to_ldif_entry(ldap3_entry)
-            tm.ok(result)
+            tests.tm.ok(result)
             entries.append(result.unwrap())
         return entries
 
@@ -80,8 +85,8 @@ class TestsFlextLdifRealLdapExport:
             The resulting ``Mapping[str, Mapping[str, Sequence[str]]]``.
 
         """
-        parsed = flext_api.parse_string(tm.not_none(content))
-        tm.ok(parsed)
+        parsed = flext_api.parse_string(tests.tm.not_none(content))
+        tests.tm.ok(parsed)
         return {
             entry.dn_str: entry.attributes_dict for entry in parsed.unwrap().entries
         }
@@ -107,17 +112,17 @@ class TestsFlextLdifRealLdapExport:
             },
         )
         ldap_connection.search(clean_test_ou, f"(cn={username})", attributes=["*"])
-        tm.that(len(ldap_connection.entries), eq=1)
+        tests.tm.that(len(ldap_connection.entries), eq=1)
 
         write_result = flext_api.write(self._to_ldif_entries(ldap_connection.entries))
 
-        tm.ok(write_result)
+        tests.tm.ok(write_result)
         indexed = self._parse_back(flext_api, write_result.unwrap().content)
-        tm.that(indexed, has=person_dn)
+        tests.tm.that(indexed, has=person_dn)
         attrs = indexed[person_dn]
-        tm.that(attrs["cn"], has=username)
-        tm.that(attrs["sn"], has="User")
-        tm.that(attrs["mail"], has="test@example.com")
+        tests.tm.that(attrs["cn"], has=username)
+        tests.tm.that(attrs["sn"], has="User")
+        tests.tm.that(attrs["mail"], has="test@example.com")
 
     def test_multiple_entries_export_round_trips_every_dn(
         self,
@@ -138,18 +143,18 @@ class TestsFlextLdifRealLdapExport:
                 {"cn": username, "sn": f"Surname{i}", "mail": f"user{i}@example.com"},
             )
         ldap_connection.search(clean_test_ou, "(objectClass=person)", attributes=["*"])
-        tm.that(len(ldap_connection.entries), eq=5)
+        tests.tm.that(len(ldap_connection.entries), eq=5)
 
         write_result = flext_api.write(self._to_ldif_entries(ldap_connection.entries))
 
-        tm.ok(write_result)
+        tests.tm.ok(write_result)
         indexed = self._parse_back(flext_api, write_result.unwrap().content)
         for i, (username, person_dn) in enumerate(
             zip(usernames, expected_dns, strict=True),
         ):
-            tm.that(indexed, has=person_dn)
-            tm.that(indexed[person_dn]["cn"], has=username)
-            tm.that(indexed[person_dn]["sn"], has=f"Surname{i}")
+            tests.tm.that(indexed, has=person_dn)
+            tests.tm.that(indexed[person_dn]["cn"], has=username)
+            tests.tm.that(indexed[person_dn]["sn"], has=f"Surname{i}")
 
     def test_hierarchical_export_round_trips_containers_and_leaves(
         self,
@@ -189,11 +194,11 @@ class TestsFlextLdifRealLdapExport:
 
         write_result = flext_api.write(self._to_ldif_entries(ldap_connection.entries))
 
-        tm.ok(write_result)
+        tests.tm.ok(write_result)
         indexed = self._parse_back(flext_api, write_result.unwrap().content)
         for expected_dn in (groups_ou_dn, people_ou_dn, person_dn, group_dn):
-            tm.that(indexed, has=expected_dn)
-        tm.that(indexed[group_dn]["member"], has=person_dn)
+            tests.tm.that(indexed, has=expected_dn)
+        tests.tm.that(indexed[group_dn]["member"], has=person_dn)
 
     def test_export_is_idempotent_for_fixed_entries(
         self,
@@ -216,9 +221,9 @@ class TestsFlextLdifRealLdapExport:
         first = flext_api.write(entries)
         second = flext_api.write(entries)
 
-        tm.ok(first)
-        tm.ok(second)
-        tm.that(first.unwrap().content, eq=second.unwrap().content)
+        tests.tm.ok(first)
+        tests.tm.ok(second)
+        tests.tm.that(first.unwrap().content, eq=second.unwrap().content)
 
     def test_export_to_file_writes_parseable_ldif(
         self,
@@ -242,9 +247,9 @@ class TestsFlextLdifRealLdapExport:
 
         write_result = flext_api.write_ldif_file(entries, output_file)
 
-        tm.ok(write_result)
-        tm.that(output_file.exists())
+        tests.tm.ok(write_result)
+        tests.tm.that(output_file.exists())
         indexed = self._parse_back(flext_api, output_file.read_text())
-        tm.that(indexed, has=person_dn)
-        tm.that(indexed[person_dn]["cn"], has=username)
-        tm.that(indexed[person_dn]["mail"], has="export@example.com")
+        tests.tm.that(indexed, has=person_dn)
+        tests.tm.that(indexed[person_dn]["cn"], has=username)
+        tests.tm.that(indexed[person_dn]["mail"], has="export@example.com")

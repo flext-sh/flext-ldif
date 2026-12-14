@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, MutableMapping
 
-from flext_ldif import c, p, s, t, u
+import flext_ldif
+from flext_ldif import c, p, s, t
 
 
 class FlextLdifConversionMetadata(s[p.Ldif.Response]):
@@ -104,13 +105,13 @@ class FlextLdifConversionMetadata(s[p.Ldif.Response]):
         if not source_metadata:
             return conversion_analysis
         if isinstance(source_metadata, Mapping):
-            boolean_conversions = u.Cli.json_as_mapping(
+            boolean_conversions = flext_ldif.u.Cli.json_as_mapping(
                 source_metadata.get("boolean_conversions"),
             )
-            attr_case_val = u.Cli.json_as_mapping(
+            attr_case_val = flext_ldif.u.Cli.json_as_mapping(
                 source_metadata.get("original_attribute_case"),
             )
-            format_val: t.JsonMapping = u.Cli.json_as_mapping(
+            format_val: t.JsonMapping = flext_ldif.u.Cli.json_as_mapping(
                 source_metadata.get("original_format_details"),
             )
         else:
@@ -149,11 +150,13 @@ class FlextLdifConversionMetadata(s[p.Ldif.Response]):
             The resulting ``m.Ldif.Entry``.
 
         """
-        get_metadata = u.prop("metadata")
-        get_extensions = u.prop("extensions")
+        get_metadata = flext_ldif.u.prop("metadata")
+        get_extensions = flext_ldif.u.prop("extensions")
         current_entry = entry
         if not get_metadata(current_entry):
-            metadata_obj = u.Ldif.server_metadata_for(server_type=validated_server_type)
+            metadata_obj = flext_ldif.u.Ldif.server_metadata_for(
+                server_type=validated_server_type
+            )
             current_entry = current_entry.model_copy(
                 update={"metadata": metadata_obj},
                 deep=True,
@@ -176,8 +179,8 @@ class FlextLdifConversionMetadata(s[p.Ldif.Response]):
         if entry_metadata and get_metadata(current_entry):
             normalized_source_server: c.Ldif.ServerTypes | None = None
             if source_server_name != c.IDENTIFIER_UNKNOWN:
-                normalized_source_server = u.try_(
-                    lambda: u.Ldif.normalize_server_type(source_server_name),
+                normalized_source_server = flext_ldif.u.try_(
+                    lambda: flext_ldif.u.Ldif.normalize_server_type(source_server_name),
                 ).map_or(None)
             extensions_update: t.Ldif.MutableMetadataInputMapping = {
                 "converted_from_server": source_server_name,

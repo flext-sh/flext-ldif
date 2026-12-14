@@ -18,10 +18,17 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
-from flext_ldif import FlextLdif
-from tests import c, m, tm, u
+import flext_infra
+
+import flext_ldif
+import tests
+from tests import c
+
+if TYPE_CHECKING:
+    from typing import ClassVar
+
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -33,21 +40,21 @@ class TestsFlextLdifOidOudAclGold:
     GOLD_DIR: ClassVar[Path] = c.Tests.FIXTURES_DIR / "oid" / "acl_gold"
     OUTPUT_NAME: ClassVar[str] = "acls.ldif"
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("input_name", "gold_name", "base_dn"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "acl_synth_input.ldif",
                 "acl_synth_gold.ldif",
                 "dc=ctbc",
                 id="synth",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "aci_dump_input.ldif",
                 "aci_dump_gold.ldif",
                 "dc=example,dc=invalid",
                 id="aci-dump",
-                marks=c.Tests.MARK.slow,
+                marks=flext_infra.FlextInfraTestRunner.nodes.mark.slow,
             ),
         ],
     )
@@ -65,20 +72,21 @@ class TestsFlextLdifOidOudAclGold:
         output_dir.mkdir()
         (input_dir / input_name).write_bytes((self.GOLD_DIR / input_name).read_bytes())
 
-        migrated = tm.ok(
-            FlextLdif()
+        migrated = tests.tm.ok(
+            flext_ldif
+            .FlextLdif()
             .migration_pipeline(
                 input_dir=input_dir,
                 output_dir=output_dir,
-                settings=m.Ldif.TransformConfig.servers(
+                settings=tests.m.Ldif.TransformConfig.servers(
                     source_server=c.Tests.OID,
                     target_server=c.Tests.OUD,
                     base_dn=base_dn,
                 ),
-                options=m.Ldif.MigrateOptions(
+                options=tests.m.Ldif.MigrateOptions(
                     output_filename=self.OUTPUT_NAME,
                     sort_entries_hierarchically=True,
-                    format_options=m.Ldif.WriteFormatOptions(
+                    format_options=tests.m.Ldif.WriteFormatOptions(
                         fold_long_lines=False,
                         ldif_changetype=c.Ldif.ChangeType.MODIFY,
                         ldif_modify_operation=c.Ldif.ChangeOperation.REPLACE,
@@ -89,8 +97,8 @@ class TestsFlextLdifOidOudAclGold:
         )
 
         gold_lines = (self.GOLD_DIR / gold_name).read_bytes().split(b"\n")[1:]
-        tm.that(migrated.output_files, eq=[str(output_dir / self.OUTPUT_NAME)])
-        tm.that(
+        tests.tm.that(migrated.output_files, eq=[str(output_dir / self.OUTPUT_NAME)])
+        tests.tm.that(
             (output_dir / self.OUTPUT_NAME).read_bytes().split(b"\n"),
             eq=gold_lines,
         )

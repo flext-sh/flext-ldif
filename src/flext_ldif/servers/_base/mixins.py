@@ -6,10 +6,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from flext_ldif import c, p, r, t, u
+import flext_ldif
+from flext_ldif import c, u
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from flext_ldif import p, t
+
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -34,8 +40,8 @@ class FlextLdifServerMethods:
                 kwargs.get(c.ContextScope.OPERATION)
             )
         except c.ValidationError as exc:
-            return r[str].fail(str(exc), exception=exc)
-        return r[str].ok(operation_raw)
+            return flext_ldif.r[str].fail(str(exc), exception=exc)
+        return flext_ldif.r[str].ok(operation_raw)
 
     @staticmethod
     def project_processor_fields[T](

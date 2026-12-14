@@ -13,8 +13,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+import tests
 from flext_ldif import services
-from tests import c, p, tm, u
+
+if TYPE_CHECKING:
+    from tests import p
 
 
 class TestsFlextLdifOidOudAclRefusalCauses:
@@ -25,14 +30,14 @@ class TestsFlextLdifOidOudAclRefusalCauses:
         server: p.Ldif.ServerRegistry,
         directory: list[p.Ldif.Entry],
     ) -> p.Ldif.AclDirectoryConversion:
-        return tm.ok(
+        return tests.tm.ok(
             services
             .FlextLdifServer(registry=server.registry)
-            .acl(c.Tests.OID)
+            .acl(tests.c.Tests.OID)
             .flat_map(
                 lambda acl: acl.convert_directory_acls(
                     directory,
-                    target_server_type=c.Tests.OUD,
+                    target_server_type=tests.c.Tests.OUD,
                     suffix="dc=ctbc",
                 ),
             ),
@@ -62,7 +67,7 @@ class TestsFlextLdifOidOudAclRefusalCauses:
     ) -> None:
         """The value naming an absent group has events at its own position."""
         dn = "cn=mix,dc=ctbc"
-        entry = u.Tests.create_real_entry(
+        entry = tests.u.Tests.create_real_entry(
             dn=dn,
             attributes={
                 "objectClass": ["top"],
@@ -74,17 +79,17 @@ class TestsFlextLdifOidOudAclRefusalCauses:
         )
         conversion = self._convert(
             server,
-            [entry, u.Tests.oid_security_group_entry("cn=admins,dc=ctbc")],
+            [entry, tests.u.Tests.oid_security_group_entry("cn=admins,dc=ctbc")],
         )
 
-        tm.that(self._unaccounted(conversion, dn, "orclaci", 2), eq=[])
+        tests.tm.that(self._unaccounted(conversion, dn, "orclaci", 2), eq=[])
         second = {
             event.rule
             for event in conversion.events
             if event.dn == dn
             and (event.origin_level, event.origin_index) == ("orclaci", 2)
         }
-        tm.that(second, eq={"R8", "R6b"})
+        tests.tm.that(second, eq={"R8", "R6b"})
 
     def test_merged_entry_level_value_names_the_position_it_joined(
         self,
@@ -92,7 +97,7 @@ class TestsFlextLdifOidOudAclRefusalCauses:
     ) -> None:
         """An ``orclentrylevelaci`` value merged by R6b has an R6b event."""
         dn = "cn=oraclecontext,dc=ctbc"
-        entry = u.Tests.create_real_entry(
+        entry = tests.u.Tests.create_real_entry(
             dn=dn,
             attributes={
                 "objectClass": ["top"],
@@ -105,15 +110,15 @@ class TestsFlextLdifOidOudAclRefusalCauses:
         )
         conversion = self._convert(
             server,
-            [entry, u.Tests.oid_security_group_entry("cn=admins,dc=ctbc")],
+            [entry, tests.u.Tests.oid_security_group_entry("cn=admins,dc=ctbc")],
         )
 
-        tm.that(self._unaccounted(conversion, dn, "orclentrylevelaci", 3), eq=[])
+        tests.tm.that(self._unaccounted(conversion, dn, "orclentrylevelaci", 3), eq=[])
         merged = [
             event
             for event in conversion.events
             if event.dn == dn and event.rule == "R6b"
         ]
-        tm.that([event.origin_index for event in merged], eq=[3])
-        tm.that(merged[0].origin_level, eq="orclentrylevelaci")
-        tm.that(merged[0].detail, has="position 1")
+        tests.tm.that([event.origin_index for event in merged], eq=[3])
+        tests.tm.that(merged[0].origin_level, eq="orclentrylevelaci")
+        tests.tm.that(merged[0].detail, has="position 1")

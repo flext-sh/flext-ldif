@@ -6,9 +6,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableMapping, MutableSequence
+from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, p, u
+import flext_ldif
+from flext_ldif import p
+
+if TYPE_CHECKING:
+    from collections.abc import MutableMapping
 
 
 class FlextLdifServersBaseExecuteParams:
@@ -57,8 +62,8 @@ class FlextLdifServersBaseExecuteParams:
         if not raw:
             return []
         try:
-            entries: MutableSequence[p.Ldif.Entry] = u.Ldif.as_entries(raw)
-        except c.EXC_VALIDATION_TYPE as exc:
+            entries: MutableSequence[p.Ldif.Entry] = flext_ldif.u.Ldif.as_entries(raw)
+        except flext_ldif.c.EXC_VALIDATION_TYPE as exc:
             msg = f"Expected MutableSequence[Entry | None] for entries, got {type(raw)}"
             raise TypeError(msg) from exc
         else:
@@ -108,9 +113,9 @@ class FlextLdifServersBaseExecuteParams:
             ValueError: If Expected 'parse' | 'write' | None for operation, got.
 
         """
-        if c.ContextScope.OPERATION not in kwargs:
+        if flext_ldif.c.ContextScope.OPERATION not in kwargs:
             return None
-        match kwargs.get(c.ContextScope.OPERATION):
+        match kwargs.get(flext_ldif.c.ContextScope.OPERATION):
             case None:
                 return None
             case "parse":

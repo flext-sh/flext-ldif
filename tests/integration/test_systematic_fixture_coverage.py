@@ -12,13 +12,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, ldif, p, t, tm, u
+import flext_infra
+
+import tests
+from tests import p, t
 
 
 class TestsFlextLdifSystematicFixtureCoverage:
     """Public parse/write contract across the serverxfixture-type matrix."""
 
-    @u.Tests.fixture(scope="class")
+    @flext_infra.FlextInfraTestRunner.nodes.fixture(scope="class")
     @staticmethod
     def api() -> p.Ldif.LdifClient:
         """Public LDIF client under test.
@@ -27,7 +30,7 @@ class TestsFlextLdifSystematicFixtureCoverage:
             The resulting ``p.Ldif.LdifClient``.
 
         """
-        return ldif()
+        return tests.ldif()
 
     @staticmethod
     def _fixture_content(request: t.Tests.FixtureRequest, name: str) -> str:
@@ -40,8 +43,8 @@ class TestsFlextLdifSystematicFixtureCoverage:
         content = request.getfixturevalue(name)
         if not content:
             message = f"Fixture {name} is empty"
-            tm.reject(message)
-        return tm.instance(content, str)
+            tests.tm.reject(message)
+        return tests.tm.instance(content, str)
 
     # ------------------------------------------------------------------
     # Test-data shaping helper (bounds oversized schema fixtures — this is
@@ -101,32 +104,32 @@ class TestsFlextLdifSystematicFixtureCoverage:
 
         """
         parse_result = api.parse_ldif(content)
-        tm.ok(parse_result)
+        tests.tm.ok(parse_result)
         entries = parse_result.unwrap().entries
-        tm.that(entries, truth=True, msg="Expected at least one parsed entry")
+        tests.tm.that(entries, truth=True, msg="Expected at least one parsed entry")
         original_count = len(entries)
         original_dns = {entry.dn_str for entry in entries}
 
         write_result = api.write(entries)
-        tm.ok(write_result)
+        tests.tm.ok(write_result)
         written = write_result.unwrap().content
         if not written:
             message = "Write produced empty content"
-            tm.reject(message)
+            tests.tm.reject(message)
 
         roundtrip_result = api.parse_ldif(written)
-        tm.ok(roundtrip_result)
+        tests.tm.ok(roundtrip_result)
         roundtrip_entries = roundtrip_result.unwrap().entries
 
-        tm.that(len(roundtrip_entries), eq=original_count)
+        tests.tm.that(len(roundtrip_entries), eq=original_count)
         roundtrip_dns = {e.dn_str for e in roundtrip_entries}
-        tm.that(original_dns, eq=roundtrip_dns)
+        tests.tm.that(original_dns, eq=roundtrip_dns)
         return original_count
 
     # ------------------------------------------------------------------
     # Schema fixtures.
     # ------------------------------------------------------------------
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "server_fixture",
         ["oid_schema_fixture", "oud_schema_fixture"],
         ids=["OID Schema", "OUD Schema"],
@@ -140,7 +143,7 @@ class TestsFlextLdifSystematicFixtureCoverage:
         """Schema fixtures parse to entries preserved across the roundtrip."""
         fixture_data = self._fixture_content(request, server_fixture)
         sample = self._bounded_schema_sample(fixture_data)
-        tm.that(sample.strip(), truth=True, msg="Bounded schema sample is empty")
+        tests.tm.that(sample.strip(), truth=True, msg="Bounded schema sample is empty")
 
         self._assert_roundtrip_preserves_dns(api, sample)
 
@@ -148,7 +151,7 @@ class TestsFlextLdifSystematicFixtureCoverage:
     # ACL fixtures (ACLs are attributes on entries, not standalone entries).
     # ------------------------------------------------------------------
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "server_fixture",
         ["oid_acl_fixture", "oud_acl_fixture"],
         ids=["OID ACL", "OUD ACL"],
@@ -164,19 +167,19 @@ class TestsFlextLdifSystematicFixtureCoverage:
         )
 
         parse_result = api.parse_ldif(fixture_data)
-        tm.ok(parse_result)
+        tests.tm.ok(parse_result)
         entries = parse_result.unwrap().entries
 
         write_result = api.write(entries)
-        tm.ok(write_result)
+        tests.tm.ok(write_result)
         written = write_result.unwrap().content
         if entries:
-            tm.that(written, truth=True, msg="Write produced empty ACL content")
+            tests.tm.that(written, truth=True, msg="Write produced empty ACL content")
 
     # ------------------------------------------------------------------
     # Entry fixtures.
     # ------------------------------------------------------------------
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "server_fixture",
         ["oid_entries_fixture", "oud_entries_fixture"],
         ids=["OID Entries", "OUD Entries"],
@@ -191,26 +194,28 @@ class TestsFlextLdifSystematicFixtureCoverage:
         fixture_data = self._fixture_content(request, server_fixture)
 
         parse_result = api.parse_ldif(fixture_data)
-        tm.ok(parse_result)
+        tests.tm.ok(parse_result)
         entries = parse_result.unwrap().entries
-        tm.that(
+        tests.tm.that(
             entries,
             truth=True,
             msg="Entry fixture should parse to at least one entry",
         )
 
         for entry in entries:
-            tm.that(entry.dn_str, truth=True, msg="Parsed entry exposes an empty DN")
+            tests.tm.that(
+                entry.dn_str, truth=True, msg="Parsed entry exposes an empty DN"
+            )
             if not entry.attributes_dict:
                 message = f"Entry {entry.dn_str} exposes no attributes"
-                tm.reject(message)
+                tests.tm.reject(message)
 
         self._assert_roundtrip_preserves_dns(api, fixture_data)
 
     # ------------------------------------------------------------------
     # Integration fixtures (full directory exports).
     # ------------------------------------------------------------------
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "server_fixture",
         ["oid_integration_fixture", "oud_integration_fixture"],
         ids=["OID Integration", "OUD Integration"],
@@ -225,25 +230,25 @@ class TestsFlextLdifSystematicFixtureCoverage:
         fixture_data = self._fixture_content(request, server_fixture)
 
         parse_result = api.parse_ldif(fixture_data)
-        tm.ok(parse_result)
+        tests.tm.ok(parse_result)
         entries = parse_result.unwrap().entries
         min_fixture_entries = 5
         if len(entries) < min_fixture_entries:
             message = (
                 f"Integration fixture should hold multiple entries, got {len(entries)}"
             )
-            tm.reject(message)
+            tests.tm.reject(message)
 
         dn_list = [e.dn_str for e in entries]
-        tm.that(len(set(dn_list)), eq=len(dn_list))
+        tests.tm.that(len(set(dn_list)), eq=len(dn_list))
 
         write_result = api.write(entries)
-        tm.ok(write_result)
+        tests.tm.ok(write_result)
         written = write_result.unwrap().content
         if not written:
             message = "Write produced empty content"
-            tm.reject(message)
-        tm.that(
+            tests.tm.reject(message)
+        tests.tm.that(
             len(written) > len(fixture_data) * 0.5,
             truth=True,
             msg="Rewritten content is far smaller than the source (possible data loss)",
@@ -268,29 +273,29 @@ class TestsFlextLdifSystematicFixtureCoverage:
         )
 
         parse_result = api.parse_ldif(content)
-        tm.ok(parse_result)
+        tests.tm.ok(parse_result)
         entries = parse_result.unwrap().entries
-        tm.that(len(entries), eq=1)
+        tests.tm.that(len(entries), eq=1)
 
         entry = entries[0]
-        tm.that(entry.dn_str.lower(), has="cn=test,dc=example,dc=com")
-        tm.that(
+        tests.tm.that(entry.dn_str.lower(), has="cn=test,dc=example,dc=com")
+        tests.tm.that(
             entry.attributes_dict, truth=True, msg="Baseline entry lost its attributes"
         )
 
         write_result = api.write(entries)
-        tm.ok(write_result)
+        tests.tm.ok(write_result)
         written = write_result.unwrap().content
         if not written:
             message = "Write produced empty content"
-            tm.reject(message)
-        tm.that(written.lower(), has="cn=test,dc=example,dc=com")
+            tests.tm.reject(message)
+        tests.tm.that(written.lower(), has="cn=test,dc=example,dc=com")
 
         roundtrip_result = api.parse_ldif(written)
-        tm.ok(roundtrip_result)
+        tests.tm.ok(roundtrip_result)
         roundtrip_entries = roundtrip_result.unwrap().entries
-        tm.that(len(roundtrip_entries), eq=1)
-        tm.that(roundtrip_entries[0].dn_str, eq=entry.dn_str)
+        tests.tm.that(len(roundtrip_entries), eq=1)
+        tests.tm.that(roundtrip_entries[0].dn_str, eq=entry.dn_str)
 
     @staticmethod
     def test_parse_ldif_reports_failure_as_result_for_invalid_input(
@@ -301,9 +306,9 @@ class TestsFlextLdifSystematicFixtureCoverage:
         result = api.parse_ldif(" orphan continuation line\n")
         if result.success:
             # If tolerated, it must not fabricate entries out of garbage.
-            tm.that(result.unwrap().entries, eq=[])
+            tests.tm.that(result.unwrap().entries, eq=[])
         else:
-            tm.that(
+            tests.tm.that(
                 result.error,
                 truth=True,
                 msg="Failure result must carry an error message",

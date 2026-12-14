@@ -8,12 +8,9 @@ from __future__ import annotations
 
 from collections.abc import MutableMapping, MutableSequence
 
-from flext_ldif import FlextLdifModels, c, p
-from flext_ldif._utilities._dn import (
-    FlextLdifUtilitiesDNEscape,
-    FlextLdifUtilitiesDNParse,
-    FlextLdifUtilitiesDNTransform,
-)
+import flext_ldif
+from flext_ldif import p
+from flext_ldif._utilities import _dn
 
 
 class FlextLdifUtilitiesDNRebase:
@@ -78,7 +75,7 @@ class FlextLdifUtilitiesDNRebase:
             if not attribute:
                 msg = f"Unparseable RDN component (empty attribute): {component!r}"
                 raise ValueError(msg)
-            pairs.append((attribute, FlextLdifUtilitiesDNEscape.unesc(raw_value)))
+            pairs.append((attribute, _dn.FlextLdifUtilitiesDNEscape.unesc(raw_value)))
         return pairs
 
     @staticmethod
@@ -135,17 +132,17 @@ class FlextLdifUtilitiesDNRebase:
         entry_dn = entry.dn
         if entry_dn is None:
             return None
-        dn_str = FlextLdifUtilitiesDNParse.resolve_dn_value(entry_dn)
+        dn_str = _dn.FlextLdifUtilitiesDNParse.resolve_dn_value(entry_dn)
         if not dn_str:
             return None
-        new_dn_str = FlextLdifUtilitiesDNTransform.transform_dn_attribute(
+        new_dn_str = _dn.FlextLdifUtilitiesDNTransform.transform_dn_attribute(
             dn_str,
             source_dn,
             target_dn,
         )
         if new_dn_str == dn_str:
             return None
-        updates["dn"] = FlextLdifModels.Ldif.DN(value=new_dn_str)
+        updates["dn"] = flext_ldif.FlextLdifModels.Ldif.DN(value=new_dn_str)
         return FlextLdifUtilitiesDNRebase._modrdn_naming_delta(dn_str, new_dn_str)
 
     @staticmethod
@@ -163,7 +160,7 @@ class FlextLdifUtilitiesDNRebase:
         new_values: MutableSequence[str] = []
         attr_changed = False
         for val in values:
-            new_val = FlextLdifUtilitiesDNTransform.transform_dn_attribute(
+            new_val = _dn.FlextLdifUtilitiesDNTransform.transform_dn_attribute(
                 val,
                 source_dn,
                 target_dn,
@@ -299,7 +296,7 @@ class FlextLdifUtilitiesDNRebase:
             The resulting ``FlextLdifModels.Ldif.Entry``.
 
         """
-        attrs_to_transform = dn_valued_attributes or c.Ldif.ALL_DN_VALUED
+        attrs_to_transform = dn_valued_attributes or flext_ldif.c.Ldif.ALL_DN_VALUED
         updates: MutableMapping[
             str,
             p.Ldif.DN | p.Ldif.Attributes,

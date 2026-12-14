@@ -7,9 +7,10 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableSequence
-from typing import ClassVar, override
+from typing import override
 
-from flext_ldif import c, p, r, t, u
+import flext_ldif
+from flext_ldif import p, t
 from flext_ldif.servers._base import FlextLdifServersBaseEntry
 
 
@@ -19,8 +20,6 @@ class FlextLdifServersRfcEntry(
     """RFC 2849 compliant LDIF entry processing."""
 
     __doc_inline__ = True
-
-    _module_logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
 
     @override
     def can_handle_attribute(self, attribute: p.Ldif.SchemaAttribute) -> bool:
@@ -52,7 +51,7 @@ class FlextLdifServersRfcEntry(
             The resulting ``p.Result[p.Ldif.Entry]``.
 
         """
-        return r[p.Ldif.Entry].ok(entry)
+        return flext_ldif.r[p.Ldif.Entry].ok(entry)
 
     @override
     def _hook_pre_write_entry(self, entry: p.Ldif.Entry) -> p.Result[p.Ldif.Entry]:
@@ -62,7 +61,7 @@ class FlextLdifServersRfcEntry(
             The resulting ``p.Result[p.Ldif.Entry]``.
 
         """
-        return r[p.Ldif.Entry].ok(entry)
+        return flext_ldif.r[p.Ldif.Entry].ok(entry)
 
     @override
     def _normalize_attribute_name(self, attr_name: str) -> str:
@@ -89,7 +88,7 @@ class FlextLdifServersRfcEntry(
             The resulting ``p.Result[p.Ldif.Entry]``.
 
         """
-        parsed: p.Result[p.Ldif.Entry] = u.Ldif.parse_ldif_record(lines)
+        parsed: p.Result[p.Ldif.Entry] = flext_ldif.u.Ldif.parse_ldif_record(lines)
         return parsed
 
     @override
@@ -121,14 +120,16 @@ class FlextLdifServersRfcEntry(
 
         """
         if not ldif_content or not ldif_content.strip():
-            return r[MutableSequence[p.Ldif.Entry]].ok([])
+            return flext_ldif.r[MutableSequence[p.Ldif.Entry]].ok([])
         try:
             return self._parse_ldif_records(ldif_content)
         except ValueError as exc:
-            FlextLdifServersRfcEntry._module_logger.exception(
+            flext_ldif.u.fetch_logger(__name__).exception(
                 "Failed to parse LDIF content",
             )
-            return r[MutableSequence[p.Ldif.Entry]].fail_op("Processing", exc)
+            return flext_ldif.r[MutableSequence[p.Ldif.Entry]].fail_op(
+                "Processing", exc
+            )
 
     def _parse_ldif_records(
         self,
@@ -147,7 +148,7 @@ class FlextLdifServersRfcEntry(
             The resulting ``p.Result[MutableSequence[p.Ldif.Entry]]``.
 
         """
-        records = u.Ldif.split_numbered_records(ldif_content)
+        records = flext_ldif.u.Ldif.split_numbered_records(ldif_content)
         entries: MutableSequence[p.Ldif.Entry] = []
         rejected: MutableSequence[str] = []
         failures: MutableSequence[p.Result[p.Ldif.Entry]] = []
@@ -157,7 +158,9 @@ class FlextLdifServersRfcEntry(
                 entries.append(result.value)
                 continue
             failures.append(result)
-            line_index = (result.error_data or {}).get(c.Ldif.RECORD_LINE_INDEX)
+            line_index = (result.error_data or {}).get(
+                flext_ldif.c.Ldif.RECORD_LINE_INDEX
+            )
             offending = line_index if isinstance(line_index, int) else 0
             dn_line = next(
                 (
@@ -171,17 +174,17 @@ class FlextLdifServersRfcEntry(
                 f"LDIF line {record[offending][0]} | {dn_line} | {result.error}",
             )
         if not rejected:
-            return r[MutableSequence[p.Ldif.Entry]].ok(entries)
+            return flext_ldif.r[MutableSequence[p.Ldif.Entry]].ok(entries)
         balance = (
             f"LDIF parse rejected {len(rejected)} of {len(records)} records "
             f"({len(entries)} entries parsed)"
         )
-        failure = r[p.Ldif.Entry].accumulate_errors(*failures)
+        failure = flext_ldif.r[p.Ldif.Entry].accumulate_errors(*failures)
         error_data: t.JsonDict = (
             dict(failure.error_data) if failure.error_data is not None else {}
         )
-        error_data[c.Ldif.REJECTED_RECORDS] = list(rejected)
-        return r[MutableSequence[p.Ldif.Entry]].fail(
+        error_data[flext_ldif.c.Ldif.REJECTED_RECORDS] = list(rejected)
+        return flext_ldif.r[MutableSequence[p.Ldif.Entry]].fail(
             "\n".join([balance, *rejected]),
             error_code=failure.error_code,
             error_data=error_data,

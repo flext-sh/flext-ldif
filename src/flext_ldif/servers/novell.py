@@ -9,7 +9,8 @@ from __future__ import annotations
 from collections.abc import Mapping, MutableSequence
 from typing import ClassVar, override
 
-from flext_ldif import c, m, p, r, t, u
+import flext_ldif
+from flext_ldif import c, m, p, t
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._base import FlextLdifServersDialectSchema
 from flext_ldif.servers._rfc import (
@@ -257,7 +258,7 @@ class FlextLdifServersNovell(FlextLdifServersRfc):
             attr_name, content = self.__class__.splitacl_line(acl_line)
             _ = attr_name
             if not content:
-                return r[p.Ldif.Acl].fail("Empty ACL content")
+                return flext_ldif.r[p.Ldif.Acl].fail("Empty ACL content")
             segments = [
                 segment
                 for segment in content.split(
@@ -298,14 +299,14 @@ class FlextLdifServersNovell(FlextLdifServersRfc):
                     ),
                 ),
                 metadata=m.Ldif.ServerMetadata.model_validate(
-                    u.Ldif.server_metadata_for(
+                    flext_ldif.u.Ldif.server_metadata_for(
                         self._get_server_type(),
                         extensions={"original_format": acl_line},
                     ),
                 ),
                 raw_acl=acl_line,
             )
-            return r[p.Ldif.Acl].ok(acl)
+            return flext_ldif.r[p.Ldif.Acl].ok(acl)
 
         _NOVELL_RIGHT_CHAR_MAP: ClassVar[t.StrSequenceMapping] = {
             "B": (c.Ldif.RfcAclPermission.SEARCH,),
@@ -372,7 +373,7 @@ class FlextLdifServersNovell(FlextLdifServersRfc):
                     parts = segment_str.split(":")
                     if parts[0].strip():
                         attr_name = parts[0].strip()
-                        if attr_name.lower() not in u.enum_values(
+                        if attr_name.lower() not in flext_ldif.u.enum_values(
                             c.Ldif.RfcAclPermission,
                         ):
                             attributes.append(attr_name)
@@ -390,7 +391,7 @@ class FlextLdifServersNovell(FlextLdifServersRfc):
             """
             acl_attribute = FlextLdifServersNovell.Constants.ACL_ATTRIBUTE_NAME_WRITE
             if acl_data.raw_acl:
-                return r[str].ok(acl_data.raw_acl)
+                return flext_ldif.r[str].ok(acl_data.raw_acl)
             parts: MutableSequence[str] = []
             if acl_data.target and acl_data.target.target_dn:
                 parts.append(acl_data.target.target_dn)
@@ -403,7 +404,7 @@ class FlextLdifServersNovell(FlextLdifServersRfc):
                 if acl_content
                 else f"{acl_attribute}:"
             )
-            return r[str].ok(acl_str)
+            return flext_ldif.r[str].ok(acl_str)
 
         @classmethod
         def _active_novell_permissions(
@@ -443,7 +444,7 @@ class FlextLdifServersNovell(FlextLdifServersRfc):
 
             """
             constants = FlextLdifServersNovell.Constants
-            return u.Ldif.entry_carries_markers(
+            return flext_ldif.u.Ldif.entry_carries_markers(
                 entry_dn, attributes, constants.ENTRY_DETECTION
             )
 
@@ -463,12 +464,12 @@ class FlextLdifServersNovell(FlextLdifServersRfc):
 
             """
             if not entry.attributes:
-                return r[p.Ldif.Entry].ok(entry)
+                return flext_ldif.r[p.Ldif.Entry].ok(entry)
             attributes: t.MutableStrSequenceMapping = {**entry.attributes.attributes}
             try:
                 return self._process_novell_entry(entry, attributes)
             except c.EXC_BASIC_TYPE as exc:
-                return r[p.Ldif.Entry].fail_op(
+                return flext_ldif.r[p.Ldif.Entry].fail_op(
                     "Novell eDirectory entry processing",
                     exc,
                 )
@@ -504,7 +505,7 @@ class FlextLdifServersNovell(FlextLdifServersRfc):
                 "attributes": processed_attributes,
             })
             new_entry = entry.model_copy(update={"attributes": new_attrs})
-            return r[p.Ldif.Entry].ok(new_entry)
+            return flext_ldif.r[p.Ldif.Entry].ok(new_entry)
 
     # The Novell dialect schema settings are owned by ``Constants`` and bound
     # here in the owner class body: a nested class body cannot reference the

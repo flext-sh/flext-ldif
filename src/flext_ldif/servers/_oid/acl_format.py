@@ -6,12 +6,18 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping, MutableMapping, MutableSequence
-from typing import ClassVar
+from collections.abc import Mapping, MutableSequence
+from typing import TYPE_CHECKING, ClassVar
 
-from flext_ldif import c, m, p, t, u
-from flext_ldif.servers._oid import FlextLdifConstantsServersOid
+import flext_ldif
+from flext_ldif import p, u
+from flext_ldif.servers import _oid
 from flext_ldif.servers._rfc import FlextLdifServersRfcAcl
+
+if TYPE_CHECKING:
+    from collections.abc import MutableMapping
+
+    from flext_ldif import t
 
 
 class FlextLdifServersOidAclFormat(FlextLdifServersRfcAcl):
@@ -30,7 +36,9 @@ class FlextLdifServersOidAclFormat(FlextLdifServersRfcAcl):
         allowed_perms: MutableSequence[str] = []
         for perm, allowed in permissions.items():
             if allowed:
-                oid_perm_name = FlextLdifConstantsServersOid.ACL_PERMISSION_NAMES.get(
+                oid_perm_name = (
+                    _oid.FlextLdifConstantsServersOid
+                ).ACL_PERMISSION_NAMES.get(
                     perm,
                     perm,
                 )
@@ -50,7 +58,7 @@ class FlextLdifServersOidAclFormat(FlextLdifServersRfcAcl):
         clean_value = FlextLdifServersOidAclFormat.clean_subject_value(
             subject_value,
         )
-        sc = FlextLdifConstantsServersOid
+        sc = _oid.FlextLdifConstantsServersOid
         match subject_type.lower():
             case sc.OidAclSubjectType.SELF:
                 result = sc.OidAclSubjectType.SELF
@@ -58,7 +66,7 @@ class FlextLdifServersOidAclFormat(FlextLdifServersRfcAcl):
                 result = sc.OidAclSubjectType.ANONYMOUS
             case sc.OidAclSubjectType.GROUP_DN | "group":
                 result = f'group="{clean_value}"'
-            case sc.OidAclSubjectType.USER_DN | c.ContextScope.USER:
+            case sc.OidAclSubjectType.USER_DN | flext_ldif.c.ContextScope.USER:
                 result = f'"{clean_value}"'
             case sc.OidAclSubjectType.DN_ATTR:
                 result = f"dnattr=({clean_value})"
@@ -101,7 +109,7 @@ class FlextLdifServersOidAclFormat(FlextLdifServersRfcAcl):
         """
         if not permissions:
             return {}
-        permissions_model = m.Ldif.AclPermissions.model_validate(permissions)
+        permissions_model = flext_ldif.m.Ldif.AclPermissions.model_validate(permissions)
         raw_perms = permissions_model.model_dump()
         return {
             "read": bool(raw_perms.get("read", False)),
@@ -209,7 +217,7 @@ class FlextLdifServersOidAclFormat(FlextLdifServersRfcAcl):
             The resulting ``t.Ldif.MutableMetadataMapping``.
 
         """
-        metadata = m.Ldif.ServerMetadata.model_validate(metadata)
+        metadata = flext_ldif.m.Ldif.ServerMetadata.model_validate(metadata)
         extensions = getattr(metadata, "extensions", None)
         # mro-wgwh.5 (agent: kimi-coder) — DynamicMetadata removed: copy the plain
         # mapping.
@@ -226,27 +234,31 @@ class FlextLdifServersOidAclFormat(FlextLdifServersRfcAcl):
 
         """
         extensions: MutableSequence[str] = []
-        acl_filter = meta_extensions.get(c.Ldif.ACL_FILTER)
+        acl_filter = meta_extensions.get(flext_ldif.c.Ldif.ACL_FILTER)
         if isinstance(acl_filter, str) and acl_filter:
             extensions.append(f"filter={acl_filter}")
-        acl_constraint = meta_extensions.get(c.Ldif.ACL_CONSTRAINT)
+        acl_constraint = meta_extensions.get(flext_ldif.c.Ldif.ACL_CONSTRAINT)
         if isinstance(acl_constraint, str) and acl_constraint:
             extensions.append(f"added_object_constraint=({acl_constraint})")
-        bindmode = meta_extensions.get(c.Ldif.ACL_BINDMODE)
+        bindmode = meta_extensions.get(flext_ldif.c.Ldif.ACL_BINDMODE)
         if isinstance(bindmode, str) and bindmode:
             extensions.append(f"bindmode=({bindmode})")
-        bind_ip_filter = meta_extensions.get(c.Ldif.ACL_BIND_IP_FILTER)
+        bind_ip_filter = meta_extensions.get(flext_ldif.c.Ldif.ACL_BIND_IP_FILTER)
         if isinstance(bind_ip_filter, str) and bind_ip_filter:
             extensions.append(f"bindipfilter=({bind_ip_filter})")
-        constrain_to_added = meta_extensions.get(c.Ldif.ACL_CONSTRAIN_TO_ADDED_OBJECT)
+        constrain_to_added = meta_extensions.get(
+            flext_ldif.c.Ldif.ACL_CONSTRAIN_TO_ADDED_OBJECT
+        )
         if isinstance(constrain_to_added, str) and constrain_to_added:
             extensions.append(f"constraintonaddedobject=({constrain_to_added})")
-        deny_group_override = meta_extensions.get(c.Ldif.ACL_DENY_GROUP_OVERRIDE)
+        deny_group_override = meta_extensions.get(
+            flext_ldif.c.Ldif.ACL_DENY_GROUP_OVERRIDE
+        )
         if deny_group_override is True or (
             isinstance(deny_group_override, str) and deny_group_override
         ):
             extensions.append("DenyGroupOverride")
-        append_to_all = meta_extensions.get(c.Ldif.ACL_APPEND_TO_ALL)
+        append_to_all = meta_extensions.get(flext_ldif.c.Ldif.ACL_APPEND_TO_ALL)
         if append_to_all is True or (isinstance(append_to_all, str) and append_to_all):
             extensions.append("AppendToAll")
         return extensions

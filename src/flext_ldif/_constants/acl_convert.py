@@ -15,10 +15,14 @@ from __future__ import annotations
 
 import re
 from enum import StrEnum, unique
-from typing import TYPE_CHECKING, Annotated, ClassVar
-from warnings import deprecated
+from typing import TYPE_CHECKING
 
 from flext_ldif._constants import FlextLdifConstantsBase
+
+if TYPE_CHECKING:
+    from typing import Annotated, ClassVar
+    from warnings import deprecated
+
 
 if TYPE_CHECKING:
     from flext_ldif import t

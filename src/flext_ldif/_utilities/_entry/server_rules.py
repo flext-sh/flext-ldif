@@ -7,10 +7,14 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableSequence
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, p, t
+from flext_ldif import c
 from flext_ldif._models import FlextLdifModelsSettings
-from flext_ldif._utilities._entry import FlextLdifUtilitiesEntryValidation
+from flext_ldif._utilities import _entry
+
+if TYPE_CHECKING:
+    from flext_ldif import p, t
 
 
 class FlextLdifUtilitiesEntryServerRules:
@@ -60,7 +64,9 @@ class FlextLdifUtilitiesEntryServerRules:
         violations: MutableSequence[str] = []
         if not rules.requires_naming_attr or not dn_value or (not entry.attributes):
             return violations
-        naming_attr = FlextLdifUtilitiesEntryValidation.naming_attribute(dn_value)
+        naming_attr = (_entry.FlextLdifUtilitiesEntryValidation).naming_attribute(
+            dn_value
+        )
         if naming_attr is None:
             return violations
         has_naming_attr = any(

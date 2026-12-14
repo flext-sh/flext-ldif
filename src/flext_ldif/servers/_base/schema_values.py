@@ -7,9 +7,14 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import struct
+from typing import TYPE_CHECKING
 
-from flext_ldif import c, m, p, r, t, u
-from flext_ldif.servers._base import FlextLdifServerMethods
+import flext_ldif
+from flext_ldif import p
+from flext_ldif.servers import _base
+
+if TYPE_CHECKING:
+    from flext_ldif import t
 
 
 class FlextLdifServersBaseSchemaValues:
@@ -38,11 +43,13 @@ class FlextLdifServersBaseSchemaValues:
         if isinstance(value, str):
             return value
         try:
-            attribute: p.Ldif.SchemaAttribute = m.Ldif.SchemaAttribute.model_validate(
-                value,
+            attribute: p.Ldif.SchemaAttribute = (
+                flext_ldif.m.Ldif.SchemaAttribute.model_validate(
+                    value,
+                )
             )
         except (
-            c.ValidationError,
+            flext_ldif.c.ValidationError,
             ValueError,
             KeyError,
             AttributeError,
@@ -73,17 +80,19 @@ class FlextLdifServersBaseSchemaValues:
             The resulting ``str``.
 
         """
-        detect_method = getattr(u.Ldif, "detect_schema_type", None)
+        detect_method = getattr(flext_ldif.u.Ldif, "detect_schema_type", None)
         if detect_method is not None and callable(detect_method):
             detected_type = detect_method(definition)
             if isinstance(detected_type, str):
                 return detected_type
-        default_schema_type: str = c.Ldif.SchemaItemKind.ATTRIBUTE.value
+        default_schema_type: str = flext_ldif.c.Ldif.SchemaItemKind.ATTRIBUTE.value
         return default_schema_type
 
     def _is_objectclass_schema_type(self, definition: str) -> bool:
         """Return whether the schema definition is an objectClass payload."""
-        objectclass_schema_type: str = c.Ldif.SchemaItemKind.OBJECTCLASS.value
+        objectclass_schema_type: str = (
+            flext_ldif.c.Ldif.SchemaItemKind.OBJECTCLASS.value
+        )
         return self._detect_schema_type(definition) == objectclass_schema_type
 
     @staticmethod
@@ -97,12 +106,14 @@ class FlextLdifServersBaseSchemaValues:
 
         """
         try:
-            attribute: p.Ldif.SchemaAttribute = m.Ldif.SchemaAttribute.model_validate(
-                value,
+            attribute: p.Ldif.SchemaAttribute = (
+                flext_ldif.m.Ldif.SchemaAttribute.model_validate(
+                    value,
+                )
             )
-        except c.Ldif.EXC_LDIF_PARSE as exc:
-            return r[p.Ldif.SchemaAttribute].fail(str(exc), exception=exc)
-        return r[p.Ldif.SchemaAttribute].ok(attribute)
+        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as exc:
+            return flext_ldif.r[p.Ldif.SchemaAttribute].fail(str(exc), exception=exc)
+        return flext_ldif.r[p.Ldif.SchemaAttribute].ok(attribute)
 
     @staticmethod
     def _coerce_objectclass_model(
@@ -116,11 +127,11 @@ class FlextLdifServersBaseSchemaValues:
         """
         try:
             objectclass: p.Ldif.SchemaObjectClass = (
-                m.Ldif.SchemaObjectClass.model_validate(value)
+                flext_ldif.m.Ldif.SchemaObjectClass.model_validate(value)
             )
-        except c.Ldif.EXC_LDIF_PARSE as exc:
-            return r[p.Ldif.SchemaObjectClass].fail(str(exc), exception=exc)
-        return r[p.Ldif.SchemaObjectClass].ok(objectclass)
+        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as exc:
+            return flext_ldif.r[p.Ldif.SchemaObjectClass].fail(str(exc), exception=exc)
+        return flext_ldif.r[p.Ldif.SchemaObjectClass].ok(objectclass)
 
     def _resolve_data(
         self,
@@ -151,7 +162,7 @@ class FlextLdifServersBaseSchemaValues:
         """
         if operation is not None:
             return self._coerce_operation(operation)
-        return FlextLdifServerMethods.parse_operation_kwarg(kwargs).unwrap()
+        return _base.FlextLdifServerMethods.parse_operation_kwarg(kwargs).unwrap()
 
 
 __all__: list[str] = ["FlextLdifServersBaseSchemaValues"]

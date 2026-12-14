@@ -6,8 +6,9 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif import c, t
-from flext_ldif._utilities._metadata import FlextLdifUtilitiesMetadataSpacing
+import flext_ldif
+from flext_ldif import t
+from flext_ldif._utilities import _metadata
 
 
 class FlextLdifUtilitiesMetadataMatch:
@@ -21,11 +22,15 @@ class FlextLdifUtilitiesMetadataMatch:
             The resulting ``t.MutableFeatureFlagMapping``.
 
         """
-        token = FlextLdifUtilitiesMetadataSpacing.token_details
+        token = _metadata.FlextLdifUtilitiesMetadataSpacing.token_details
         return {
-            **token(definition, c.Ldif.SCHEMA_EQUALITY_TOKEN_RE, "equality"),
-            **token(definition, c.Ldif.SCHEMA_SUBSTR_TOKEN_BARE_RE, "substr"),
-            **token(definition, c.Ldif.SCHEMA_ORDERING_TOKEN_BARE_RE, "ordering"),
+            **token(definition, flext_ldif.c.Ldif.SCHEMA_EQUALITY_TOKEN_RE, "equality"),
+            **token(
+                definition, flext_ldif.c.Ldif.SCHEMA_SUBSTR_TOKEN_BARE_RE, "substr"
+            ),
+            **token(
+                definition, flext_ldif.c.Ldif.SCHEMA_ORDERING_TOKEN_BARE_RE, "ordering"
+            ),
         }
 
     @staticmethod
@@ -37,14 +42,14 @@ class FlextLdifUtilitiesMetadataMatch:
 
         """
         details: t.MutableFeatureFlagMapping = {}
-        sup_match = c.Ldif.SCHEMA_SUP_LOOSE_RE.search(definition)
+        sup_match = flext_ldif.c.Ldif.SCHEMA_SUP_LOOSE_RE.search(definition)
         if sup_match:
             details["sup_presence"] = True
             details["sup_value"] = sup_match.group(1)
             sup_pos = definition.find("SUP")
             if sup_pos >= 0:
                 details["sup_spacing_before"] = (
-                    FlextLdifUtilitiesMetadataSpacing.spacing_before(
+                    _metadata.FlextLdifUtilitiesMetadataSpacing.spacing_before(
                         definition, sup_pos
                     )
                 )
@@ -60,8 +65,8 @@ class FlextLdifUtilitiesMetadataMatch:
             The resulting ``t.MutableFeatureFlagMapping``.
 
         """
-        return FlextLdifUtilitiesMetadataSpacing.token_details(
-            definition, c.Ldif.SCHEMA_SINGLE_VALUE_RE, "single_value"
+        return _metadata.FlextLdifUtilitiesMetadataSpacing.token_details(
+            definition, flext_ldif.c.Ldif.SCHEMA_SINGLE_VALUE_RE, "single_value"
         )
 
     @staticmethod
@@ -73,11 +78,11 @@ class FlextLdifUtilitiesMetadataMatch:
 
         """
         details: t.MutableStrMapping = {}
-        trailing_match = c.Ldif.SCHEMA_TRAILING_PAREN_RE.search(definition)
+        trailing_match = flext_ldif.c.Ldif.SCHEMA_TRAILING_PAREN_RE.search(definition)
         details["trailing_spaces"] = (
             definition[trailing_match.end() :] if trailing_match else ""
         )
-        leading_match = c.Ldif.SCHEMA_LEADING_PAREN_RE.search(definition)
+        leading_match = flext_ldif.c.Ldif.SCHEMA_LEADING_PAREN_RE.search(definition)
         details["leading_spaces"] = leading_match.group(0)[:-1] if leading_match else ""
         return details
 

@@ -6,8 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence, Sequence
-from typing import TYPE_CHECKING, Protocol, Self, runtime_checkable
+from collections.abc import Sequence
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from flext_cli import p, t
 
@@ -17,6 +17,11 @@ from flext_ldif._protocols import (
     FlextLdifProtocolsDomainEntry,
     FlextLdifProtocolsResults,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
+    from typing import Self
+
 
 if TYPE_CHECKING:
     from os import PathLike

@@ -27,10 +27,10 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import override
 
-from flext_ldif import c, m, p, r
+import flext_ldif
+from flext_ldif import m, p
+from flext_ldif.servers import _oid
 from flext_ldif.servers._oid import (
-    FlextLdifConstantsServersOid,
-    FlextLdifServersOidAclAssemble,
     FlextLdifServersOidAclScope,
     FlextLdifServersOidAclToOud,
 )
@@ -61,7 +61,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             self._levels[index] = (*self._levels.get(index, ()), rule)
             self._dns.setdefault(rule.key, rule.dn)
             self._resolutions[rule.key, rule.level, rule.index] = (
-                FlextLdifServersOidAclAssemble.resolve(rule)
+                _oid.FlextLdifServersOidAclAssemble.resolve(rule)
             )
         self._keys = sorted(
             {rule.key for rule in rules},
@@ -114,7 +114,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
 
     def grants(self, rule: p.Ldif.AclLevelRule, right: str) -> list[p.Ldif.AclBindLeaf]:
         """Return the subjects one rule grants one OID right to."""
-        allow = FlextLdifConstantsServersOid.AclEffect.ALLOW
+        allow = _oid.FlextLdifConstantsServersOid.AclEffect.ALLOW
         return [
             item.leaf
             for item in self.resolutions(rule)
@@ -127,7 +127,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         Those subjects fall to the next level for the right (R6a), which no
         single grant leaf states.
         """
-        allow = FlextLdifConstantsServersOid.AclEffect.ALLOW
+        allow = _oid.FlextLdifConstantsServersOid.AclEffect.ALLOW
         return any(
             item.right == right and item.effect == allow and item.excluded
             for item in self.resolutions(rule)
@@ -146,25 +146,27 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         """
         every = self.every_attribute()
         if rule.attrs is None:
-            return r[p.Ldif.AclAttrSet].ok(every)
+            return flext_ldif.r[p.Ldif.AclAttrSet].ok(every)
         if rule.attrs != every:
-            return r[p.Ldif.AclAttrSet].ok(rule.attrs)
+            return flext_ldif.r[p.Ldif.AclAttrSet].ok(rule.attrs)
         others = [
             other.attrs
             for other in self.rules_at(rule.key, rule.level)
             if other.attrs is not None and other.attrs != every
         ]
         if any(attrs.negated for attrs in others):
-            return r[p.Ldif.AclAttrSet].fail(
+            return flext_ldif.r[p.Ldif.AclAttrSet].fail(
                 f"R6b: {rule.dn} has attr!= and attr=(*) at one level; their "
                 "precedence has no OUD form (OID-30 §30.1.6.3)",
             )
         named = frozenset().union(*(attrs.names for attrs in others))
-        return r[p.Ldif.AclAttrSet].ok(m.Ldif.AclAttrSet(names=named, negated=True))
+        return flext_ldif.r[p.Ldif.AclAttrSet].ok(
+            m.Ldif.AclAttrSet(names=named, negated=True)
+        )
 
     def farther_acp_keys(self, rule: p.Ldif.AclLevelRule) -> list[str]:
         """Return the ACP keys evaluated after the rule's level, nearest first."""
-        acp = c.Ldif.AclConvertType.ORCLACI.value
+        acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
         own = [rule.key] if rule.level != acp else []
         ancestors = [
             key
@@ -177,7 +179,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
 
     def farther_rules(self, rule: p.Ldif.AclLevelRule) -> list[p.Ldif.AclLevelRule]:
         """Return the farther ACP rules of the same object kind, nearest first."""
-        acp = c.Ldif.AclConvertType.ORCLACI.value
+        acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
         return [
             higher
             for key in self.farther_acp_keys(rule)
@@ -189,7 +191,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
     @override
     def scope_depths(scope: str | None) -> tuple[int, int | None]:
         """Return the depth interval below the anchor a region scope covers."""
-        scopes = FlextLdifConstantsServersOid.AclScope
+        scopes = _oid.FlextLdifConstantsServersOid.AclScope
         depths: dict[str | None, tuple[int, int | None]] = {
             scopes.DEPTH_TWO: (2, None),
             scopes.BASE: (0, 0),
@@ -207,8 +209,8 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The resulting ``str``.
 
         """
-        constants = FlextLdifConstantsServersOid
-        if level == c.Ldif.AclConvertType.ORCLACI:
+        constants = _oid.FlextLdifConstantsServersOid
+        if level == flext_ldif.c.Ldif.AclConvertType.ORCLACI:
             return constants.ACL_ACP_ADD_SCOPE
         return constants.ACL_ENTRYLEVEL_ADD_SCOPE
 
@@ -216,10 +218,10 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
     @override
     def level_region(cls, level: str, right: str) -> str | None:
         """Return the OUD region one level decides for one OID right."""
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         if right == constants.ACL_RIGHT_ADD:
             return cls.add_scope(level)
-        if level == c.Ldif.AclConvertType.ORCLENTRYLEVELACI:
+        if level == flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI:
             return constants.AclScope.BASE
         return None
 
@@ -297,7 +299,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The resulting ``m.Ldif.AciStatement``.
 
         """
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         rule, form = decision.rule, decision.form
         scope, target = region.scope, region.target
         if scope == constants.AclScope.DEPTH_TWO:
@@ -340,9 +342,9 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The conflicting grants, or the failure of a partial one.
 
         """
-        result = r[list[p.Ldif.AclNearerGrant]]
+        result = flext_ldif.r[list[p.Ldif.AclNearerGrant]]
         found: list[p.Ldif.AclNearerGrant] = []
-        if decision.rule.level == c.Ldif.AclConvertType.ORCLENTRYLEVELACI:
+        if decision.rule.level == flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI:
             return result.ok(found)
         for key, level in self.nearer_levels(decision, region):
             for nearer in self.rules_at(key, level):
@@ -382,7 +384,10 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         """
         to_oud = FlextLdifServersOidAclToOud
         rule, bind = decision.rule, decision.bind
-        if rule.attrs is None or rule.level == c.Ldif.AclConvertType.ORCLENTRYLEVELACI:
+        if (
+            rule.attrs is None
+            or rule.level == flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI
+        ):
             return [decision]
         parts = [decision.form.attrs]
         for key, level in self.nearer_levels(decision, region):
@@ -426,8 +431,8 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
     ) -> list[tuple[str, str]]:
         """Return the levels nearer than the denial whose region meets the region."""
         to_oud = FlextLdifServersOidAclToOud
-        acp = c.Ldif.AclConvertType.ORCLACI.value
-        entry = c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
+        acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
+        entry = flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
         rule, right = decision.rule, decision.resolution.right
         bounds = self.scope_depths(region.scope)
         return [
@@ -458,7 +463,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         """
         to_oud = FlextLdifServersOidAclToOud
         rule, bind = decision.rule, decision.bind
-        result = r[list[p.Ldif.AclBindLeaf]]
+        result = flext_ldif.r[list[p.Ldif.AclBindLeaf]]
         nearer_attrs = self.effective_attrs(nearer)
         if nearer_attrs.failure:
             return result.from_failure(nearer_attrs)
@@ -499,13 +504,13 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The leaves, or the failure for a partial grant.
 
         """
-        result = r[list[p.Ldif.AclBindLeaf]]
+        result = flext_ldif.r[list[p.Ldif.AclBindLeaf]]
         leaves = self.leaf_grants(decision, nearer)
         if leaves.failure:
             return result.from_failure(leaves)
         if (
             nearer.target_filter is not None
-            and nearer.level != c.Ldif.AclConvertType.ORCLACI.value
+            and nearer.level != flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
             and not all(self.safe_globally(decision, leaf) for leaf in leaves.value)
         ):
             return result.fail(
@@ -536,7 +541,10 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         attribute grants of any level give back (OID-30 Table 30-2).
         """
         to_oud = FlextLdifServersOidAclToOud
-        if decision.resolution.right == FlextLdifConstantsServersOid.ACL_RIGHT_BROWSE:
+        if (
+            decision.resolution.right
+            == (_oid.FlextLdifConstantsServersOid).ACL_RIGHT_BROWSE
+        ):
             return False
         for farther in self.farther_rules(decision.rule):
             farther_attrs = self.effective_attrs(farther)
@@ -563,7 +571,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The placed statements, or the region failure naming the levels.
 
         """
-        return r.traverse(
+        return flext_ldif.r.traverse(
             self.attribute_parts(decision, region, handled),
             lambda part: self.place_part(part, region, handled),
         ).map(lambda placed: [item for group in placed for item in group])
@@ -580,7 +588,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The placed statements, or the region failure naming the levels.
 
         """
-        result = r[list[p.Ldif.AciStatement]]
+        result = flext_ldif.r[list[p.Ldif.AciStatement]]
         filtered = self.filter_split(decision, region, handled)
         if filtered is not None:
             return filtered
@@ -604,7 +612,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The placed statements, or the region failure naming the levels.
 
         """
-        result = r[list[p.Ldif.AciStatement]]
+        result = flext_ldif.r[list[p.Ldif.AciStatement]]
         widened = self.widen(
             decision,
             [
@@ -620,7 +628,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             return result.from_failure(remaining)
         if not remaining.value:
             return result.ok([self.statement(widened, region)])
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         deep_add = (
             widened.resolution.right == constants.ACL_RIGHT_ADD
             and not region.target
@@ -659,7 +667,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         """
         matched = self.filter_rules(decision, region, handled)
         if matched.failure:
-            return r[list[p.Ldif.AciStatement]].from_failure(matched)
+            return flext_ldif.r[list[p.Ldif.AciStatement]].from_failure(matched)
         identity, groups = matched.value
         if not groups:
             return None
@@ -682,11 +690,11 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             a partial or ``*`` grant.
 
         """
-        result = r[
+        result = flext_ldif.r[
             tuple[set[tuple[str, str, int]], dict[str, list[p.Ldif.AclBindLeaf]]]
         ]
-        constants = FlextLdifConstantsServersOid
-        acp = c.Ldif.AclConvertType.ORCLACI.value
+        constants = _oid.FlextLdifConstantsServersOid
+        acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
         right = decision.resolution.right
         identities: set[tuple[str, str, int]] = set()
         groups: dict[str, list[p.Ldif.AclBindLeaf]] = {}
@@ -743,7 +751,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The split statements, or the failure of a branch.
 
         """
-        result = r[list[p.Ldif.AciStatement]]
+        result = flext_ldif.r[list[p.Ldif.AciStatement]]
         matchers = sorted(groups.items())
         own = decision.form.targetfilter
         statements: list[p.Ldif.AciStatement] = []
@@ -844,8 +852,8 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
 
         """
         to_oud = FlextLdifServersOidAclToOud
-        constants = FlextLdifConstantsServersOid
-        acp = c.Ldif.AclConvertType.ORCLACI.value
+        constants = _oid.FlextLdifConstantsServersOid
+        acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
         keys = sorted({grant.key for grant in conflicts})
         if region.anchor in keys:
             at_anchor = [grant for grant in conflicts if grant.key == region.anchor]
@@ -867,7 +875,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         if len(maximal) > 1 and not targeted and not is_add:
             return self.split_by_child(decision, region, keys, handled)
         if len(maximal) > 1 or (maximal and targeted) or (points and is_add):
-            return r[list[p.Ldif.AciStatement]].fail(
+            return flext_ldif.r[list[p.Ldif.AciStatement]].fail(
                 f"R5: denial of {decision.resolution.right} at {decision.rule.dn} "
                 f"(clause {decision.resolution.clause}) overlaps grants of nearer "
                 f"levels at {[self.dn_of(key) for key in keys]}; the region "
@@ -888,7 +896,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
                     ),
                 )
         if not maximal:
-            return r[list[p.Ldif.AciStatement]].ok([
+            return flext_ldif.r[list[p.Ldif.AciStatement]].ok([
                 self.statement(outside, region),
                 *statements,
             ])
@@ -896,7 +904,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         below = self.split_below(outside, region, at_node, handled)
         if below.failure:
             return below
-        return r[list[p.Ldif.AciStatement]].ok([*below.value, *statements])
+        return flext_ldif.r[list[p.Ldif.AciStatement]].ok([*below.value, *statements])
 
     def split_by_child(
         self,
@@ -924,9 +932,9 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The per-child statements, or the failure.
 
         """
-        constants = FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifConstantsServersOid
         to_oud = FlextLdifServersOidAclToOud
-        result = r[list[p.Ldif.AciStatement]]
+        result = flext_ldif.r[list[p.Ldif.AciStatement]]
         anchor = region.anchor
         split = decision.model_copy(
             update={
@@ -1003,14 +1011,18 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         caller excludes only the unfiltered ones before placing it again.
         """
         leaves: list[tuple[p.Ldif.AclBindLeaf, bool]] = []
-        for nearer in self.rules_at(key, c.Ldif.AclConvertType.ORCLACI.value):
+        for nearer in self.rules_at(
+            key, flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
+        ):
             granted = self.conflicting(decision, nearer)
             if granted.failure:
-                return r[list[tuple[p.Ldif.AclBindLeaf, bool]]].from_failure(granted)
+                return flext_ldif.r[list[tuple[p.Ldif.AclBindLeaf, bool]]].from_failure(
+                    granted
+                )
             leaves.extend(
                 (leaf, nearer.target_filter is not None) for leaf in granted.value
             )
-        return r[list[tuple[p.Ldif.AclBindLeaf, bool]]].ok(leaves)
+        return flext_ldif.r[list[tuple[p.Ldif.AclBindLeaf, bool]]].ok(leaves)
 
     def without_entries(
         self,
@@ -1028,7 +1040,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         """
         if not keys:
             return decision
-        attr = FlextLdifConstantsServersOid.OUD_ENTRYDN_ATTR
+        attr = _oid.FlextLdifConstantsServersOid.OUD_ENTRYDN_ATTR
         terms = "".join(f"({attr}={self.dn_of(key)})" for key in keys)
         excluded = f"(!{terms})" if len(keys) == 1 else f"(!(|{terms}))"
         current = decision.form.targetfilter
@@ -1052,8 +1064,8 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The inner placement plus the narrowed near statement.
 
         """
-        constants = FlextLdifConstantsServersOid
-        result = r[list[p.Ldif.AciStatement]]
+        constants = _oid.FlextLdifConstantsServersOid
+        result = flext_ldif.r[list[p.Ldif.AciStatement]]
         is_add = decision.resolution.right == constants.ACL_RIGHT_ADD
         expected = constants.AclScope.SUBORDINATE if is_add else None
         if region.scope != expected:
@@ -1072,7 +1084,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         )
         if inner.failure:
             return inner
-        entry = c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
+        entry = flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
         near = self.widen(
             decision,
             [grant.leaf for grant in at_node if grant.level == entry],
@@ -1102,8 +1114,8 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             The anchor statement plus the pushed placement.
 
         """
-        constants = FlextLdifConstantsServersOid
-        acp = c.Ldif.AclConvertType.ORCLACI.value
+        constants = _oid.FlextLdifConstantsServersOid
+        acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
         node = at_node[0].key
         is_add = decision.resolution.right == constants.ACL_RIGHT_ADD
         prefix = constants.OUD_TARGET_SUBTREE_EXCLUSION_PREFIX if is_add else ""
@@ -1125,7 +1137,7 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
             ],
         )
         if pushed is None:
-            return r[list[p.Ldif.AciStatement]].ok([anchor_statement])
+            return flext_ldif.r[list[p.Ldif.AciStatement]].ok([anchor_statement])
         inner = self.place(
             pushed,
             m.Ldif.AclRegion(
@@ -1136,7 +1148,10 @@ class FlextLdifServersOidAclRegion(FlextLdifServersOidAclScope):  # ruff: ignore
         )
         if inner.failure:
             return inner
-        return r[list[p.Ldif.AciStatement]].ok([anchor_statement, *inner.value])
+        return flext_ldif.r[list[p.Ldif.AciStatement]].ok([
+            anchor_statement,
+            *inner.value,
+        ])
 
 
 __all__: list[str] = ["FlextLdifServersOidAclRegion"]

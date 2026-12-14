@@ -10,7 +10,8 @@ from __future__ import annotations
 from collections.abc import MutableMapping, MutableSequence, Sequence
 from pathlib import Path
 
-from examples import c, ldif, p, r, t, u
+import examples
+from examples import p, t
 
 
 class ExamplesFlextLdifServerMigration:
@@ -56,7 +57,7 @@ class ExamplesFlextLdifServerMigration:
             )
 
         source_data: MutableSequence[str] = list(
-            u.process(list(range(20)), create_entry_data).unwrap(),
+            examples.u.process(list(range(20)), create_entry_data).unwrap(),
         )
         for i, entry in enumerate(source_data):
             (source_dir / f"data_{i:02d}.ldif").write_text(entry)
@@ -74,18 +75,20 @@ class ExamplesFlextLdifServerMigration:
         """
         sample_file = source_dir / "data_00.ldif"
         detect_result = api.detect_server_type(ldif_content=sample_file.read_text())
-        detection_data: t.JsonMapping = u.json_mapping_adapter().validate_python({})
+        detection_data: t.JsonMapping = (
+            examples.u.json_mapping_adapter().validate_python({})
+        )
         if detect_result.success:
             detection = detect_result.unwrap()
-            detection_data = u.json_mapping_adapter().validate_python({
+            detection_data = examples.u.json_mapping_adapter().validate_python({
                 "detected_server": detection.detected_server_type,
                 "detection_confidence": detection.confidence,
             })
             return (
-                detection.detected_server_type or c.Ldif.ServerTypes.OID.value,
+                detection.detected_server_type or examples.c.Ldif.ServerTypes.OID.value,
                 detection_data,
             )
-        return (c.Ldif.ServerTypes.OID.value, detection_data)
+        return (examples.c.Ldif.ServerTypes.OID.value, detection_data)
 
     @staticmethod
     def _setup_directories(base_dir: Path) -> tuple[Path, Path, Path]:
@@ -111,7 +114,7 @@ class ExamplesFlextLdifServerMigration:
             The resulting ``p.Result[t.JsonMapping]``.
 
         """
-        api = ldif()
+        api = examples.ldif()
         mixed_ldif = (
             "dn: cn=Auto Detect "
             "Test,ou=People,dc=example,dc=com\n"
@@ -134,14 +137,14 @@ class ExamplesFlextLdifServerMigration:
         )
         detect_result = api.detect_server_type(ldif_content=mixed_ldif)
         if detect_result.failure:
-            return r[t.JsonMapping].fail(
+            return examples.r[t.JsonMapping].fail(
                 f"Server detection failed: {detect_result.error}",
             )
         detection = detect_result.unwrap()
         detected_server = detection.detected_server_type or "rfc"
         parse_result = api.parse_ldif(mixed_ldif, server_type=detected_server)
         if parse_result.failure:
-            return r[t.JsonMapping].fail(f"Parse failed: {parse_result.error}")
+            return examples.r[t.JsonMapping].fail(f"Parse failed: {parse_result.error}")
         parse_response = parse_result.unwrap()
         entries = parse_response.entries
         migration_dir = Path("examples/auto_migration")
@@ -154,11 +157,11 @@ class ExamplesFlextLdifServerMigration:
             target_server="rfc",
         )
         if migration_result.failure:
-            return r[t.JsonMapping].fail(
+            return examples.r[t.JsonMapping].fail(
                 f"Migration to RFC failed: {migration_result.error}",
             )
-        return r[t.JsonMapping].ok(
-            u.json_mapping_adapter().validate_python({
+        return examples.r[t.JsonMapping].ok(
+            examples.u.json_mapping_adapter().validate_python({
                 "detected_server": detected_server,
                 "confidence": detection.confidence,
                 "patterns_found": detection.patterns_found,
@@ -175,7 +178,7 @@ class ExamplesFlextLdifServerMigration:
             The resulting ``p.Result[t.JsonMapping]``.
 
         """
-        api = ldif()
+        api = examples.ldif()
         test_ldif = (
             "dn: cn=Server "
             "Comparison,ou=People,dc=example,dc=com\n"
@@ -203,7 +206,7 @@ class ExamplesFlextLdifServerMigration:
             if parse_result.success:
                 parse_response = parse_result.unwrap()
                 entries = parse_response.entries
-                server_result = u.json_mapping_adapter().validate_python({
+                server_result = examples.u.json_mapping_adapter().validate_python({
                     "parsed_successfully": True,
                     "entry_count": len(entries),
                     "server_type": server,
@@ -212,28 +215,32 @@ class ExamplesFlextLdifServerMigration:
                     validate_result = api.validate_entries(entries)
                     if validate_result.success:
                         report = validate_result.unwrap()
-                        server_result = u.json_mapping_adapter().validate_python({
-                            **server_result,
-                            "validation_is_valid": report.valid,
-                            "validation_valid_entries": report.valid_entries,
-                            "validation_invalid_entries": report.invalid_entries,
-                            "validation_error_count": len(report.errors),
-                        })
+                        server_result = (
+                            examples.u.json_mapping_adapter().validate_python({
+                                **server_result,
+                                "validation_is_valid": report.valid,
+                                "validation_valid_entries": report.valid_entries,
+                                "validation_invalid_entries": report.invalid_entries,
+                                "validation_error_count": len(report.errors),
+                            })
+                        )
                 comparison_results[server] = server_result
             else:
-                comparison_results[server] = u.json_mapping_adapter().validate_python({
-                    "parsed_successfully": False,
-                    "error": parse_result.error,
-                    "server_type": server,
-                })
+                comparison_results[server] = (
+                    examples.u.json_mapping_adapter().validate_python({
+                        "parsed_successfully": False,
+                        "error": parse_result.error,
+                        "server_type": server,
+                    })
+                )
         successful_parses = sum(
             1
             for res in comparison_results.values()
             if res.get("parsed_successfully", False)
         )
         total_servers = len(servers)
-        return r[t.JsonMapping].ok(
-            u.json_mapping_adapter().validate_python({
+        return examples.r[t.JsonMapping].ok(
+            examples.u.json_mapping_adapter().validate_python({
                 "servers_tested": total_servers,
                 "successful_parses": successful_parses,
                 "success_rate": successful_parses / total_servers
@@ -251,7 +258,7 @@ class ExamplesFlextLdifServerMigration:
             The resulting ``p.Result[t.JsonMapping]``.
 
         """
-        api = ldif()
+        api = examples.ldif()
         workflow_dir = Path("examples/comprehensive_migration")
         source_dir, intermediate_dir, final_dir = (
             ExamplesFlextLdifServerMigration._setup_directories(workflow_dir)
@@ -271,7 +278,7 @@ class ExamplesFlextLdifServerMigration:
             target_server="oud",
         )
         if intermediate_migration.failure:
-            return r[t.JsonMapping].fail(
+            return examples.r[t.JsonMapping].fail(
                 f"Intermediate migration failed: {intermediate_migration.error}",
             )
         final_migration = api.migrate(
@@ -281,14 +288,14 @@ class ExamplesFlextLdifServerMigration:
             target_server="rfc",
         )
         if final_migration.failure:
-            return r[t.JsonMapping].fail(
+            return examples.r[t.JsonMapping].fail(
                 f"Final migration failed: {final_migration.error}",
             )
         final_result = final_migration.unwrap()
         final_stats = final_result.stats
         final_count = final_stats.processed_entries
-        return r[t.JsonMapping].ok(
-            u.json_mapping_adapter().validate_python({
+        return examples.r[t.JsonMapping].ok(
+            examples.u.json_mapping_adapter().validate_python({
                 **detection_data,
                 "intermediate_migration": "success",
                 "final_migration": "success",
@@ -308,7 +315,7 @@ class ExamplesFlextLdifServerMigration:
             The migration outcome through its public result contract.
 
         """
-        api = ldif()
+        api = examples.ldif()
         input_dir = Path("examples/migration_input")
         output_dir = Path("examples/migration_output")
         input_dir.mkdir(exist_ok=True, parents=True)
@@ -344,11 +351,11 @@ class ExamplesFlextLdifServerMigration:
             target_server="oud",
         )
         if migration_result.failure:
-            return r[p.Ldif.MigrationPipelineResult].fail(
+            return examples.r[p.Ldif.MigrationPipelineResult].fail(
                 f"Migration failed: {migration_result.error}",
             )
         pipeline_result = migration_result.unwrap()
         _ = len(pipeline_result.entries)
         stats = pipeline_result.stats
         _ = stats.processed_entries
-        return r[p.Ldif.MigrationPipelineResult].ok(pipeline_result)
+        return examples.r[p.Ldif.MigrationPipelineResult].ok(pipeline_result)

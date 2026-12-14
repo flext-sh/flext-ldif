@@ -8,14 +8,16 @@ from __future__ import annotations
 
 import copy
 from abc import ABC, abstractmethod
-from collections.abc import Mapping, MutableMapping, MutableSequence, Sequence
-from typing import Annotated, ClassVar, override
+from collections.abc import Mapping, MutableSequence
+from typing import TYPE_CHECKING, Annotated, override
 
-from flext_ldif import c, m, p, r, s, t, u
-from flext_ldif.servers._base import (
-    FlextLdifServerMethods,
-    FlextLdifServersEntryWriteContext,
-)
+import flext_ldif
+from flext_ldif import c, m, p, s, t
+from flext_ldif.servers import _base
+from flext_ldif.servers._base import FlextLdifServerMethods
+
+if TYPE_CHECKING:
+    from collections.abc import MutableMapping, Sequence
 
 
 class FlextLdifServersBaseEntry(
@@ -25,7 +27,6 @@ class FlextLdifServersBaseEntry(
 ):
     """Base class for entry processing servers - satisfies Entry (structural typing)."""
 
-    _module_logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
     server_type: Annotated[str, m.Field(description="Server type identifier")] = (
         "unknown"
     )
@@ -61,15 +62,19 @@ class FlextLdifServersBaseEntry(
         )
         if isinstance(format_options_raw, Mapping):
             try:
-                normalized_payload = u.Cli.JSON_MAPPING_ADAPTER.validate_python(
-                    format_options_raw,
+                normalized_payload = (
+                    flext_ldif.u.Cli.JSON_MAPPING_ADAPTER.validate_python(
+                        format_options_raw,
+                    )
                 )
-                serialized = u.Cli.json_dumps(dict(normalized_payload)).unwrap()
+                serialized = flext_ldif.u.Cli.json_dumps(
+                    dict(normalized_payload)
+                ).unwrap()
                 validated: p.Ldif.WriteFormatOptions = (
                     m.Ldif.WriteFormatOptions.model_validate_json(serialized)
                 )
             except c.EXC_VALIDATION_TYPE as exc:
-                FlextLdifServersBaseEntry._module_logger.warning(
+                flext_ldif.u.fetch_logger(__name__).warning(
                     "Failed to validate extension write format options",
                     error=str(exc),
                     error_type=type(exc).__name__,
@@ -125,12 +130,14 @@ class FlextLdifServersBaseEntry(
             entries_result = self._parse_content(ldif_content)
             if entries_result.success:
                 entries = entries_result.value
-                return r[t.Ldif.EntryPayload].ok(entries[0] if entries else "")
-            return r[t.Ldif.EntryPayload].ok("")
+                return flext_ldif.r[t.Ldif.EntryPayload].ok(
+                    entries[0] if entries else ""
+                )
+            return flext_ldif.r[t.Ldif.EntryPayload].ok("")
         if isinstance(entry_model, m.Ldif.Entry):
             str_result = self._write_entry(entry_model)
-            return r[t.Ldif.EntryPayload].ok(str_result.map_or(""))
-        return r[t.Ldif.EntryPayload].ok("")
+            return flext_ldif.r[t.Ldif.EntryPayload].ok(str_result.map_or(""))
+        return flext_ldif.r[t.Ldif.EntryPayload].ok("")
 
     def parse_server(self, value: str) -> p.Result[MutableSequence[p.Ldif.Entry]]:
         """Parse LDIF content into entry models.
@@ -182,9 +189,9 @@ class FlextLdifServersBaseEntry(
         ldif_content = "\n".join(ldif_lines) + "\n"
         return self._parse_content(ldif_content).flat_map(
             lambda entries: (
-                r[p.Ldif.Entry].ok(entries[0])
+                flext_ldif.r[p.Ldif.Entry].ok(entries[0])
                 if entries
-                else r[p.Ldif.Entry].fail("No entries parsed")
+                else flext_ldif.r[p.Ldif.Entry].fail("No entries parsed")
             ),
         )
 
@@ -228,7 +235,7 @@ class FlextLdifServersBaseEntry(
         if write_options.include_version_header:
             lines.append("version: 1")
         if write_options.include_timestamps:
-            timestamp = u.now().isoformat()
+            timestamp = flext_ldif.u.now().isoformat()
             lines.extend((
                 f"# Generated on: {timestamp}",
                 f"# Total entries: {entry_count}",
@@ -313,8 +320,8 @@ class FlextLdifServersBaseEntry(
         """
         del attrs
         if not dn:
-            return r[bool].fail("DN cannot be empty")
-        return r[bool].ok(value=True)
+            return flext_ldif.r[bool].fail("DN cannot be empty")
+        return flext_ldif.r[bool].ok(value=True)
 
     @staticmethod
     def _inject_write_format_options(
@@ -403,7 +410,7 @@ class FlextLdifServersBaseEntry(
             Result carrying the LDIF text, or a failure.
 
         """
-        context = FlextLdifServersEntryWriteContext.build(
+        context = _base.FlextLdifServersEntryWriteContext.build(
             entry_data,
             self.server_type,
             self._extract_write_format_options(entry_data.metadata),
@@ -445,7 +452,7 @@ class FlextLdifServersBaseEntry(
         def write_entry(entry: p.Ldif.Entry) -> p.Result[str]:
             return self._write_single_entry(entry, write_options)
 
-        return r[str].traverse(entries, write_entry).map(format_output)
+        return flext_ldif.r[str].traverse(entries, write_entry).map(format_output)
 
     def _write_single_entry(
         self,

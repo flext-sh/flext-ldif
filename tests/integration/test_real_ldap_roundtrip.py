@@ -18,7 +18,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tests import c, ldif, m, tm, u
+import flext_infra
+
+import tests
+from tests import u
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -35,7 +38,7 @@ _LDIF_OPERATIONAL_ATTRS: frozenset[str] = frozenset({
 })
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def flext_api() -> p.Ldif.LdifClient:
     """Live ``ldif()`` API instance.
 
@@ -43,11 +46,11 @@ def flext_api() -> p.Ldif.LdifClient:
         The resulting ``p.Ldif.LdifClient``.
 
     """
-    return ldif()
+    return tests.ldif()
 
 
-@c.Tests.MARK.docker
-@c.Tests.MARK.integration
+@flext_infra.FlextInfraTestRunner.nodes.mark.docker
+@flext_infra.FlextInfraTestRunner.nodes.mark.integration
 class TestsFlextLdifRealLdapRoundtrip:
     """Behavioral contract: LDAP -> LDIF -> LDAP preserves entry state."""
 
@@ -62,7 +65,7 @@ class TestsFlextLdifRealLdapRoundtrip:
             The resulting ``t.MutableAttributeMapping``.
 
         """
-        tm.that(ldap_connection.search(dn, "(objectClass=*)", attributes=["*"]))
+        tests.tm.that(ldap_connection.search(dn, "(objectClass=*)", attributes=["*"]))
         entry = ldap_connection.entries[0]
         attrs: t.MutableAttributeMapping = {}
         for name in entry.entry_attributes:
@@ -87,16 +90,16 @@ class TestsFlextLdifRealLdapRoundtrip:
 
         """
         write_result = flext_api.write([source_entry])
-        tm.ok(write_result)
-        ldif_text = tm.not_none(write_result.unwrap().content)
-        tm.that(ldif_text, where=bool)
+        tests.tm.ok(write_result)
+        ldif_text = tests.tm.not_none(write_result.unwrap().content)
+        tests.tm.that(ldif_text, where=bool)
 
         parse_result = flext_api.parse_ldif(ldif_text)
-        tm.ok(parse_result)
+        tests.tm.ok(parse_result)
         parsed_entries = parse_result.unwrap().entries
 
         # Exactly one entry survives the roundtrip.
-        tm.that(len(parsed_entries), eq=1)
+        tests.tm.that(len(parsed_entries), eq=1)
         return parsed_entries[0]
 
     def test_roundtrip_through_ldif_preserves_entry_state(
@@ -120,21 +123,23 @@ class TestsFlextLdifRealLdapRoundtrip:
         ldap_connection.add(source_dn, ["person", "inetOrgPerson"], source_attrs)
         read_back = self._read_ldap_attrs(ldap_connection, source_dn)
 
-        entry_result = m.Ldif.Entry.create(
+        entry_result = tests.m.Ldif.Entry.create(
             dn=source_dn,
             attributes=read_back,
             metadata=None,
         )
-        tm.ok(entry_result)
+        tests.tm.ok(entry_result)
         source_entry = entry_result.unwrap()
 
         # Act: serialize to LDIF, then parse the LDIF back.
         parsed_entry = self._write_parse_entry(flext_api, source_entry)
-        tm.that(parsed_entry.dn_str, eq=source_dn)
+        tests.tm.that(parsed_entry.dn_str, eq=source_dn)
 
         # Assert: objectClass set is preserved through the roundtrip.
         object_classes = u.Ldif.resolve_attribute_values(parsed_entry, "objectclass")
-        tm.that({oc.lower() for oc in object_classes}, eq={"person", "inetorgperson"})
+        tests.tm.that(
+            {oc.lower() for oc in object_classes}, eq={"person", "inetorgperson"}
+        )
 
         # Re-import the parsed entry into LDAP via its PUBLIC attribute view.
         copy_dn = f"cn={make_test_username('RoundtripTestCopy')},{clean_test_ou}"
@@ -149,7 +154,9 @@ class TestsFlextLdifRealLdapRoundtrip:
 
         # Assert: the re-imported LDAP entry matches the original observable values.
         reimported = self._read_ldap_attrs(ldap_connection, copy_dn)
-        tm.that(reimported["sn"], eq=["Test"])
-        tm.that(reimported["mail"], eq=["roundtrip@example.com"])
-        tm.that(set(reimported["telephoneNumber"]), eq={"+1-555-1111", "+1-555-2222"})
-        tm.that(reimported["description"], eq=["Multi-line\ndescription\ntest"])
+        tests.tm.that(reimported["sn"], eq=["Test"])
+        tests.tm.that(reimported["mail"], eq=["roundtrip@example.com"])
+        tests.tm.that(
+            set(reimported["telephoneNumber"]), eq={"+1-555-1111", "+1-555-2222"}
+        )
+        tests.tm.that(reimported["description"], eq=["Multi-line\ndescription\ntest"])

@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from collections.abc import MutableSequence
 
-from flext_ldif import FlextLdifModels, c, p, r
-from flext_ldif._utilities import FlextLdifUtilitiesDN
+import flext_ldif
+from flext_ldif import _utilities, c, p
 
 
 class FlextLdifUtilitiesTransformersDn:
@@ -23,19 +23,21 @@ class FlextLdifUtilitiesTransformersDn:
             The resulting ``p.Result[bool]``.
 
         """
-        components = FlextLdifUtilitiesDN.split(dn_str)
+        components = _utilities.FlextLdifUtilitiesDN.split(dn_str)
         all_errors: MutableSequence[str] = []
         for comp in components:
             if "=" not in comp:
                 all_errors.append(f"Invalid RDN (missing '='): {comp}")
                 continue
             _, _, value = comp.partition("=")
-            valid, errors = FlextLdifUtilitiesDN.valid_dn_string(value.strip())
+            valid, errors = (_utilities.FlextLdifUtilitiesDN).valid_dn_string(
+                value.strip()
+            )
             if not valid:
                 all_errors.extend([f"RDN value '{value}': {e}" for e in errors])
         if all_errors:
-            return r[bool].fail(f"Invalid DN: {', '.join(all_errors)}")
-        return r[bool].ok(value=True)
+            return flext_ldif.r[bool].fail(f"Invalid DN: {', '.join(all_errors)}")
+        return flext_ldif.r[bool].ok(value=True)
 
     @staticmethod
     def normalize_entry_dn(
@@ -52,13 +54,15 @@ class FlextLdifUtilitiesTransformersDn:
 
         """
         if item.dn is None:
-            return r[FlextLdifModels.Ldif.Entry].fail("Entry has no DN")
+            return flext_ldif.r[flext_ldif.FlextLdifModels.Ldif.Entry].fail(
+                "Entry has no DN"
+            )
         entry_dn = item.dn
         dn_str = entry_dn.value
 
         def validate_dn(dn_value: str) -> p.Result[str]:
             if not validate:
-                return r[str].ok(dn_value)
+                return flext_ldif.r[str].ok(dn_value)
             return (
                 FlextLdifUtilitiesTransformersDn
                 .validate_dn_components(dn_value)
@@ -81,10 +85,11 @@ class FlextLdifUtilitiesTransformersDn:
             return copied
 
         return (
-            r[str]
+            flext_ldif
+            .r[str]
             .ok(dn_str)
             .flat_map(validate_dn)
-            .flat_map(FlextLdifUtilitiesDN.norm)
+            .flat_map(_utilities.FlextLdifUtilitiesDN.norm)
             .map(update_entry)
         )
 

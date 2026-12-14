@@ -9,17 +9,18 @@ from collections.abc import MutableSequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from examples import ExamplesFlextLdifUtilities, c, ldif, m, p
+import examples
+from examples import ExamplesFlextLdifUtilities, p
 
 
 def complete_ldif_processing_workflow() -> None:
     """Run a complete LDIF processing workflow."""
-    api: p.Ldif.LdifClient = ldif
+    api: p.Ldif.LdifClient = examples.ldif
     content = (
         "dn: cn=Workflow User,dc=example,dc=com\nobjectClass: person\ncn: "
         "Workflow User\nsn: User\n"
     )
-    parse_result = api.parse_ldif(content, server_type=c.Ldif.ServerTypes.RFC)
+    parse_result = api.parse_ldif(content, server_type=examples.c.Ldif.ServerTypes.RFC)
 
     parse_response = parse_result.unwrap()
     entries = parse_response.entries
@@ -32,7 +33,7 @@ def complete_ldif_processing_workflow() -> None:
 
 def server_migration_workflow() -> None:
     """Run a server migration workflow."""
-    api: p.Ldif.LdifClient = ldif
+    api: p.Ldif.LdifClient = examples.ldif
     source_dir = Path("examples/workflow_source")
     target_dir = Path("examples/workflow_target")
     source_dir.mkdir(exist_ok=True)
@@ -41,13 +42,13 @@ def server_migration_workflow() -> None:
     source_file.write_text(
         "dn: cn=Migration User,dc=example,dc=com\nobjectClass: person\ncn: Migration "
         "User\nsn: User\n",
-        encoding=c.Ldif.Encoding.UTF8,
+        encoding=examples.c.Ldif.Encoding.UTF8,
     )
     migration_result = api.migrate(
         input_dir=source_dir,
         output_dir=target_dir,
-        source_server=c.Ldif.ServerTypes.RFC,
-        target_server=c.Ldif.ServerTypes.RFC,
+        source_server=examples.c.Ldif.ServerTypes.RFC,
+        target_server=examples.c.Ldif.ServerTypes.RFC,
     )
 
     for entry in migration_result.unwrap().entries:
@@ -56,7 +57,7 @@ def server_migration_workflow() -> None:
 
 def entry_building_and_processing_workflow() -> None:
     """Run an entry building and processing workflow."""
-    api: p.Ldif.LdifClient = ldif
+    api: p.Ldif.LdifClient = examples.ldif
     created: list[p.Ldif.Entry] = [
         ExamplesFlextLdifUtilities.create_user_entry(idx, sn="User") for idx in range(2)
     ]
@@ -75,9 +76,11 @@ def schema_driven_workflow() -> None:
     """Run a schema driven workflow."""
     entries: list[p.Ldif.Entry] = []
     for idx in range(5):
-        entry = m.Ldif.Entry(
-            dn=m.Ldif.DN(value=f"cn=Schema User {idx},ou=People,dc=example,dc=com"),
-            attributes=m.Ldif.Attributes(
+        entry = examples.m.Ldif.Entry(
+            dn=examples.m.Ldif.DN(
+                value=f"cn=Schema User {idx},ou=People,dc=example,dc=com"
+            ),
+            attributes=examples.m.Ldif.Attributes(
                 attributes={
                     "objectClass": ["person"],
                     "cn": [f"Schema User {idx}"],
@@ -92,7 +95,7 @@ def schema_driven_workflow() -> None:
 
 def acl_processing_workflow() -> None:
     """Run an ACL processing workflow."""
-    api: p.Ldif.LdifClient = ldif
+    api: p.Ldif.LdifClient = examples.ldif
     ldif_content = (
         "dn: ou=Secure,dc=example,dc=com\nobjectClass: "
         "organizationalUnit\nou: Secure\n"
@@ -110,12 +113,14 @@ def acl_processing_workflow() -> None:
 
 def batch_processing_workflow() -> None:
     """Run a batch processing workflow."""
-    api: p.Ldif.LdifClient = ldif
+    api: p.Ldif.LdifClient = examples.ldif
     entries: list[p.Ldif.Entry] = []
     for idx in range(10):
-        entry = m.Ldif.Entry(
-            dn=m.Ldif.DN(value=f"cn=BatchUser{idx},ou=People,dc=example,dc=com"),
-            attributes=m.Ldif.Attributes(
+        entry = examples.m.Ldif.Entry(
+            dn=examples.m.Ldif.DN(
+                value=f"cn=BatchUser{idx},ou=People,dc=example,dc=com"
+            ),
+            attributes=examples.m.Ldif.Attributes(
                 attributes={
                     "objectClass": ["person"],
                     "cn": [f"BatchUser{idx}"],
@@ -132,26 +137,26 @@ def batch_processing_workflow() -> None:
 
 def access_all_namespace_classes() -> None:
     """Access all namespace classes."""
-    entry = m.Ldif.Entry(
-        dn=m.Ldif.DN(value="cn=test,dc=example,dc=com"),
-        attributes=m.Ldif.Attributes(
+    entry = examples.m.Ldif.Entry(
+        dn=examples.m.Ldif.DN(value="cn=test,dc=example,dc=com"),
+        attributes=examples.m.Ldif.Attributes(
             attributes={
                 "objectClass": ["person"],
                 "cn": ["test"],
-                "sn": [c.ContextScope.USER],
+                "sn": [examples.c.ContextScope.USER],
             },
             attribute_metadata={},
         ),
     )
     _ = entry
-    _ = c.Ldif.DEFAULT_LINE_WIDTH
-    _ = c.Ldif.Encoding.UTF8
+    _ = examples.c.Ldif.DEFAULT_LINE_WIDTH
+    _ = examples.c.Ldif.Encoding.UTF8
     _ = datetime.now(UTC).timestamp()
 
 
 def error_handling_and_recovery() -> None:
     """Run an error handling and recovery workflow."""
-    api: p.Ldif.LdifClient = ldif
+    api: p.Ldif.LdifClient = examples.ldif
     parse_result = api.parse_ldif(
         "dn: cn=test,dc=example,dc=com\nobjectClass: person\ncn: test\n",
     )

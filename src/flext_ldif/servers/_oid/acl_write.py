@@ -6,15 +6,21 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableMapping, MutableSequence
-from typing import ClassVar, override
+from collections.abc import MutableSequence
+from typing import TYPE_CHECKING, ClassVar, override
 
-from flext_ldif import c, m, p, r, t, u
+import flext_ldif
+from flext_ldif import p, u
+from flext_ldif.servers import _oid
 from flext_ldif.servers._oid import (
-    FlextLdifConstantsServersOid,
     FlextLdifServersOidAclFormat,
     FlextLdifServersOidAclSubject,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import MutableMapping
+
+    from flext_ldif import t
 
 
 class FlextLdifServersOidAclWrite(
@@ -34,8 +40,8 @@ class FlextLdifServersOidAclWrite(
 
         """
         return [
-            *c.Ldif.RFC_ACL_ATTRIBUTES,
-            *FlextLdifConstantsServersOid.OID_ACL_ATTRIBUTES,
+            *flext_ldif.c.Ldif.RFC_ACL_ATTRIBUTES,
+            *_oid.FlextLdifConstantsServersOid.OID_ACL_ATTRIBUTES,
         ]
 
     def _authorize_write_permissions(
@@ -56,14 +62,18 @@ class FlextLdifServersOidAclWrite(
 
         """
         subject_dict = self._normalize_to_dict(acl_subject)
-        subject_public = m.Ldif.AclSubject.model_validate(subject_dict)
+        subject_public = flext_ldif.m.Ldif.AclSubject.model_validate(subject_dict)
         metadata_public: p.Ldif.ServerMetadata | None = None
         if metadata:
             try:
-                metadata_public = m.Ldif.ServerMetadata.model_validate(metadata)
-            except c.Ldif.EXC_LDIF_PARSE:
+                metadata_public = flext_ldif.m.Ldif.ServerMetadata.model_validate(
+                    metadata
+                )
+            except flext_ldif.c.Ldif.EXC_LDIF_PARSE:
                 metadata_dict = self._normalize_to_dict(metadata)
-                metadata_public = m.Ldif.ServerMetadata.model_validate(metadata_dict)
+                metadata_public = flext_ldif.m.Ldif.ServerMetadata.model_validate(
+                    metadata_dict
+                )
         oid_subject_type = self._map_rfc_subject_to_oid(subject_public, metadata_public)
         subject_value = self._prepare_subject_value_with_suffix(
             subject_public.subject_value,
@@ -88,15 +98,15 @@ class FlextLdifServersOidAclWrite(
         """
         del _format_option
         if acl_data.raw_acl and acl_data.raw_acl.startswith(
-            FlextLdifConstantsServersOid.ORCLACI + ":",
+            _oid.FlextLdifConstantsServersOid.ORCLACI + ":",
         ):
-            return r[str].ok(acl_data.raw_acl)
+            return flext_ldif.r[str].ok(acl_data.raw_acl)
         acl_parts = [
-            FlextLdifConstantsServersOid.ORCLACI + ":",
-            FlextLdifConstantsServersOid.ACL_ACCESS_TO,
+            _oid.FlextLdifConstantsServersOid.ORCLACI + ":",
+            _oid.FlextLdifConstantsServersOid.ACL_ACCESS_TO,
         ]
         if acl_data.target:
-            target_public = m.Ldif.AclTarget.model_validate(
+            target_public = flext_ldif.m.Ldif.AclTarget.model_validate(
                 acl_data.target.model_dump(),
             )
             acl_parts.append(
@@ -106,15 +116,17 @@ class FlextLdifServersOidAclWrite(
                 ),
             )
         if acl_data.subject:
-            subject_public = m.Ldif.AclSubject.model_validate(acl_data.subject)
+            subject_public = flext_ldif.m.Ldif.AclSubject.model_validate(
+                acl_data.subject
+            )
             if acl_data.permissions:
-                permissions_public = m.Ldif.AclPermissions.model_validate(
+                permissions_public = flext_ldif.m.Ldif.AclPermissions.model_validate(
                     acl_data.permissions,
                 )
             else:
                 permissions_public = None
             if acl_data.metadata:
-                metadata_public = m.Ldif.ServerMetadata.model_validate(
+                metadata_public = flext_ldif.m.Ldif.ServerMetadata.model_validate(
                     acl_data.metadata,
                 )
             else:
@@ -125,17 +137,19 @@ class FlextLdifServersOidAclWrite(
                 metadata_public,
             )
             acl_parts.extend([
-                FlextLdifConstantsServersOid.ACL_BY,
+                _oid.FlextLdifConstantsServersOid.ACL_BY,
                 subject_clause,
                 permissions_clause,
             ])
         if acl_data.metadata:
-            metadata_public = m.Ldif.ServerMetadata.model_validate(acl_data.metadata)
+            metadata_public = flext_ldif.m.Ldif.ServerMetadata.model_validate(
+                acl_data.metadata
+            )
         else:
             metadata_public = None
         acl_parts.extend(self._build_metadata_extensions(metadata_public))
         orclaci_str = " ".join(acl_parts)
-        return r[str].ok(orclaci_str)
+        return flext_ldif.r[str].ok(orclaci_str)
 
 
 __all__: list[str] = ["FlextLdifServersOidAclWrite"]

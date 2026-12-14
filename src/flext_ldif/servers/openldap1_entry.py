@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from typing import override
 
-from flext_ldif import c, m, p, r, t
+import flext_ldif
+from flext_ldif import p, t
 from flext_ldif.servers._rfc import FlextLdifServersRfcEntry
 
 
@@ -45,14 +46,18 @@ class FlextLdifServersOpenldap1Entry(FlextLdifServersRfcEntry):
 
         """
         try:
-            metadata = entry.metadata or m.Ldif.ServerMetadata(
-                server_type=c.Ldif.ServerTypes.OPENLDAP1,
+            metadata = entry.metadata or flext_ldif.m.Ldif.ServerMetadata(
+                server_type=flext_ldif.c.Ldif.ServerTypes.OPENLDAP1,
             )
-            metadata.extensions[c.Ldif.ServerMetadataKeys.IS_TRADITIONAL_DIT] = True
+            metadata.extensions[
+                flext_ldif.c.Ldif.ServerMetadataKeys.IS_TRADITIONAL_DIT
+            ] = True
             processed_entry = entry.model_copy(update={"metadata": metadata})
-            return r[p.Ldif.Entry].ok(processed_entry)
-        except c.Ldif.EXC_LDIF_PARSE as e:
-            return r[p.Ldif.Entry].fail_op("OpenLDAP 1.x entry processing", e)
+            return flext_ldif.r[p.Ldif.Entry].ok(processed_entry)
+        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
+            return flext_ldif.r[p.Ldif.Entry].fail_op(
+                "OpenLDAP 1.x entry processing", e
+            )
 
 
 __all__: list[str] = ["FlextLdifServersOpenldap1Entry"]

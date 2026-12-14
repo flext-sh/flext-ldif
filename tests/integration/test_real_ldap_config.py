@@ -17,7 +17,9 @@ from __future__ import annotations
 import codecs
 from typing import TYPE_CHECKING
 
-from tests import c, ldif, m, tm, u
+import flext_infra
+
+import tests
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -25,11 +27,11 @@ if TYPE_CHECKING:
 from tests import p
 
 
-@c.Tests.MARK.integration
+@flext_infra.FlextInfraTestRunner.nodes.mark.integration
 class TestsFlextLdifRealLdapConfig:
     """Public-contract tests for LDIF settings and railway composition."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def flext_api() -> p.Ldif.LdifClient:
         """Ldif API instance under test.
@@ -38,9 +40,9 @@ class TestsFlextLdifRealLdapConfig:
             The resulting ``p.Ldif.LdifClient``.
 
         """
-        return ldif()
+        return tests.ldif()
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def sample_entry() -> p.Ldif.Entry:
         """Build a valid inetOrgPerson entry through the public model API.
@@ -49,7 +51,7 @@ class TestsFlextLdifRealLdapConfig:
             The resulting ``m.Ldif.Entry``.
 
         """
-        result = m.Ldif.Entry.create(
+        result = tests.m.Ldif.Entry.create(
             dn="cn=RailwayTest,ou=people,dc=example,dc=com",
             attributes={
                 "objectClass": ["person", "inetOrgPerson"],
@@ -59,7 +61,7 @@ class TestsFlextLdifRealLdapConfig:
             },
             metadata=None,
         )
-        tm.ok(result)
+        tests.tm.ok(result)
         entry: p.Ldif.Entry = result.value
         return entry
 
@@ -73,20 +75,20 @@ class TestsFlextLdifRealLdapConfig:
         encoding = flext_api.settings.Ldif.ldif_encoding
 
         # A settings value that is not a resolvable codec is a broken contract.
-        tm.that(codecs.lookup(encoding).name, where=bool)
+        tests.tm.that(codecs.lookup(encoding).name, where=bool)
 
     @staticmethod
     def test_settings_strict_validation_is_boolean(
         flext_api: p.Ldif.LdifClient,
     ) -> None:
         """The strict-validation flag is exposed as a plain bool."""
-        tm.that(flext_api.settings.Ldif.ldif_strict_validation, is_=bool)
+        tests.tm.that(flext_api.settings.Ldif.ldif_strict_validation, is_=bool)
 
     @staticmethod
     def test_process_options_expose_positive_worker_capacity() -> None:
         """Processing options always advertise at least one worker (SSOT)."""
-        options = m.Ldif.ProcessEntriesOptions(processor_name="transform")
-        tm.that(options.max_workers >= 1)
+        options = tests.m.Ldif.ProcessEntriesOptions(processor_name="transform")
+        tests.tm.that(options.max_workers >= 1)
 
     # -- railway composition ----------------------------------------------
 
@@ -110,12 +112,12 @@ class TestsFlextLdifRealLdapConfig:
             )
         )
 
-        tm.ok(result)
+        tests.tm.ok(result)
         parsed_entries = result.value.entries
-        tm.that(len(parsed_entries), eq=1)
+        tests.tm.that(len(parsed_entries), eq=1)
         round_tripped = parsed_entries[0]
-        tm.that(round_tripped.dn_str, eq=sample_entry.dn_str)
-        tm.that(round_tripped.attributes_dict["mail"], eq=["railway@example.com"])
+        tests.tm.that(round_tripped.dn_str, eq=sample_entry.dn_str)
+        tests.tm.that(round_tripped.attributes_dict["mail"], eq=["railway@example.com"])
 
     @staticmethod
     def test_write_to_string_then_parse_is_idempotent(
@@ -127,11 +129,11 @@ class TestsFlextLdifRealLdapConfig:
             flext_api.parse_string,
         )
 
-        tm.ok(parsed)
+        tests.tm.ok(parsed)
         entries = parsed.value.entries
-        tm.that(len(entries), eq=1)
-        tm.that(entries[0].dn_str, eq=sample_entry.dn_str)
-        tm.that(
+        tests.tm.that(len(entries), eq=1)
+        tests.tm.that(entries[0].dn_str, eq=sample_entry.dn_str)
+        tests.tm.that(
             entries[0].attributes_dict["objectClass"],
             eq=sample_entry.attributes_dict["objectClass"],
         )
@@ -144,11 +146,11 @@ class TestsFlextLdifRealLdapConfig:
         """Validating a well-formed entry yields a passing ValidationResult."""
         result = flext_api.validate_entries([sample_entry])
 
-        tm.ok(result)
+        tests.tm.ok(result)
         validation = result.value
-        tm.ok(validation.valid)
-        tm.that(validation.total_entries, eq=1)
-        tm.that(validation.errors, eq=[])
+        tests.tm.ok(validation.valid)
+        tests.tm.that(validation.total_entries, eq=1)
+        tests.tm.that(validation.errors, eq=[])
 
     # -- edge cases and failure channel -----------------------------------
 
@@ -162,17 +164,19 @@ class TestsFlextLdifRealLdapConfig:
 
         result = flext_api.parse_ldif(missing)
 
-        tm.fail(result)
-        error = tm.not_none(result.error)
-        tm.that(error.lower(), has="not found")
+        tests.tm.fail(result)
+        error = tests.tm.not_none(result.error)
+        tests.tm.that(error.lower(), has="not found")
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "content",
         [
-            u.Tests.param("", id="empty-string"),
-            u.Tests.param("\n\n", id="blank-lines-only"),
-            u.Tests.param("# only a comment\n", id="comment-only"),
+            flext_infra.FlextInfraTestRunner.nodes.param("", id="empty-string"),
+            flext_infra.FlextInfraTestRunner.nodes.param("\n\n", id="blank-lines-only"),
+            flext_infra.FlextInfraTestRunner.nodes.param(
+                "# only a comment\n", id="comment-only"
+            ),
         ],
     )
     def test_parse_content_without_entries_succeeds_empty(
@@ -182,5 +186,5 @@ class TestsFlextLdifRealLdapConfig:
         """Content carrying no records parses to a successful empty result."""
         result = flext_api.parse_string(content)
 
-        tm.ok(result)
-        tm.that(result.value.entries, eq=[])
+        tests.tm.ok(result)
+        tests.tm.that(result.value.entries, eq=[])

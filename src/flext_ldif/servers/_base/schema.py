@@ -7,15 +7,18 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from collections.abc import MutableSequence
-from typing import Annotated, ClassVar, override
+from typing import TYPE_CHECKING, Annotated, ClassVar, override
 
-from flext_ldif import m, p, r, s, t, u
+import flext_ldif
+from flext_ldif import m, p, s, t, u
 from flext_ldif.servers._base import (
     FlextLdifServerMethods,
     FlextLdifServersBaseSchemaMetadata,
     FlextLdifServersBaseSchemaValues,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
 
 
 class FlextLdifServersBaseSchema(
@@ -116,7 +119,7 @@ class FlextLdifServersBaseSchema(
         operation = self._resolve_operation(operation, kwargs_dict)
         if resolved_data is None:
             empty_str: str = ""
-            return r[t.Ldif.SchemaConversionValue].ok(empty_str)
+            return flext_ldif.r[t.Ldif.SchemaConversionValue].ok(empty_str)
         operation_final = operation if operation in {"parse", "write"} else None
         detected_op = self._auto_detect_operation(resolved_data, operation_final)
         return self._route_operation(resolved_data, detected_op)
@@ -191,24 +194,28 @@ class FlextLdifServersBaseSchema(
         if self._is_objectclass_schema_type(definition):
             oc_result = self.parse_objectclass(definition)
             if oc_result.failure:
-                return r[
+                return flext_ldif.r[
                     p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass
                 ].from_failure(oc_result)
             parsed_objectclass = m.Ldif.SchemaObjectClass.model_validate(
                 oc_result.unwrap(),
             )
-            return r[p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass].ok(
+            return flext_ldif.r[p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass].ok(
                 parsed_objectclass
             )
         attr_result = self.parse_attribute(definition)
         if attr_result.failure:
-            return r[p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass].from_failure(
+            return flext_ldif.r[
+                p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass
+            ].from_failure(
                 attr_result,
             )
         parsed_attribute: p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass = (
             attr_result.unwrap()
         )
-        return r[p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass].ok(parsed_attribute)
+        return flext_ldif.r[p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass].ok(
+            parsed_attribute
+        )
 
     def write(
         self,
@@ -305,17 +312,19 @@ class FlextLdifServersBaseSchema(
                 parsed_attr = m.Ldif.SchemaAttribute.model_validate(
                     attr_result.unwrap(),
                 )
-                return r[t.Ldif.SchemaConversionValue].ok(parsed_attr)
+                return flext_ldif.r[t.Ldif.SchemaConversionValue].ok(parsed_attr)
             error_msg: str = attr_result.error or "Parse attribute failed"
-            return r[t.Ldif.SchemaConversionValue].fail(error_msg)
+            return flext_ldif.r[t.Ldif.SchemaConversionValue].fail(error_msg)
         if oc_definition:
             oc_result = self.parse_objectclass(oc_definition)
             if oc_result.success:
                 parsed_oc = m.Ldif.SchemaObjectClass.model_validate(oc_result.unwrap())
-                return r[t.Ldif.SchemaConversionValue].ok(parsed_oc)
+                return flext_ldif.r[t.Ldif.SchemaConversionValue].ok(parsed_oc)
             error_msg = oc_result.error or "Parse objectclass failed"
-            return r[t.Ldif.SchemaConversionValue].fail(error_msg)
-        return r[t.Ldif.SchemaConversionValue].fail("No parse parameter provided")
+            return flext_ldif.r[t.Ldif.SchemaConversionValue].fail(error_msg)
+        return flext_ldif.r[t.Ldif.SchemaConversionValue].fail(
+            "No parse parameter provided"
+        )
 
     def _handle_write_operation(
         self,
@@ -336,17 +345,19 @@ class FlextLdifServersBaseSchema(
             write_result = self.write_attribute(attr_model)
             if write_result.success:
                 written_text = write_result.unwrap()
-                return r[t.Ldif.SchemaConversionValue].ok(written_text)
+                return flext_ldif.r[t.Ldif.SchemaConversionValue].ok(written_text)
             error_msg: str = write_result.error or "Write attribute failed"
-            return r[t.Ldif.SchemaConversionValue].fail(error_msg)
+            return flext_ldif.r[t.Ldif.SchemaConversionValue].fail(error_msg)
         if oc_model:
             write_oc_result = self.write_objectclass(oc_model)
             if write_oc_result.success:
                 written_text = write_oc_result.unwrap()
-                return r[t.Ldif.SchemaConversionValue].ok(written_text)
+                return flext_ldif.r[t.Ldif.SchemaConversionValue].ok(written_text)
             error_msg = write_oc_result.error or "Write objectclass failed"
-            return r[t.Ldif.SchemaConversionValue].fail(error_msg)
-        return r[t.Ldif.SchemaConversionValue].fail("No write parameter provided")
+            return flext_ldif.r[t.Ldif.SchemaConversionValue].fail(error_msg)
+        return flext_ldif.r[t.Ldif.SchemaConversionValue].fail(
+            "No write parameter provided"
+        )
 
     @abstractmethod
     def _hook_post_parse_attribute(
@@ -388,7 +399,7 @@ class FlextLdifServersBaseSchema(
             u.Ldif.fix_missing_sup(oc_model)
             u.Ldif.fix_kind_mismatch(oc_model)
             oc = oc_model
-        return r[p.Ldif.SchemaObjectClass].ok(oc)
+        return flext_ldif.r[p.Ldif.SchemaObjectClass].ok(oc)
 
     @staticmethod
     def _hook_validate_attributes(
@@ -406,7 +417,7 @@ class FlextLdifServersBaseSchema(
 
         """
         del attributes, available_attrs
-        return r[bool].ok(value=True)
+        return flext_ldif.r[bool].ok(value=True)
 
     @abstractmethod
     def _parse_attribute(
@@ -465,7 +476,7 @@ class FlextLdifServersBaseSchema(
         result: p.Result[t.Ldif.SchemaConversionValue]
         if operation == "parse":
             if not isinstance(data, str):
-                result = r[t.Ldif.SchemaConversionValue].fail(
+                result = flext_ldif.r[t.Ldif.SchemaConversionValue].fail(
                     f"parse operation requires str, got {type(data).__name__}",
                 )
             elif self._is_objectclass_schema_type(data):

@@ -7,11 +7,14 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import KeysView, MutableMapping, MutableSequence, ValuesView
-from typing import Annotated, ClassVar, Self
+from typing import TYPE_CHECKING, Annotated, ClassVar
 
 from flext_cli import m
 
 from flext_ldif import c, t
+
+if TYPE_CHECKING:
+    from typing import Self
 
 
 class FlextLdifModelsDomainAttributes:

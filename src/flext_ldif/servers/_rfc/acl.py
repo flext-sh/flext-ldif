@@ -9,11 +9,10 @@ from __future__ import annotations
 from collections.abc import MutableMapping, MutableSequence
 from typing import Self, cast, overload, override
 
-from flext_ldif import c, m, p, r, t, u
-from flext_ldif.servers._base import (
-    FlextLdifServerMethods,
-    FlextLdifServersBaseSchemaAcl,
-)
+import flext_ldif
+from flext_ldif import p, t
+from flext_ldif.servers import _base
+from flext_ldif.servers._base import FlextLdifServersBaseSchemaAcl
 
 
 class FlextLdifServersRfcAcl(
@@ -79,11 +78,11 @@ class FlextLdifServersRfcAcl(
             fields
         )
         processor_fields["data"] = data
-        processor_fields[c.ContextScope.OPERATION] = operation
-        configured = FlextLdifServerMethods.dispatch_builder(
+        processor_fields[flext_ldif.c.ContextScope.OPERATION] = operation
+        configured = _base.FlextLdifServerMethods.dispatch_builder(
             super().__call__,
             processor_fields,
-            frozenset({"data", c.ContextScope.OPERATION}),
+            frozenset({"data", flext_ldif.c.ContextScope.OPERATION}),
             server,
             settings,
         )
@@ -92,10 +91,10 @@ class FlextLdifServersRfcAcl(
         data_raw = processor_fields.get("data")
         narrowed_data = (
             data_raw
-            if isinstance(data_raw, (str, m.Ldif.Acl)) or data_raw is None
+            if isinstance(data_raw, (str, flext_ldif.m.Ldif.Acl)) or data_raw is None
             else None
         )
-        operation_raw = processor_fields.get(c.ContextScope.OPERATION)
+        operation_raw = processor_fields.get(flext_ldif.c.ContextScope.OPERATION)
         # Why: c.ContextScope.OPERATION never actually carries an Acl value (only "data"
         # does); narrow the dict-value union before _narrow_operation, which
         # accepts t.JsonValue | None and does not accept m.Ldif.Acl.
@@ -105,7 +104,7 @@ class FlextLdifServersRfcAcl(
         result = self.execute(data=narrowed_data, operation=narrowed_operation)
         if isinstance(result.value, str):
             return result.value
-        acl: p.Ldif.Acl = m.Ldif.Acl.model_validate(result.value)
+        acl: p.Ldif.Acl = flext_ldif.m.Ldif.Acl.model_validate(result.value)
         return acl
 
     @override
@@ -116,7 +115,7 @@ class FlextLdifServersRfcAcl(
             The RFC-defined ACL attribute names.
 
         """
-        return list(c.Ldif.RFC_ACL_ATTRIBUTES)
+        return list(flext_ldif.c.Ldif.RFC_ACL_ATTRIBUTES)
 
     @override
     def can_handle_acl(self, acl_line: str | p.Ldif.Acl) -> bool:
@@ -226,20 +225,20 @@ class FlextLdifServersRfcAcl(
 
         """
         if not acl_line or not acl_line.strip():
-            return r[p.Ldif.Acl].fail("ACL line must be a non-empty string.")
+            return flext_ldif.r[p.Ldif.Acl].fail("ACL line must be a non-empty string.")
         server_type_str = self._get_server_type()
-        server_type_value = u.Ldif.normalize_server_type(server_type_str)
+        server_type_value = flext_ldif.u.Ldif.normalize_server_type(server_type_str)
         # mro-wgwh.5 (agent: kimi-coder) — model_construct bypass removed: plain
         # mapping validated by the ServerMetadata boundary.
-        acl_model = m.Ldif.Acl(
+        acl_model = flext_ldif.m.Ldif.Acl(
             raw_acl=acl_line,
             server_type=server_type_value,
-            metadata=m.Ldif.ServerMetadata(
+            metadata=flext_ldif.m.Ldif.ServerMetadata(
                 server_type=server_type_value,
                 extensions={"original_format": acl_line},
             ),
         )
-        return r[p.Ldif.Acl].ok(acl_model)
+        return flext_ldif.r[p.Ldif.Acl].ok(acl_model)
 
     @staticmethod
     def _preserve_unsupported_feature(
@@ -280,10 +279,10 @@ class FlextLdifServersRfcAcl(
 
         """
         if acl_data.raw_acl and acl_data.raw_acl.strip():
-            return r[str].ok(acl_data.raw_acl)
-        if acl_data.name and u.string_non_empty(acl_data.name):
-            return r[str].ok(f"{acl_data.name}:")
-        return r[str].fail("ACL has no raw_acl or name to write")
+            return flext_ldif.r[str].ok(acl_data.raw_acl)
+        if acl_data.name and flext_ldif.u.string_non_empty(acl_data.name):
+            return flext_ldif.r[str].ok(f"{acl_data.name}:")
+        return flext_ldif.r[str].fail("ACL has no raw_acl or name to write")
 
 
 __all__: list[str] = ["FlextLdifServersRfcAcl"]

@@ -6,12 +6,12 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING
 
 from flext_core import FlextRegistry
 
-from flext_ldif import c, m, p, t, u
+import flext_ldif
+from flext_ldif import c, m, p, services, t
 from flext_ldif.servers import (
     FlextLdifServersAd,
     FlextLdifServersApache,
@@ -30,16 +30,18 @@ from flext_ldif.services import (
     FlextLdifCategorization,
     FlextLdifDetector,
     FlextLdifEntries,
-    FlextLdifFilters,
-    FlextLdifMigrationPipeline,
     FlextLdifParser,
     FlextLdifProcessing,
-    FlextLdifProcessingPipeline,
     FlextLdifStatistics,
     FlextLdifTransformer,
     FlextLdifValidation,
     FlextLdifWriter,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from typing import Self
+
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -213,8 +215,8 @@ class FlextLdifFacade(
             The filtered entry.
 
         """
-        concrete = u.Ldif.as_entry(entry)
-        return FlextLdifFilters.filter_entry_attributes(
+        concrete = flext_ldif.u.Ldif.as_entry(entry)
+        return services.FlextLdifFilters.filter_entry_attributes(
             entry=concrete,
             forbidden_attrs=forbidden_attrs,
             forbidden_ocs=forbidden_ocs,
@@ -235,7 +237,7 @@ class FlextLdifFacade(
             The filtered entry.
 
         """
-        return FlextLdifFilters.filter_schema_attribute_values(
+        return services.FlextLdifFilters.filter_schema_attribute_values(
             entry=entry,
             allowed_oids=allowed_oids,
         )
@@ -273,7 +275,7 @@ class FlextLdifFacade(
                 target_server=target_server,
                 base_dn=base_dn,
             )
-        return FlextLdifProcessingPipeline.model_validate({
+        return services.FlextLdifProcessingPipeline.model_validate({
             **fields,
             "registry": self.registry,
             "runtime_settings": (
@@ -307,7 +309,7 @@ class FlextLdifFacade(
         """
         defaults = m.Ldif.MigrationPipelineOptions()
         process_config = settings.process_config if settings is not None else None
-        return FlextLdifMigrationPipeline(
+        return services.FlextLdifMigrationPipeline(
             input_dir=input_dir,
             output_dir=output_dir,
             registry=self.registry,

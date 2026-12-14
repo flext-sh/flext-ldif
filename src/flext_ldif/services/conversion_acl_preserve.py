@@ -10,7 +10,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif import c, m, p, s, t, u
+import flext_ldif
+from flext_ldif import c, p, s, t, u
 
 
 class FlextLdifConversionAclPreserve(s[p.Ldif.Response]):
@@ -81,7 +82,7 @@ class FlextLdifConversionAclPreserve(s[p.Ldif.Response]):
             converted_permissions.auth,
             converted_permissions.all,
         ))
-        permission_settings = m.Ldif.PermissionMappingConfig.model_validate({
+        permission_settings = flext_ldif.m.Ldif.PermissionMappingConfig.model_validate({
             "original_acl": original_acl,
             "converted_acl": converted_acl,
             "orig_perms_dict": orig_perms_dict,
@@ -126,8 +127,10 @@ class FlextLdifConversionAclPreserve(s[p.Ldif.Response]):
                     for key, value in normalized_perms.items()
                     if value is not None
                 }
-                replacement_permissions = m.Ldif.AclPermissions.model_validate(
-                    clean_permissions,
+                replacement_permissions = (
+                    flext_ldif.m.Ldif.AclPermissions.model_validate(
+                        clean_permissions,
+                    )
                 )
             case None if (
                 not converted_has_permissions and original_permissions is not None

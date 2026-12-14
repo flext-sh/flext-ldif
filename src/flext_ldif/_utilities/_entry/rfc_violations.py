@@ -6,16 +6,14 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import Mapping, MutableSequence
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
-from flext_cli import u
+import flext_ldif
+from flext_ldif._utilities import _entry
 
-from flext_ldif import c
-from flext_ldif._utilities._entry import (
-    FlextLdifUtilitiesEntryAttrValidation,
-    FlextLdifUtilitiesEntryValidation,
-)
+if TYPE_CHECKING:
+    from collections.abc import Mapping, MutableSequence
+
 
 if TYPE_CHECKING:
     from flext_ldif import p, t
@@ -23,8 +21,6 @@ if TYPE_CHECKING:
 
 class FlextLdifUtilitiesEntryRfcViolations:
     """RFC violation tracking and context utilities for LDIF entries."""
-
-    logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
 
     @classmethod
     def collect_rfc_violations(
@@ -42,20 +38,26 @@ class FlextLdifUtilitiesEntryRfcViolations:
         return (
             dn_value,
             [
-                *FlextLdifUtilitiesEntryValidation.validate_dn_format(dn_value),
-                *FlextLdifUtilitiesEntryValidation.validate_attributes_required(entry),
-                *FlextLdifUtilitiesEntryAttrValidation.validate_attribute_descriptions(
+                *_entry.FlextLdifUtilitiesEntryValidation.validate_dn_format(dn_value),
+                *(
+                    _entry.FlextLdifUtilitiesEntryValidation
+                ).validate_attributes_required(entry),
+                *(
+                    _entry.FlextLdifUtilitiesEntryAttrValidation
+                ).validate_attribute_descriptions(entry),
+                *_entry.FlextLdifUtilitiesEntryValidation.validate_objectclass(
+                    entry, dn_value
+                ),
+                *_entry.FlextLdifUtilitiesEntryValidation.validate_naming_attribute(
+                    entry, dn_value
+                ),
+                *(_entry.FlextLdifUtilitiesEntryAttrValidation).validate_binary_options(
                     entry
                 ),
-                *FlextLdifUtilitiesEntryValidation.validate_objectclass(
-                    entry, dn_value
-                ),
-                *FlextLdifUtilitiesEntryValidation.validate_naming_attribute(
-                    entry, dn_value
-                ),
-                *FlextLdifUtilitiesEntryAttrValidation.validate_binary_options(entry),
-                *FlextLdifUtilitiesEntryAttrValidation.validate_attribute_syntax(entry),
-                *FlextLdifUtilitiesEntryValidation.validate_changetype(entry),
+                *(
+                    _entry.FlextLdifUtilitiesEntryAttrValidation
+                ).validate_attribute_syntax(entry),
+                *_entry.FlextLdifUtilitiesEntryValidation.validate_changetype(entry),
             ],
         )
 
@@ -72,11 +74,11 @@ class FlextLdifUtilitiesEntryRfcViolations:
             The previous context extended with this validation's facts.
 
         """
-        context = c.Ldif.RfcValidationContext
+        context = flext_ldif.c.Ldif.RfcValidationContext
         return {
             **previous,
             context.VALIDATOR_KEY: context.VALIDATOR_NAME,
-            c.Ldif.DictKeys.DN: dn_value,
+            flext_ldif.c.Ldif.DictKeys.DN: dn_value,
             context.ATTRIBUTE_COUNT_KEY: str(
                 len(entry.attributes.attributes) if entry.attributes is not None else 0
             ),

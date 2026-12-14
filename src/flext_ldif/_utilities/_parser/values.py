@@ -7,11 +7,15 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import base64
+from typing import TYPE_CHECKING
 
 from flext_cli import r
 
-from flext_ldif import c, p
+from flext_ldif import c
 from flext_ldif._models import FlextLdifModelsDomainEntryControl
+
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesParserValues:

@@ -6,14 +6,17 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, t, tm, u
+import flext_infra
+
+import tests
+from tests import c, t
 
 
 class TestsFlextLdifUtilitiesOid:
     """Behavioral contract for the OID schema-definition utilities."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("definition", "expected_oid"),
         [
             ("( 1.2.840.113556.1.4.221 NAME 'x' )", "1.2.840.113556.1.4.221"),
@@ -32,11 +35,13 @@ class TestsFlextLdifUtilitiesOid:
     ) -> None:
         """Test extract from definition returns leading oid."""
         patterns = (c.Ldif.SCHEMA_OID_CAPTURE_RE,)
-        value = tm.ok(u.Ldif.extract_from_definition(definition, patterns=patterns))
-        tm.that(value, eq=expected_oid)
+        value = tests.tm.ok(
+            tests.u.Ldif.extract_from_definition(definition, patterns=patterns)
+        )
+        tests.tm.that(value, eq=expected_oid)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "definition",
         [
             "( NAME 'cn' DESC 'no oid' )",
@@ -49,32 +54,34 @@ class TestsFlextLdifUtilitiesOid:
         definition: str,
     ) -> None:
         """Test extract from definition fails without leading oid."""
-        result = u.Ldif.extract_from_definition(definition)
+        result = tests.u.Ldif.extract_from_definition(definition)
 
-        u.Tests.assert_failure(result)
-        tm.that(result.error, contains=repr(definition))
+        tests.u.Tests.assert_failure(result)
+        tests.tm.that(result.error, contains=repr(definition))
 
     @staticmethod
     def test_extract_from_definition_result_is_chainable_on_success() -> None:
         """Test extract from definition result is chainable on success."""
-        result = u.Ldif.extract_from_definition("( 1.2.3 NAME 'x' )")
+        result = tests.u.Ldif.extract_from_definition("( 1.2.3 NAME 'x' )")
 
         def rdn_parts(oid: str) -> list[str]:
             return oid.split(".")
 
-        tm.that(tm.ok(result.map(rdn_parts)), eq=[c.ParserBooleanToken.ONE, "2", "3"])
+        tests.tm.that(
+            tests.tm.ok(result.map(rdn_parts)), eq=[c.ParserBooleanToken.ONE, "2", "3"]
+        )
 
     @staticmethod
     def test_extract_from_definition_is_idempotent() -> None:
         """Test extract from definition is idempotent."""
         definition = "( 1.2.840.113556.1.4.221 NAME 'x' )"
 
-        first = u.Ldif.extract_from_definition(definition)
-        second = u.Ldif.extract_from_definition(definition)
-        tm.that(tm.ok(first), eq=tm.ok(second))
+        first = tests.u.Ldif.extract_from_definition(definition)
+        second = tests.u.Ldif.extract_from_definition(definition)
+        tests.tm.that(tests.tm.ok(first), eq=tests.tm.ok(second))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("definition", "pattern", "expected"),
         [
             ("( 1.2.3 NAME 'x' )", "^1\\.2\\.3$", True),
@@ -92,12 +99,12 @@ class TestsFlextLdifUtilitiesOid:
         """Test matches pattern reflects extracted oid."""
         compiled: t.Ldif.RegexPattern = c.Ldif.compile_pattern(pattern)
 
-        result = u.Ldif.matches_pattern(definition, compiled)
+        result = tests.u.Ldif.matches_pattern(definition, compiled)
 
-        tm.that(result, eq=expected)
+        tests.tm.that(result, eq=expected)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "definition",
         ["( NAME 'cn' DESC 'no oid' )", "( NAME 'no oid' )"],
     )
@@ -105,15 +112,17 @@ class TestsFlextLdifUtilitiesOid:
         definition: str,
     ) -> None:
         """Malformed definitions propagate extraction failure instead of no-match."""
-        with u.Tests.raises(ValueError, match="missing an OID"):
-            u.Ldif.matches_pattern(definition, c.Tests.EXACT_OID_1_2_3_RE)
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match="missing an OID"
+        ):
+            tests.u.Ldif.matches_pattern(definition, c.Tests.EXACT_OID_1_2_3_RE)
 
     @staticmethod
     def test_matches_pattern_true_against_exact_oid_constant() -> None:
         """Test matches pattern true against exact oid constant."""
-        result = u.Ldif.matches_pattern(
+        result = tests.u.Ldif.matches_pattern(
             "( 1.2.3 NAME 'cn' )",
             c.Tests.EXACT_OID_1_2_3_RE,
         )
 
-        tm.ok(result)
+        tests.tm.ok(result)

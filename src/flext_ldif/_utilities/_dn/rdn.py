@@ -8,12 +8,17 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from functools import lru_cache
+from typing import TYPE_CHECKING
 
 from ldap3.core.exceptions import LDAPInvalidDnError
 from ldap3.utils.dn import parse_dn
 
-from flext_ldif import p, r, t
-from flext_ldif._utilities._dn import FlextLdifUtilitiesDNEscape
+import flext_ldif
+from flext_ldif import t
+from flext_ldif._utilities import _dn
+
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesDNRdn:
@@ -29,9 +34,11 @@ class FlextLdifUtilitiesDNRdn:
         """
         return FlextLdifUtilitiesDNRdn.parse_rdns(rdn).flat_map(
             lambda rdns: (
-                r[t.MutableStrPairSequence].ok(list(rdns[0]))
+                flext_ldif.r[t.MutableStrPairSequence].ok(list(rdns[0]))
                 if len(rdns) == 1 and rdns[0]
-                else r[t.MutableStrPairSequence].fail("Expected one nonempty RDN")
+                else flext_ldif.r[t.MutableStrPairSequence].fail(
+                    "Expected one nonempty RDN"
+                )
             )
         )
 
@@ -44,11 +51,11 @@ class FlextLdifUtilitiesDNRdn:
 
         """
         try:
-            return r[Sequence[t.StrPairSequence]].ok(
+            return flext_ldif.r[Sequence[t.StrPairSequence]].ok(
                 FlextLdifUtilitiesDNRdn._parsed_rdns(dn)
             )
         except (LDAPInvalidDnError, UnicodeError) as exc:
-            return r[Sequence[t.StrPairSequence]].fail_op("DN parsing", exc)
+            return flext_ldif.r[Sequence[t.StrPairSequence]].fail_op("DN parsing", exc)
 
     @staticmethod
     @lru_cache(maxsize=1 << 17)
@@ -65,7 +72,7 @@ class FlextLdifUtilitiesDNRdn:
         for attribute, value, separator in parse_dn(dn, strip=True):
             rdns[-1].append((
                 attribute.lower(),
-                FlextLdifUtilitiesDNEscape.unesc(value),
+                _dn.FlextLdifUtilitiesDNEscape.unesc(value),
             ))
             if separator == ",":
                 rdns.append([])

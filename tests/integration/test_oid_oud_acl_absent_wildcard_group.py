@@ -11,9 +11,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, ClassVar
+from typing import TYPE_CHECKING
 
-from tests import tm, u
+import tests
+
+if TYPE_CHECKING:
+    from typing import ClassVar
+
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -35,7 +39,7 @@ class TestsFlextLdifOidOudAclAbsentWildcardGroup:
         self, tmp_path: Path
     ) -> None:
         """The migration succeeds and no ACI names the wildcard group."""
-        written = tm.ok(u.Tests.migrate_oid_to_oud(tmp_path, self.INPUT))
+        written = tests.tm.ok(tests.u.Tests.migrate_oid_to_oud(tmp_path, self.INPUT))
 
-        tm.that(written, has="dn: cn=app-server,dc=ctbc")
-        tm.that(written.lower(), lacks="bindaplicacao")
+        tests.tm.that(written, has="dn: cn=app-server,dc=ctbc")
+        tests.tm.that(written.lower(), lacks="bindaplicacao")

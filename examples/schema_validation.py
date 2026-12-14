@@ -12,7 +12,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, MutableMapping, Sequence
 
-from examples import ldif, m, p, r, t, u
+import examples
+from examples import p, t
 
 
 class ExamplesFlextLdifSchemaValidation:
@@ -25,7 +26,7 @@ class ExamplesFlextLdifSchemaValidation:
         attributes: t.MutableAttributeMapping,
     ) -> None:
         """Create an entry and append it to ``entries`` when creation succeeds."""
-        entry_result = m.Ldif.Entry.create(dn=dn, attributes=attributes)
+        entry_result = examples.m.Ldif.Entry.create(dn=dn, attributes=attributes)
         if entry_result.success:
             entries.append(entry_result.unwrap())
 
@@ -136,11 +137,11 @@ class ExamplesFlextLdifSchemaValidation:
             The resulting ``p.Result[t.JsonMapping]``.
 
         """
-        api = ldif()
+        api = examples.ldif()
         test_entries = ExamplesFlextLdifSchemaValidation._generate_test_entries()
         validation_result = api.validate_entries(test_entries)
         if validation_result.failure:
-            return r[t.JsonMapping].fail(
+            return examples.r[t.JsonMapping].fail(
                 f"Schema validation failed: {validation_result.error}",
             )
         validation_report = validation_result.unwrap()
@@ -156,7 +157,9 @@ class ExamplesFlextLdifSchemaValidation:
         analysis["error_analysis"] = ExamplesFlextLdifSchemaValidation._error_analysis(
             validation_report.errors,
         )
-        return r[t.JsonMapping].ok(u.json_mapping_adapter().validate_python(analysis))
+        return examples.r[t.JsonMapping].ok(
+            examples.u.json_mapping_adapter().validate_python(analysis)
+        )
 
 
 # Module-level rebinding of the namespace surface: the lazy package export and

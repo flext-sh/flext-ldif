@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif import c
+import flext_ldif
 
 
 class FlextLdifUtilitiesAttributeValidation:
@@ -22,9 +22,9 @@ class FlextLdifUtilitiesAttributeValidation:
         """
         if not attribute_name:
             return False
-        if len(attribute_name) > c.Ldif.MAX_ATTRIBUTE_NAME_LENGTH:
+        if len(attribute_name) > flext_ldif.c.Ldif.MAX_ATTRIBUTE_NAME_LENGTH:
             return False
-        return c.Ldif.ATTRIBUTE_NAME_RE.match(attribute_name) is not None
+        return flext_ldif.c.Ldif.ATTRIBUTE_NAME_RE.match(attribute_name) is not None
 
 
 __all__: list[str] = ["FlextLdifUtilitiesAttributeValidation"]

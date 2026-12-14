@@ -24,7 +24,7 @@ non-zero exit as the causal evidence.
 ## Establish the command surface
 
 ```bash
-make help
+ai-hub run -- make help
 ```
 
 Use the exact declared root verb. Do not invoke an underlying linter, type checker, test

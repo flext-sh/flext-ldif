@@ -7,11 +7,15 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import Callable, MutableSequence
+from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-from flext_ldif import c, p
-from flext_ldif._utilities._dn import FlextLdifUtilitiesDNParse
+import flext_ldif
+from flext_ldif._utilities import _dn
+
+if TYPE_CHECKING:
+    from flext_ldif import p
 
 
 class FlextLdifUtilitiesDNValidate:
@@ -140,7 +144,10 @@ class FlextLdifUtilitiesDNValidate:
             lambda: (
                 not (
                     dn_str.endswith(",")
-                    and (len(dn_str) < c.Ldif.MIN_DN_LENGTH or dn_str[-2] != "\\")
+                    and (
+                        len(dn_str) < flext_ldif.c.Ldif.MIN_DN_LENGTH
+                        or dn_str[-2] != "\\"
+                    )
                 )
             ),
         ]
@@ -163,14 +170,14 @@ class FlextLdifUtilitiesDNValidate:
             The resulting ``bool``.
 
         """
-        dn_str = FlextLdifUtilitiesDNParse.resolve_dn_value(dn)
+        dn_str = _dn.FlextLdifUtilitiesDNParse.resolve_dn_value(dn)
         if not dn_str:
             return True
         if not FlextLdifUtilitiesDNValidate._validate_basic_format(dn_str):
             return False
         if not FlextLdifUtilitiesDNValidate._validate_dn_structure(dn_str):
             return False
-        components = FlextLdifUtilitiesDNParse.split(dn_str)
+        components = _dn.FlextLdifUtilitiesDNParse.split(dn_str)
         return bool(
             components
             and FlextLdifUtilitiesDNValidate._validate_components(components),

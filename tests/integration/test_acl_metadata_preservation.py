@@ -12,13 +12,21 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from tests import c, ldif, p, t, tm, u
+from typing import TYPE_CHECKING
+
+import flext_infra
+
+import tests
+from tests import c, p
+
+if TYPE_CHECKING:
+    from tests import t
 
 
 class TestsFlextLdifAclMetadataPreservation:
     """Behavioral tests for OID/OUD ACL metadata preservation and round-trips."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def api() -> p.Ldif.LdifClient:
         """Provide a real LDIF client (public facade, no mocked internals).
@@ -27,7 +35,7 @@ class TestsFlextLdifAclMetadataPreservation:
             The resulting ``p.Ldif.LdifClient``.
 
         """
-        return ldif()
+        return tests.ldif()
 
     @staticmethod
     def _extensions(entry: p.Ldif.Entry) -> t.JsonMapping:
@@ -37,7 +45,7 @@ class TestsFlextLdifAclMetadataPreservation:
             The resulting ``t.JsonMapping``.
 
         """
-        metadata = tm.not_none(entry.metadata)
+        metadata = tests.tm.not_none(entry.metadata)
         return metadata.extensions
 
     @staticmethod
@@ -53,44 +61,44 @@ class TestsFlextLdifAclMetadataPreservation:
 
         """
         result = api.parse_ldif(ldif_text, server_type=server_type)
-        tm.ok(result)
+        tests.tm.ok(result)
         response: p.Ldif.ParseResponse = result.unwrap()
         entries = response.entries
-        tm.that(len(entries), eq=1)
+        tests.tm.that(len(entries), eq=1)
         entry: p.Ldif.Entry = entries[0]
         return entry
 
     # -- OID ACL feature preservation ------------------------------------
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("acl_clause", "extension_key", "expected"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "access to entry by * (browse) bindmode=(Simple)",
                 c.Ldif.ACL_BINDMODE,
                 "Simple",
                 id="bindmode",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "access to entry by * (browse) DenyGroupOverride",
                 c.Ldif.ACL_DENY_GROUP_OVERRIDE,
                 True,
                 id="deny-group-override",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "access to entry by * (browse) AppendToAll",
                 c.Ldif.ACL_APPEND_TO_ALL,
                 True,
                 id="append-to-all",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "access to entry by * (browse) "
                 "bindipfilter=(orclipaddress=192.168.1.*)",
                 c.Ldif.ACL_BIND_IP_FILTER,
                 "orclipaddress=192.168.1.*",
                 id="bind-ip-filter",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "access to entry by * (add) "
                 "constraintonaddedobject=(objectclass=person)",
                 c.Ldif.ACL_CONSTRAIN_TO_ADDED_OBJECT,
@@ -115,7 +123,7 @@ class TestsFlextLdifAclMetadataPreservation:
             "cn: test\n"
         )
         entry = self._parse_single(api, ldif_text, c.Tests.OID)
-        tm.that(self._extensions(entry).get(extension_key), eq=expected)
+        tests.tm.that(self._extensions(entry).get(extension_key), eq=expected)
 
     def test_oid_all_features_preserved_together(self, api: p.Ldif.LdifClient) -> None:
         """A single OID ACL carrying every feature preserves them all at once."""
@@ -129,80 +137,80 @@ class TestsFlextLdifAclMetadataPreservation:
             "cn: test\n"
         )
         extensions = self._extensions(self._parse_single(api, ldif_text, c.Tests.OID))
-        tm.that(extensions.get(c.Ldif.ACL_BINDMODE), eq="Simple")
-        tm.that(extensions.get(c.Ldif.ACL_DENY_GROUP_OVERRIDE), eq=True, is_=bool)
-        tm.that(extensions.get(c.Ldif.ACL_APPEND_TO_ALL), eq=True, is_=bool)
-        tm.that(
+        tests.tm.that(extensions.get(c.Ldif.ACL_BINDMODE), eq="Simple")
+        tests.tm.that(extensions.get(c.Ldif.ACL_DENY_GROUP_OVERRIDE), eq=True, is_=bool)
+        tests.tm.that(extensions.get(c.Ldif.ACL_APPEND_TO_ALL), eq=True, is_=bool)
+        tests.tm.that(
             extensions.get(c.Ldif.ACL_BIND_IP_FILTER),
             eq="orclipaddress=192.168.1.*",
         )
-        tm.that(
+        tests.tm.that(
             extensions.get(c.Ldif.ACL_CONSTRAIN_TO_ADDED_OBJECT),
             eq="objectclass=person",
         )
 
     # -- OUD ACI feature preservation ------------------------------------
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("aci", "extension_key", "expected"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="cn")(targattrfilters="add=cn:(cn=admin)")'
                 '(version 3.0; acl "test"; allow (read) userdn="ldap:///self";)',
                 c.Ldif.ACL_TARGETATTR_FILTERS,
                 "add=cn:(cn=admin)",
                 id="targattrfilters",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(targetcontrol="1.3.6.1.4.1.42.2.27.9.5.2")'
                 '(version 3.0; acl "test"; allow (read) userdn="ldap:///self";)',
                 c.Ldif.ACL_TARGET_CONTROL,
                 "1.3.6.1.4.1.42.2.27.9.5.2",
                 id="targetcontrol",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(extop="1.3.6.1.4.1.26027.1.6.1")'
                 '(version 3.0; acl "test"; allow (read) userdn="ldap:///self";)',
                 c.Ldif.ACL_EXTOP,
                 "1.3.6.1.4.1.26027.1.6.1",
                 id="extop",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and ip="192.168.1.0/24";)',
                 c.Ldif.ACL_BIND_IP_FILTER,
                 "192.168.1.0/24",
                 id="bind-ip",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and dns="*.example.com";)',
                 c.Ldif.ACL_BIND_DNS,
                 "*.example.com",
                 id="bind-dns",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and dayofweek="Mon,Tue,Wed";)',
                 c.Ldif.ACL_BIND_DAYOFWEEK,
                 "Mon,Tue,Wed",
                 id="bind-dayofweek",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and timeofday >= "0800";)',
                 c.Ldif.ACL_BIND_TIMEOFDAY,
                 ">=0800",
                 id="bind-timeofday",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and authmethod = "ssl";)',
                 c.Ldif.ACL_AUTHMETHOD,
                 "ssl",
                 id="bind-authmethod",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and ssf >= "128";)',
                 c.Ldif.ACL_SSF,
@@ -226,7 +234,7 @@ class TestsFlextLdifAclMetadataPreservation:
             "cn: test\n"
         )
         entry = self._parse_single(api, ldif_text, c.Tests.OUD)
-        tm.that(self._extensions(entry).get(extension_key), eq=expected)
+        tests.tm.that(self._extensions(entry).get(extension_key), eq=expected)
 
     def test_oud_all_features_preserved_together(self, api: p.Ldif.LdifClient) -> None:
         """A single OUD ACI carrying every feature preserves them all at once."""
@@ -243,18 +251,20 @@ class TestsFlextLdifAclMetadataPreservation:
             "cn: test\n"
         )
         extensions = self._extensions(self._parse_single(api, ldif_text, c.Tests.OUD))
-        tm.that(extensions.get(c.Ldif.ACL_TARGETATTR_FILTERS), eq="add=cn:(cn=admin)")
-        tm.that(
+        tests.tm.that(
+            extensions.get(c.Ldif.ACL_TARGETATTR_FILTERS), eq="add=cn:(cn=admin)"
+        )
+        tests.tm.that(
             extensions.get(c.Ldif.ACL_TARGET_CONTROL),
             eq="1.3.6.1.4.1.42.2.27.9.5.2",
         )
-        tm.that(extensions.get(c.Ldif.ACL_EXTOP), eq="1.3.6.1.4.1.26027.1.6.1")
-        tm.that(extensions.get(c.Ldif.ACL_BIND_IP_FILTER), eq="192.168.1.0/24")
-        tm.that(extensions.get(c.Ldif.ACL_BIND_DNS), eq="*.example.com")
-        tm.that(extensions.get(c.Ldif.ACL_BIND_DAYOFWEEK), eq="Mon,Tue,Wed")
-        tm.not_none(extensions.get(c.Ldif.ACL_BIND_TIMEOFDAY))
-        tm.that(extensions.get(c.Ldif.ACL_AUTHMETHOD), eq="ssl")
-        tm.not_none(extensions.get(c.Ldif.ACL_SSF))
+        tests.tm.that(extensions.get(c.Ldif.ACL_EXTOP), eq="1.3.6.1.4.1.26027.1.6.1")
+        tests.tm.that(extensions.get(c.Ldif.ACL_BIND_IP_FILTER), eq="192.168.1.0/24")
+        tests.tm.that(extensions.get(c.Ldif.ACL_BIND_DNS), eq="*.example.com")
+        tests.tm.that(extensions.get(c.Ldif.ACL_BIND_DAYOFWEEK), eq="Mon,Tue,Wed")
+        tests.tm.not_none(extensions.get(c.Ldif.ACL_BIND_TIMEOFDAY))
+        tests.tm.that(extensions.get(c.Ldif.ACL_AUTHMETHOD), eq="ssl")
+        tests.tm.not_none(extensions.get(c.Ldif.ACL_SSF))
 
     # -- Round-trip preservation (parse -> write -> parse) ----------------
 
@@ -270,13 +280,13 @@ class TestsFlextLdifAclMetadataPreservation:
         entry = self._parse_single(api, original, c.Tests.OID)
 
         write_result = api.write([entry], server_type=c.Tests.OID)
-        tm.ok(write_result)
-        written = tm.not_none(write_result.unwrap().content)
+        tests.tm.ok(write_result)
+        written = tests.tm.not_none(write_result.unwrap().content)
 
         reparsed = self._parse_single(api, written, c.Tests.OID)
         extensions = self._extensions(reparsed)
-        tm.that(extensions.get(c.Ldif.ACL_BINDMODE), eq="Simple")
-        tm.that(extensions.get(c.Ldif.ACL_DENY_GROUP_OVERRIDE), eq=True, is_=bool)
+        tests.tm.that(extensions.get(c.Ldif.ACL_BINDMODE), eq="Simple")
+        tests.tm.that(extensions.get(c.Ldif.ACL_DENY_GROUP_OVERRIDE), eq=True, is_=bool)
 
     def test_oud_aci_survives_round_trip(self, api: p.Ldif.LdifClient) -> None:
         """OUD ACI metadata is identical after a write/re-parse round-trip."""
@@ -291,10 +301,12 @@ class TestsFlextLdifAclMetadataPreservation:
         entry = self._parse_single(api, original, c.Tests.OUD)
 
         write_result = api.write([entry], server_type=c.Tests.OUD)
-        tm.ok(write_result)
-        written = tm.not_none(write_result.unwrap().content)
+        tests.tm.ok(write_result)
+        written = tests.tm.not_none(write_result.unwrap().content)
 
         reparsed = self._parse_single(api, written, c.Tests.OUD)
         extensions = self._extensions(reparsed)
-        tm.that(extensions.get(c.Ldif.ACL_TARGETATTR_FILTERS), eq="add=cn:(cn=admin)")
-        tm.that(extensions.get(c.Ldif.ACL_BIND_IP_FILTER), eq="192.168.1.0/24")
+        tests.tm.that(
+            extensions.get(c.Ldif.ACL_TARGETATTR_FILTERS), eq="add=cn:(cn=admin)"
+        )
+        tests.tm.that(extensions.get(c.Ldif.ACL_BIND_IP_FILTER), eq="192.168.1.0/24")

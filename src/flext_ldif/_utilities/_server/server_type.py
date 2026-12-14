@@ -7,11 +7,16 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import sys
-from typing import TypeIs
+from typing import TYPE_CHECKING
 
 from flext_cli import r
 
-from flext_ldif import c, p, t
+from flext_ldif import c
+
+if TYPE_CHECKING:
+    from typing import TypeIs
+
+    from flext_ldif import p, t
 
 
 class FlextLdifUtilitiesServerServerType:

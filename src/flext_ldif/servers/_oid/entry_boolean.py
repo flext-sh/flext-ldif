@@ -8,11 +8,10 @@ from __future__ import annotations
 
 from collections.abc import MutableMapping, MutableSequence, Sequence
 
-from flext_ldif import c, m, p, t, u
-from flext_ldif.servers._oid import (
-    FlextLdifConstantsServersOid,
-    FlextLdifServersOidEntryMetadata,
-)
+import flext_ldif
+from flext_ldif import p, t, u
+from flext_ldif.servers import _oid
+from flext_ldif.servers._oid import FlextLdifServersOidEntryMetadata
 from flext_ldif.servers._rfc import FlextLdifServersRfcEntry
 
 
@@ -37,7 +36,7 @@ class FlextLdifServersOidEntryBoolean(
                 MutableMapping[str, t.MutableAttributeMapping]]``.
 
         """
-        oid_constants = FlextLdifConstantsServersOid
+        oid_constants = _oid.FlextLdifConstantsServersOid
         boolean_attributes = oid_constants.BOOLEAN_ATTRIBUTES
         boolean_attr_names = {attr.lower() for attr in boolean_attributes}
         converted_attrs_for_util: t.MutableStrSequenceMapping = dict(
@@ -45,7 +44,7 @@ class FlextLdifServersOidEntryBoolean(
         )
         source_format = f"{oid_constants.ZERO_OID}/{oid_constants.ONE_OID}"
         target_format = "TRUE/FALSE"
-        converted_attributes = u.Ldif.convert_boolean_attributes(
+        converted_attributes = flext_ldif.u.Ldif.convert_boolean_attributes(
             converted_attrs_for_util,
             boolean_attr_names,
             source_format=source_format,
@@ -68,7 +67,7 @@ class FlextLdifServersOidEntryBoolean(
                             converted_values,
                         )
                     )
-                    FlextLdifServersOidEntryBoolean._module_logger.debug(
+                    u.debug(
                         "Converted boolean attribute OID→RFC",
                         attribute_name=attr_name,
                     )
@@ -85,15 +84,17 @@ class FlextLdifServersOidEntryBoolean(
             The resulting ``MutableMapping[str, str | MutableSequence[str]]``.
 
         """
-        oid_constants = FlextLdifConstantsServersOid
+        oid_constants = _oid.FlextLdifConstantsServersOid
         return {
-            c.Ldif.CONVERSION_ORIGINAL_VALUE: original_values,
-            c.Ldif.CONVERSION_CONVERTED_VALUE: converted_values,
+            flext_ldif.c.Ldif.CONVERSION_ORIGINAL_VALUE: original_values,
+            flext_ldif.c.Ldif.CONVERSION_CONVERTED_VALUE: converted_values,
             "conversion_type": "boolean_oid_to_rfc",
-            c.Ldif.ORIGINAL_FORMAT: (
+            flext_ldif.c.Ldif.ORIGINAL_FORMAT: (
                 f"{oid_constants.ONE_OID}/{oid_constants.ZERO_OID}"
             ),
-            "converted_format": f"{c.Ldif.TRUE_RFC}/{c.Ldif.FALSE_RFC}",
+            "converted_format": f"{flext_ldif.c.Ldif.TRUE_RFC}/{
+                (flext_ldif.c.Ldif).FALSE_RFC
+            }",
         }
 
     def _convert_boolean_values_to_oid(
@@ -122,9 +123,9 @@ class FlextLdifServersOidEntryBoolean(
 
         """
         if value == "TRUE":
-            return (FlextLdifConstantsServersOid.ONE_OID, True)
+            return (_oid.FlextLdifConstantsServersOid.ONE_OID, True)
         if value == "FALSE":
-            return (FlextLdifConstantsServersOid.ZERO_OID, True)
+            return (_oid.FlextLdifConstantsServersOid.ZERO_OID, True)
         return (value, False)
 
     @staticmethod
@@ -139,7 +140,7 @@ class FlextLdifServersOidEntryBoolean(
             The resulting ``bool``.
 
         """
-        mk = c.Ldif
+        mk = flext_ldif.c.Ldif
         converted_val = conv_data.get(mk.CONVERSION_CONVERTED_VALUE)
         match converted_val:
             case str() as s:
@@ -149,9 +150,11 @@ class FlextLdifServersOidEntryBoolean(
             case _:
                 return False
         rfc_value = converted_val_list[0]
-        oid_value = FlextLdifConstantsServersOid.RFC_TO_OID.get(rfc_value, rfc_value)
+        oid_value = _oid.FlextLdifConstantsServersOid.RFC_TO_OID.get(
+            rfc_value, rfc_value
+        )
         restored_attrs[attr_name] = [oid_value]
-        FlextLdifServersOidEntryBoolean._module_logger.debug(
+        u.debug(
             "Restored OID boolean format from metadata",
             attribute_name=attr_name,
             rfc_value=rfc_value,
@@ -171,7 +174,8 @@ class FlextLdifServersOidEntryBoolean(
             return entry_data
         boolean_conversions = self._parse_metadata_boolean_flags(entry_data)
         boolean_attr_names = {
-            attr.lower() for attr in FlextLdifConstantsServersOid.BOOLEAN_ATTRIBUTES
+            attr.lower()
+            for attr in _oid.FlextLdifConstantsServersOid.BOOLEAN_ATTRIBUTES
         }
         restored_attrs = dict(entry_data.attributes.attributes)
         for attr_name in list(restored_attrs.keys()):
@@ -197,7 +201,7 @@ class FlextLdifServersOidEntryBoolean(
             entry_metadata = entry_data.attributes.metadata
         copied: p.Ldif.Entry = entry_data.model_copy(
             update={
-                "attributes": m.Ldif.Attributes.model_validate({
+                "attributes": flext_ldif.m.Ldif.Attributes.model_validate({
                     "attributes": restored_attrs,
                     "attribute_metadata": entry_data.attributes.attribute_metadata
                     if entry_data.attributes

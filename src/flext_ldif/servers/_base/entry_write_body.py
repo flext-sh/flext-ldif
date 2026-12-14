@@ -6,10 +6,15 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence
 from typing import TYPE_CHECKING
 
-from flext_ldif import c, p, r, u
+import flext_ldif
+
+if TYPE_CHECKING:
+    from collections.abc import MutableSequence
+
+    from flext_ldif import p
+
 
 if TYPE_CHECKING:
     from flext_ldif.servers._base import (
@@ -43,13 +48,13 @@ class FlextLdifServersEntryWriteBodyEmitter:
             for change_operation in entry.change_operations:
                 self._emit_change_operation(output_lines, change_operation)
             output_lines.append("")
-            return r[str].ok("\n".join(output_lines))
+            return flext_ldif.r[str].ok("\n".join(output_lines))
         record_head_length = len(output_lines)
         self._emit_modify_attribute_operations(output_lines)
         if len(output_lines) == record_head_length:
-            return r[str].ok("")
+            return flext_ldif.r[str].ok("")
         output_lines.append("")
-        return r[str].ok("\n".join(output_lines))
+        return flext_ldif.r[str].ok("\n".join(output_lines))
 
     def _emit_change_operation(
         self,
@@ -87,27 +92,27 @@ class FlextLdifServersEntryWriteBodyEmitter:
         entry = self._entry
         if entry.newrdn:
             output_lines.extend(
-                u.Ldif.fold_line(
+                flext_ldif.u.Ldif.fold_line(
                     f"newrdn: {entry.newrdn}",
                     width=self._lines.effective_line_width,
                 ),
             )
         if entry.deleteoldrdn is not None:
             delete_old = (
-                c.ParserBooleanToken.ONE
+                flext_ldif.c.ParserBooleanToken.ONE
                 if entry.deleteoldrdn
-                else c.ParserBooleanToken.ZERO
+                else flext_ldif.c.ParserBooleanToken.ZERO
             )
             output_lines.append(f"deleteoldrdn: {delete_old}")
         if entry.newsuperior:
             output_lines.extend(
-                u.Ldif.fold_line(
+                flext_ldif.u.Ldif.fold_line(
                     f"newsuperior: {entry.newsuperior}",
                     width=self._lines.effective_line_width,
                 ),
             )
         output_lines.append("")
-        return r[str].ok("\n".join(output_lines))
+        return flext_ldif.r[str].ok("\n".join(output_lines))
 
     def emit_add_entry(
         self,
@@ -134,7 +139,7 @@ class FlextLdifServersEntryWriteBodyEmitter:
                     attributes[attr_name],
                 )
         output_lines.append("")
-        return r[str].ok("\n".join(output_lines))
+        return flext_ldif.r[str].ok("\n".join(output_lines))
 
     def emit_changetype_body(
         self,
@@ -149,23 +154,23 @@ class FlextLdifServersEntryWriteBodyEmitter:
         """
         effective_changetype = entry_data.changetype or self._options.ldif_changetype
         if effective_changetype in {
-            c.Ldif.ChangeType.ADD,
-            c.Ldif.ChangeType.DELETE,
-            c.Ldif.ChangeType.MODIFY,
-            c.Ldif.ChangeType.MODDN,
-            c.Ldif.ChangeType.MODRDN,
+            flext_ldif.c.Ldif.ChangeType.ADD,
+            flext_ldif.c.Ldif.ChangeType.DELETE,
+            flext_ldif.c.Ldif.ChangeType.MODIFY,
+            flext_ldif.c.Ldif.ChangeType.MODDN,
+            flext_ldif.c.Ldif.ChangeType.MODRDN,
         }:
             output_lines.append(f"changetype: {effective_changetype}")
-        if effective_changetype == c.Ldif.ChangeType.MODIFY:
+        if effective_changetype == flext_ldif.c.Ldif.ChangeType.MODIFY:
             return self.emit_modify_entry(output_lines)
         if effective_changetype in {
-            c.Ldif.ChangeType.MODDN,
-            c.Ldif.ChangeType.MODRDN,
+            flext_ldif.c.Ldif.ChangeType.MODDN,
+            flext_ldif.c.Ldif.ChangeType.MODRDN,
         }:
             return self.emit_modifydn_entry(output_lines)
-        if effective_changetype == c.Ldif.ChangeType.DELETE:
+        if effective_changetype == flext_ldif.c.Ldif.ChangeType.DELETE:
             output_lines.append("")
-            return r[str].ok("\n".join(output_lines))
+            return flext_ldif.r[str].ok("\n".join(output_lines))
         return self.emit_add_entry(output_lines)
 
     def _emit_modify_attribute_operations(

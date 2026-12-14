@@ -7,19 +7,16 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import MutableMapping, MutableSequence
-from typing import ClassVar, override
+from typing import override
 
-from flext_ldif import c, m, p, r, t, u
-from flext_ldif.servers._oud import (
-    FlextLdifConstantsServersOud,
-    FlextLdifServersOudAclWrite,
-)
+import flext_ldif
+from flext_ldif import c, p, t
+from flext_ldif.servers import _oud
+from flext_ldif.servers._oud import FlextLdifServersOudAclWrite
 
 
 class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
     """Oracle OUD ACL Implementation (RFC 4876 ACI Format)."""
-
-    _module_logger: ClassVar[p.Logger] = u.fetch_logger(__name__)
 
     @override
     def can_handle(self, acl_line: str | p.Ldif.Acl) -> bool:
@@ -40,7 +37,7 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
 
         """
         return line.lower().startswith(
-            FlextLdifConstantsServersOud.ACL_ACI_PREFIX.lower(),
+            _oud.FlextLdifConstantsServersOud.ACL_ACI_PREFIX.lower(),
         )
 
     @staticmethod
@@ -52,7 +49,7 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
 
         """
         return line.lower().startswith(
-            FlextLdifConstantsServersOud.ACL_DS_CFG_PREFIX.lower(),
+            _oud.FlextLdifConstantsServersOud.ACL_DS_CFG_PREFIX.lower(),
         )
 
     @override
@@ -66,16 +63,16 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
 
         """
         if not isinstance(acl_line, str):
-            acl_model = m.Ldif.Acl.model_validate(acl_line)
+            acl_model = flext_ldif.m.Ldif.Acl.model_validate(acl_line)
             if acl_model.metadata and acl_model.metadata.server_type:
                 metadata_server_type = str(acl_model.metadata.server_type)
                 current_server_type: str = self._get_server_type()
                 return metadata_server_type == current_server_type
             return bool(
                 acl_model.name
-                and u.Ldif.normalize_attribute_name(acl_model.name)
-                == u.Ldif.normalize_attribute_name(
-                    FlextLdifConstantsServersOud.ACL_ATTRIBUTE_NAME,
+                and flext_ldif.u.Ldif.normalize_attribute_name(acl_model.name)
+                == flext_ldif.u.Ldif.normalize_attribute_name(
+                    _oud.FlextLdifConstantsServersOud.ACL_ATTRIBUTE_NAME,
                 ),
             )
         normalized = acl_line.strip()
@@ -83,10 +80,10 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
             return False
         normalized_lower = normalized.lower()
         oud_prefixes = [
-            FlextLdifConstantsServersOud.ACL_ACI_PREFIX,
-            FlextLdifConstantsServersOud.ACL_TARGETATTR_PREFIX,
-            FlextLdifConstantsServersOud.ACL_TARGETSCOPE_PREFIX,
-            FlextLdifConstantsServersOud.ACL_DEFAULT_VERSION,
+            _oud.FlextLdifConstantsServersOud.ACL_ACI_PREFIX,
+            _oud.FlextLdifConstantsServersOud.ACL_TARGETATTR_PREFIX,
+            _oud.FlextLdifConstantsServersOud.ACL_TARGETSCOPE_PREFIX,
+            _oud.FlextLdifConstantsServersOud.ACL_DEFAULT_VERSION,
         ]
         starts_like_oud = (
             any(normalized.startswith(prefix) for prefix in oud_prefixes)
@@ -107,7 +104,7 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
         """
         return [
             *c.Ldif.RFC_ACL_ATTRIBUTES,
-            *FlextLdifConstantsServersOud.OUD_ACL_ATTRIBUTES,
+            *_oud.FlextLdifConstantsServersOud.OUD_ACL_ATTRIBUTES,
         ]
 
     def _finalize_aci(
@@ -130,8 +127,8 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
             The resulting ``p.Result[p.Ldif.Acl]``.
 
         """
-        settings = u.resolve_parser_config()
-        result: p.Result[p.Ldif.Acl] = u.Ldif.parse_aci(acl_line, settings)
+        settings = flext_ldif.u.resolve_parser_config()
+        result: p.Result[p.Ldif.Acl] = flext_ldif.u.Ldif.parse_aci(acl_line, settings)
         if not result.success:
             return result
         acl = result.value
@@ -139,18 +136,18 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
         extensions: t.MutableJsonMapping = {}
         if acl.metadata and acl.metadata.extensions:
             extensions.update(acl.metadata.extensions)
-        timeofday_match = FlextLdifConstantsServersOud.ACL_TIMEOFDAY_RE.search(
+        timeofday_match = _oud.FlextLdifConstantsServersOud.ACL_TIMEOFDAY_RE.search(
             aci_content,
         )
         if timeofday_match:
             extensions[c.Ldif.ACL_BIND_TIMEOFDAY] = (
                 f"{timeofday_match.group(1)}{timeofday_match.group(2)}"
             )
-        ssf_match = FlextLdifConstantsServersOud.ACL_SSF_RE.search(aci_content)
+        ssf_match = _oud.FlextLdifConstantsServersOud.ACL_SSF_RE.search(aci_content)
         if ssf_match:
             extensions[c.Ldif.ACL_SSF] = f"{ssf_match.group(1)}{ssf_match.group(2)}"
         server_type_value = settings.server_type if settings else "oud"
-        new_metadata = u.Ldif.server_metadata_for(
+        new_metadata = flext_ldif.u.Ldif.server_metadata_for(
             server_type_value,
             extensions=extensions,
         )
@@ -159,7 +156,7 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
         }
         acl_updated = acl.model_copy(update=update_dict)
         acl_result: p.Ldif.Acl = acl_updated
-        return r[p.Ldif.Acl].ok(acl_result)
+        return flext_ldif.r[p.Ldif.Acl].ok(acl_result)
 
     @override
     def _parse_acl(self, acl_line: str) -> p.Result[p.Ldif.Acl]:
@@ -175,13 +172,13 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
         # attribute-value body is wrapped before parsing instead of falling
         # through to the ds-privilege-name fallback.
         if normalized.startswith("(") and (
-            FlextLdifConstantsServersOud.ACL_ALLOW_PREFIX in normalized
-            or FlextLdifConstantsServersOud.ACL_DEFAULT_VERSION in normalized
+            _oud.FlextLdifConstantsServersOud.ACL_ALLOW_PREFIX in normalized
+            or _oud.FlextLdifConstantsServersOud.ACL_DEFAULT_VERSION in normalized
         ):
             return self._parse_aci_format(
-                f"{FlextLdifConstantsServersOud.ACL_ACI_PREFIX} {normalized}",
+                f"{_oud.FlextLdifConstantsServersOud.ACL_ACI_PREFIX} {normalized}",
             )
-        if normalized.startswith(FlextLdifConstantsServersOud.ACL_ACI_PREFIX):
+        if normalized.startswith(_oud.FlextLdifConstantsServersOud.ACL_ACI_PREFIX):
             return self._parse_aci_format(acl_line)
         rfc_result = super()._parse_acl(acl_line)
         if rfc_result.success:
@@ -200,7 +197,7 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
         """
         try:
             server_type_oud: c.Ldif.ServerTypes = c.Ldif.ServerTypes.OUD
-            acl_model = m.Ldif.Acl(
+            acl_model = flext_ldif.m.Ldif.Acl(
                 name=privilege_name,
                 target=None,
                 subject=None,
@@ -209,24 +206,24 @@ class FlextLdifServersOudAcl(FlextLdifServersOudAclWrite):
                 raw_line=privilege_name,
                 raw_acl=privilege_name,
                 validation_violations=[],
-                metadata=m.Ldif.ServerMetadata(
+                metadata=flext_ldif.m.Ldif.ServerMetadata(
                     server_type=c.Ldif.ServerTypes.OUD,
                     extensions={
-                        FlextLdifConstantsServersOud.DS_PRIVILEGE_NAME_KEY: (
+                        _oud.FlextLdifConstantsServersOud.DS_PRIVILEGE_NAME_KEY: (
                             privilege_name
                         ),
-                        FlextLdifConstantsServersOud.FORMAT_TYPE_KEY: (
-                            FlextLdifConstantsServersOud.FORMAT_TYPE_DS_PRIVILEGE
+                        _oud.FlextLdifConstantsServersOud.FORMAT_TYPE_KEY: (
+                            _oud.FlextLdifConstantsServersOud.FORMAT_TYPE_DS_PRIVILEGE
                         ),
                     },
                 ),
             )
-            return r[p.Ldif.Acl].ok(acl_model)
+            return flext_ldif.r[p.Ldif.Acl].ok(acl_model)
         except c.Ldif.EXC_LDIF_PARSE as e:
-            FlextLdifServersOudAcl._module_logger.exception(
+            flext_ldif.u.fetch_logger(__name__).exception(
                 "Failed to parse OUD ds-privilege-name",
             )
-            return r[p.Ldif.Acl].fail(
+            return flext_ldif.r[p.Ldif.Acl].fail(
                 f"Failed to parse OUD ds-privilege-name: {e}",
                 exception=e,
             )

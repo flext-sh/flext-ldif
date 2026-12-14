@@ -6,10 +6,10 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableMapping, MutableSequence
-from typing import ClassVar, override
+from typing import TYPE_CHECKING, ClassVar, override
 
-from flext_ldif import c, m, p, r, t
+import flext_ldif
+from flext_ldif import m, p, t
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._base import FlextLdifServersDialectSchema
 from flext_ldif.servers._rfc import (
@@ -17,6 +17,9 @@ from flext_ldif.servers._rfc import (
     FlextLdifServersRfcAcl,
     FlextLdifServersRfcEntry,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import MutableMapping, MutableSequence
 
 
 class FlextLdifServersApache(FlextLdifServersRfc):
@@ -132,9 +135,9 @@ class FlextLdifServersApache(FlextLdifServersRfc):
             if parent_result.success:
                 acl_str = parent_result.value
                 if acl_str and (not acl_str.strip().startswith(("aci:", "ads-aci:"))):
-                    return r[str].ok(f"aci: {acl_str}")
-                return r[str].from_result(parent_result)
-            return r[str].from_result(parent_result)
+                    return flext_ldif.r[str].ok(f"aci: {acl_str}")
+                return flext_ldif.r[str].from_result(parent_result)
+            return flext_ldif.r[str].from_result(parent_result)
 
     class Entry(FlextLdifServersRfcEntry):
         """Entry servers for Apache Directory Server."""
@@ -171,12 +174,12 @@ class FlextLdifServersApache(FlextLdifServersRfc):
             }
             base_result = super().parse_entry(entry_dn, str_attrs)
             if base_result.failure:
-                return r[p.Ldif.Entry].from_result(base_result)
+                return flext_ldif.r[p.Ldif.Entry].from_result(base_result)
             entry = base_result.value
             try:
                 return self._mark_apache_entry(entry)
-            except c.EXC_BASIC_TYPE as exc:
-                return r[p.Ldif.Entry].fail_op(
+            except flext_ldif.c.EXC_BASIC_TYPE as exc:
+                return flext_ldif.r[p.Ldif.Entry].fail_op(
                     "Apache Directory Server entry parsing",
                     exc,
                 )
@@ -189,18 +192,18 @@ class FlextLdifServersApache(FlextLdifServersRfc):
 
             """
             if not entry.dn:
-                return r[p.Ldif.Entry].ok(entry)
+                return flext_ldif.r[p.Ldif.Entry].ok(entry)
             metadata = entry.metadata or m.Ldif.ServerMetadata(
                 server_type=self._get_server_type(),
             )
             dn_lower = entry.dn.value.lower()
             if not metadata.extensions:
                 metadata.extensions = {}
-            metadata.extensions[c.Ldif.ServerMetadataKeys.IS_CONFIG_ENTRY] = (
-                FlextLdifServersApache.Constants.DN_CONFIG_ENTRY_MARKER in dn_lower
-            )
+            metadata.extensions[
+                flext_ldif.c.Ldif.ServerMetadataKeys.IS_CONFIG_ENTRY
+            ] = FlextLdifServersApache.Constants.DN_CONFIG_ENTRY_MARKER in dn_lower
             processed_entry = entry.model_copy(update={"metadata": metadata})
-            return r[p.Ldif.Entry].ok(processed_entry)
+            return flext_ldif.r[p.Ldif.Entry].ok(processed_entry)
 
     # The ApacheDS dialect schema settings are owned by ``Constants`` and bound
     # here in the owner class body: a nested class body cannot reference the

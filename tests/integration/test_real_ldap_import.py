@@ -23,7 +23,10 @@ import base64
 from collections.abc import MutableMapping
 from typing import TYPE_CHECKING
 
-from tests import c, ldif, tm, u
+import flext_infra
+
+import tests
+from tests import c, u
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -32,7 +35,7 @@ if TYPE_CHECKING:
 from tests import p
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def flext_api() -> p.Ldif.LdifClient:
     """Public LDIF client under test.
 
@@ -40,11 +43,11 @@ def flext_api() -> p.Ldif.LdifClient:
         The resulting ``p.Ldif.LdifClient``.
 
     """
-    return ldif()
+    return tests.ldif()
 
 
-@c.Tests.MARK.docker
-@c.Tests.MARK.integration
+@flext_infra.FlextInfraTestRunner.nodes.mark.docker
+@flext_infra.FlextInfraTestRunner.nodes.mark.integration
 class TestsFlextLdifRealLdapImport:
     """Behavioral contract of parsing LDIF and importing it into live LDAP."""
 
@@ -56,7 +59,7 @@ class TestsFlextLdifRealLdapImport:
             The resulting ``str``.
 
         """
-        return tm.not_none(entry.dn).value
+        return tests.tm.not_none(entry.dn).value
 
     @staticmethod
     def _object_classes(entry: p.Ldif.Entry) -> list[str]:
@@ -76,7 +79,7 @@ class TestsFlextLdifRealLdapImport:
             The resulting ``MutableMapping[str, list[str]]``.
 
         """
-        attributes = tm.not_none(entry.attributes)
+        attributes = tests.tm.not_none(entry.attributes)
         return {name: list(values) for name, values in attributes.items()}
 
     @classmethod
@@ -115,11 +118,11 @@ class TestsFlextLdifRealLdapImport:
         )
         if not found:
             msg = f"expected imported entry to be searchable at {dn}"
-            tm.reject(msg)
+            tests.tm.reject(msg)
         ldap_entry: p.Ldif.Ldap3Entry = ldap_connection.entries[0]
         return ldap_entry
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("attribute", "expected"),
         [
             ("cn", None),  # cn equals the generated unique username
@@ -149,13 +152,13 @@ class TestsFlextLdifRealLdapImport:
         parse_result = flext_api.parse_ldif(ldif_content)
 
         response = parse_result.unwrap()
-        tm.that(len(response.entries), eq=1)
+        tests.tm.that(len(response.entries), eq=1)
         entry = response.entries[0]
-        tm.that(self._dn(entry), eq=f"cn={username},{clean_test_ou}")
-        tm.that(self._object_classes(entry), eq=["person", "inetOrgPerson"])
-        tm.that(u.Ldif.has_attribute(entry, attribute))
+        tests.tm.that(self._dn(entry), eq=f"cn={username},{clean_test_ou}")
+        tests.tm.that(self._object_classes(entry), eq=["person", "inetOrgPerson"])
+        tests.tm.that(u.Ldif.has_attribute(entry, attribute))
         values = u.Ldif.resolve_attribute_values(entry, attribute)
-        tm.that(values, eq=[expected if expected is not None else username])
+        tests.tm.that(values, eq=[expected if expected is not None else username])
 
     def test_import_single_entry_roundtrips_to_ldap(
         self,
@@ -184,8 +187,8 @@ class TestsFlextLdifRealLdapImport:
         )
 
         imported = self._read_back(ldap_connection, dn)
-        tm.that(imported["cn"].value, eq=username)
-        tm.that(imported["mail"].value, eq="import@example.com")
+        tests.tm.that(imported["cn"].value, eq=username)
+        tests.tm.that(imported["mail"].value, eq="import@example.com")
 
     def test_import_preserves_binary_attribute(
         self,
@@ -209,8 +212,8 @@ class TestsFlextLdifRealLdapImport:
 
         entry = flext_api.parse_ldif(ldif_content).unwrap().entries[0]
         # Parse contract: the base64 payload is decoded and exposed as a value.
-        tm.that(u.Ldif.has_attribute(entry, "jpegPhoto"))
-        tm.that(
+        tests.tm.that(u.Ldif.has_attribute(entry, "jpegPhoto"))
+        tests.tm.that(
             u.Ldif.resolve_attribute_values(entry, "jpegPhoto"),
             eq=[binary_data.decode("ascii")],
         )
@@ -224,7 +227,7 @@ class TestsFlextLdifRealLdapImport:
         ldap_connection.add(dn, self._object_classes(entry), attributes=attributes)
 
         imported = self._read_back(ldap_connection, dn)
-        tm.that(imported["jpegPhoto"].value, eq=binary_data)
+        tests.tm.that(imported["jpegPhoto"].value, eq=binary_data)
 
     def test_import_from_file_matches_string_parse(
         self,
@@ -251,8 +254,8 @@ class TestsFlextLdifRealLdapImport:
         text_entry = flext_api.parse_ldif(ldif_content).unwrap().entries[0]
         # File and string parsing expose the same public state.
         file_dn = self._dn(file_entry)
-        tm.that(file_dn, eq=self._dn(text_entry))
-        tm.that(self._all_attrs(file_entry), eq=self._all_attrs(text_entry))
+        tests.tm.that(file_dn, eq=self._dn(text_entry))
+        tests.tm.that(self._all_attrs(file_entry), eq=self._all_attrs(text_entry))
 
         ldap_connection.add(
             file_dn,
@@ -261,5 +264,5 @@ class TestsFlextLdifRealLdapImport:
         )
 
         imported = self._read_back(ldap_connection, file_dn)
-        tm.that(imported["cn"].value, eq=username)
-        tm.that(imported["mail"].value, eq="import@example.com")
+        tests.tm.that(imported["cn"].value, eq=username)
+        tests.tm.that(imported["mail"].value, eq="import@example.com")

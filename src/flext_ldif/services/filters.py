@@ -8,7 +8,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping, MutableSequence, Sequence
 
-from flext_ldif import c, m, p, r, s, t, u
+import flext_ldif
+from flext_ldif import c, p, s, t
 
 
 class FlextLdifFilters(s[p.Ldif.Response]):
@@ -119,7 +120,7 @@ class FlextLdifFilters(s[p.Ldif.Response]):
         try:
             allowed_oid_map = cls._extract_allowed_oids(allowed_oids)
             if not any(allowed_oid_map.values()):
-                return r[MutableSequence[p.Ldif.Entry]].ok(entries)
+                return flext_ldif.r[MutableSequence[p.Ldif.Entry]].ok(entries)
             filtered: MutableSequence[p.Ldif.Entry] = [
                 entry
                 for entry in entries
@@ -130,12 +131,14 @@ class FlextLdifFilters(s[p.Ldif.Response]):
                 total_entries=len(entries),
                 filtered_count=len(filtered),
             )
-            return r[MutableSequence[p.Ldif.Entry]].ok(filtered)
+            return flext_ldif.r[MutableSequence[p.Ldif.Entry]].ok(filtered)
         except c.Ldif.EXC_LDIF_PARSE as e:
             logger.exception(
                 "Failed to filter schema entries by OIDs",
             )
-            return r[MutableSequence[p.Ldif.Entry]].fail_op("Schema OID filter", e)
+            return flext_ldif.r[MutableSequence[p.Ldif.Entry]].fail_op(
+                "Schema OID filter", e
+            )
 
     @classmethod
     def filter_entry_attributes(
@@ -154,7 +157,7 @@ class FlextLdifFilters(s[p.Ldif.Response]):
             The resulting ``m.Ldif.Entry``.
 
         """
-        filtered_entry: p.Ldif.Entry = u.Ldif.as_entry(entry)
+        filtered_entry: p.Ldif.Entry = flext_ldif.u.Ldif.as_entry(entry)
         if entry.attributes and forbidden_attrs:
             attrs_dict = entry.attributes.attributes
             separator = c.Ldif.ATTRIBUTE_OPTION_SEPARATOR
@@ -172,7 +175,7 @@ class FlextLdifFilters(s[p.Ldif.Response]):
                 }
                 filtered_entry = filtered_entry.model_copy(
                     update={
-                        "attributes": m.Ldif.Attributes.model_validate({
+                        "attributes": flext_ldif.m.Ldif.Attributes.model_validate({
                             "attributes": filtered_attrs,
                         }),
                     },
@@ -199,7 +202,7 @@ class FlextLdifFilters(s[p.Ldif.Response]):
                     updated.pop(oc_key, None)
                 filtered_entry = filtered_entry.model_copy(
                     update={
-                        "attributes": m.Ldif.Attributes.model_validate({
+                        "attributes": flext_ldif.m.Ldif.Attributes.model_validate({
                             "attributes": updated,
                         }),
                     },
@@ -259,7 +262,7 @@ class FlextLdifFilters(s[p.Ldif.Response]):
             changed = True
             if values:
                 operations.append(
-                    m.Ldif.ChangeOperation.model_validate({
+                    flext_ldif.m.Ldif.ChangeOperation.model_validate({
                         "operation": operation.operation,
                         "attribute": operation.attribute,
                         "values": values,
@@ -270,7 +273,7 @@ class FlextLdifFilters(s[p.Ldif.Response]):
         return entry.model_copy(
             update={
                 "attributes": (
-                    m.Ldif.Attributes(
+                    flext_ldif.m.Ldif.Attributes(
                         attributes=updated_attrs,
                         attribute_metadata=entry.attributes.attribute_metadata,
                         metadata=entry.attributes.metadata,

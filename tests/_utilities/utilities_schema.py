@@ -12,8 +12,10 @@ from __future__ import annotations
 from collections.abc import Callable, Mapping, Sequence
 from typing import TYPE_CHECKING, Annotated, ClassVar, Final, cast
 
-from flext_ldif import FlextLdif, FlextLdifModels
-from tests import c, m, p, t, tm
+import flext_ldif
+import tests
+from flext_ldif import FlextLdifModels
+from tests import m, p, t
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -101,11 +103,11 @@ def assert_field_eq(
         expected_items = cast("list[object]", expected)
         if list(actual) != expected_items:
             msg = f"Expected {label} {expected}, got {actual}"
-            tm.reject(msg)
+            tests.tm.reject(msg)
         return
     if actual != expected:
         msg = f"Expected {label} '{expected}', got {actual}"
-        tm.reject(msg)
+        tests.tm.reject(msg)
 
 
 def assert_must_contain(serialized: str, must_contain: Sequence[str]) -> None:
@@ -119,7 +121,7 @@ def assert_must_contain(serialized: str, must_contain: Sequence[str]) -> None:
     for fragment in must_contain:
         if fragment not in serialized:
             msg = f"'{fragment}' not found in output: {serialized[:200]}..."
-            tm.reject(msg)
+            tests.tm.reject(msg)
 
 
 class TestsSchemaAclAssertionsMixin:
@@ -136,9 +138,9 @@ class TestsSchemaAclAssertionsMixin:
         return any(
             kind in schema_def
             for kind in (
-                c.Tests.SCHEMA_STRUCTURAL,
-                c.Tests.SCHEMA_AUXILIARY,
-                c.Tests.SCHEMA_ABSTRACT,
+                tests.c.Tests.SCHEMA_STRUCTURAL,
+                tests.c.Tests.SCHEMA_AUXILIARY,
+                tests.c.Tests.SCHEMA_ABSTRACT,
             )
         )
 
@@ -159,12 +161,12 @@ class TestsSchemaAclAssertionsMixin:
         """
         is_objectclass = TestsSchemaAclAssertionsMixin._schema_definition_is_objectclass
         if is_objectclass(schema_def):
-            value_raw = tm.ok(server.parse_objectclass(schema_def))
+            value_raw = tests.tm.ok(server.parse_objectclass(schema_def))
             value: p.Ldif.SchemaAttribute | p.Ldif.SchemaObjectClass = (
                 m.Ldif.SchemaObjectClass.model_validate(value_raw)
             )
             return value
-        attribute_raw = tm.ok(server.parse_attribute(schema_def))
+        attribute_raw = tests.tm.ok(server.parse_attribute(schema_def))
         attribute: p.Ldif.SchemaAttribute = m.Ldif.SchemaAttribute.model_validate(
             attribute_raw,
         )
@@ -278,7 +280,7 @@ class TestsSchemaAclAssertionsMixin:
         method_name = PARSE_DISPATCH.get(parse_method)
         if method_name is None or not callable(getattr(server, method_name, None)):
             msg = f"{parse_method} is not supported by this server"
-            tm.reject(msg)
+            tests.tm.reject(msg)
         method: Callable[
             [str],
             p.Result[p.Ldif.SchemaAttribute | p.Ldif.SchemaObjectClass | p.Ldif.Acl],
@@ -287,11 +289,11 @@ class TestsSchemaAclAssertionsMixin:
         if should_succeed is False:
             if result.success:
                 msg_0 = "Expected failure but parse succeeded"
-                tm.reject(msg_0)
+                tests.tm.reject(msg_0)
             return None
         if result.failure:
             msg_0 = f"Expected success but parse failed: {result.error}"
-            tm.reject(
+            tests.tm.reject(
                 msg_0,
             )
         value = result.value
@@ -316,13 +318,14 @@ class TestsSchemaAclAssertionsMixin:
         output_dir.mkdir()
         (input_dir / "acl.ldif").write_text(content, encoding="utf-8")
         return (
-            FlextLdif()
+            flext_ldif
+            .FlextLdif()
             .migration_pipeline(
                 input_dir=input_dir,
                 output_dir=output_dir,
                 settings=m.Ldif.TransformConfig.servers(
-                    source_server=c.Tests.OID,
-                    target_server=c.Tests.OUD,
+                    source_server=tests.c.Tests.OID,
+                    target_server=tests.c.Tests.OUD,
                     base_dn="dc=ctbc",
                 ),
                 options=m.Ldif.MigrateOptions(output_filename="acls.ldif"),
@@ -374,18 +377,18 @@ class TestsSchemaAclAssertionsMixin:
         result = server.parse_server(content)
         if should_succeed is False:
             if result.success:
-                tm.reject(
+                tests.tm.reject(
                     message or "Expected failure but parse succeeded",
                 )
             return None
         if result.failure:
-            tm.reject(
+            tests.tm.reject(
                 message or f"Expected success but parse failed: {result.error}",
             )
         value: p.Ldif.Acl = result.unwrap()
         if expected_type is not None and not isinstance(value, expected_type):
             msg = f"Expected {expected_type.__name__}, got {type(value).__name__}"
-            tm.reject(msg)
+            tests.tm.reject(msg)
         return value
 
     @staticmethod
@@ -432,7 +435,7 @@ class TestsSchemaAclAssertionsMixin:
         entry = dispatch.get(write_method)
         if entry is None:
             msg = f"{write_method} is not supported by this server"
-            tm.reject(msg)
+            tests.tm.reject(msg)
         # Why: widen from the dict's per-key literal tuple type so the
         # isinstance guards below stay a real runtime check (write_method
         # is caller-supplied and can mismatch server/data at runtime)
@@ -453,7 +456,7 @@ class TestsSchemaAclAssertionsMixin:
         )
         result = method(data)
         if result.failure:
-            tm.reject(message or f"Write failed: {result.error}")
+            tests.tm.reject(message or f"Write failed: {result.error}")
         serialized: str = result.unwrap()
         if must_contain is not None:
             assert_must_contain(serialized, must_contain)
@@ -480,7 +483,7 @@ class TestsSchemaAclAssertionsMixin:
         """
         result = server.write(data)
         if result.failure:
-            tm.reject(message or f"Write failed: {result.error}")
+            tests.tm.reject(message or f"Write failed: {result.error}")
         serialized: str = result.unwrap()
         if must_contain is not None:
             assert_must_contain(serialized, must_contain)

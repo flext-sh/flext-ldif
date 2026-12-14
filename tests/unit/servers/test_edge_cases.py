@@ -11,7 +11,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from tests import c, ldif, tm, u
+import flext_infra
+
+import tests
+from tests import c
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -19,7 +22,7 @@ if TYPE_CHECKING:
 from tests import p
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def ldif_api() -> p.Ldif.LdifClient:
     """Provide a ldif API instance for the test function.
 
@@ -27,14 +30,14 @@ def ldif_api() -> p.Ldif.LdifClient:
         The resulting ``p.Ldif.LdifClient``.
 
     """
-    return ldif()
+    return tests.ldif()
 
 
 class TestsFlextLdifEdgeCases:
     """Test edge cases with real fixture files."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         (
             "ldif_content",
             "expected_entry_count",
@@ -53,22 +56,22 @@ class TestsFlextLdifEdgeCases:
         expect_non_ascii: bool,
     ) -> None:
         """Test inline edge-case parsing rules using centralized datasets."""
-        entries = tm.ok(
+        entries = tests.tm.ok(
             ldif_api.parse_ldif(ldif_content, server_type=c.Tests.RFC),
         ).entries
-        tm.that(len(entries), gte=expected_entry_count)
+        tests.tm.that(len(entries), gte=expected_entry_count)
         max_depth = 0
         has_non_ascii = False
         for entry in entries:
-            tm.that(entry.dn, none=False)
+            tests.tm.that(entry.dn, none=False)
             if entry.dn is not None:
                 depth = entry.dn.value.count(",") + 1
                 max_depth = max(max_depth, depth)
                 if c.Tests.EDGE_CASE_NON_ASCII_REGEX.search(entry.dn.value):
                     has_non_ascii = True
         if expected_min_depth > 0:
-            tm.that(max_depth, gte=expected_min_depth)
-        tm.that(has_non_ascii, eq=expect_non_ascii)
+            tests.tm.that(max_depth, gte=expected_min_depth)
+        tests.tm.that(has_non_ascii, eq=expect_non_ascii)
 
     @staticmethod
     def test_large_multivalue(ldif_api: p.Ldif.LdifClient) -> None:
@@ -76,20 +79,20 @@ class TestsFlextLdifEdgeCases:
         fixture_path = (
             c.Tests.FIXTURES_DIR / c.Tests.EDGE_CASE_LARGE_MULTIVALUE_FIXTURE_RELATIVE
         )
-        entries = tm.ok(
+        entries = tests.tm.ok(
             ldif_api.parse_ldif(fixture_path, server_type=c.Tests.RFC),
         ).entries
-        tm.that(len(entries), gt=0)
+        tests.tm.that(len(entries), gt=0)
         max_values = 0
         for entry in entries:
             if entry.attributes is None:
                 continue
             for attr_value in entry.attributes.values():
                 max_values = max(max_values, len(attr_value))
-        tm.that(max_values, gte=c.Tests.EDGE_CASE_MIN_MULTIVALUE_COUNT)
+        tests.tm.that(max_values, gte=c.Tests.EDGE_CASE_MIN_MULTIVALUE_COUNT)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("ldif_content", "output_name"),
         list(c.Tests.EDGE_CASE_ROUNDTRIP_CASES.values()),
         ids=list(c.Tests.EDGE_CASE_ROUNDTRIP_CASES.keys()),
@@ -108,23 +111,25 @@ class TestsFlextLdifEdgeCases:
         identical to the original parse. This is the observable roundtrip
         guarantee, stronger than merely counting entries.
         """
-        entries = tm.ok(
+        entries = tests.tm.ok(
             ldif_api.parse_ldif(ldif_content, server_type=c.Tests.RFC),
         ).entries
-        tm.that(len(entries), eq=1)
+        tests.tm.that(len(entries), eq=1)
         original = entries[0]
-        tm.that(original.dn, none=False)
-        tm.that(original.attributes, none=False)
+        tests.tm.that(original.dn, none=False)
+        tests.tm.that(original.attributes, none=False)
 
         output_path = tmp_path / output_name
-        tm.ok(ldif_api.write_ldif_file(entries, output_path, server_type=c.Tests.RFC))
-        roundtrip_entries = tm.ok(
+        tests.tm.ok(
+            ldif_api.write_ldif_file(entries, output_path, server_type=c.Tests.RFC)
+        )
+        roundtrip_entries = tests.tm.ok(
             ldif_api.parse_ldif(output_path, server_type=c.Tests.RFC),
         ).entries
-        tm.that(len(roundtrip_entries), eq=1)
+        tests.tm.that(len(roundtrip_entries), eq=1)
         roundtrip = roundtrip_entries[0]
-        tm.that(roundtrip.dn, none=False)
-        tm.that(roundtrip.attributes, none=False)
+        tests.tm.that(roundtrip.dn, none=False)
+        tests.tm.that(roundtrip.attributes, none=False)
 
         if (
             original.dn is not None
@@ -132,7 +137,7 @@ class TestsFlextLdifEdgeCases:
             and original.attributes is not None
             and roundtrip.attributes is not None
         ):
-            tm.that(roundtrip.dn.value, eq=original.dn.value)
+            tests.tm.that(roundtrip.dn.value, eq=original.dn.value)
             original_attrs = dict(original.attributes.items())
             roundtrip_attrs = dict(roundtrip.attributes.items())
-            tm.that(roundtrip_attrs, eq=original_attrs)
+            tests.tm.that(roundtrip_attrs, eq=original_attrs)
