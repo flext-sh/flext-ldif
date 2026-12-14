@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import base64
 
+import flext_infra
+
 import tests
 from tests import c, p
 
@@ -16,7 +18,7 @@ class TestsFlextLdifAdAclRoundTrip:
     """Preserve AD ACL representation through the public facade."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "acl_line",
         [
             "nTSecurityDescriptor: D:(A;;RPWP;;;AU)",

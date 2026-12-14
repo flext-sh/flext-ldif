@@ -12,14 +12,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
-from tests import c, p, t, u
+from tests import p, t
 
 
 class TestsFlextLdifSystematicFixtureCoverage:
     """Public parse/write contract across the serverxfixture-type matrix."""
 
-    @u.Tests.fixture(scope="class")
+    @flext_infra.FlextInfraTestRunner.nodes.fixture(scope="class")
     @staticmethod
     def api() -> p.Ldif.LdifClient:
         """Public LDIF client under test.
@@ -127,7 +129,7 @@ class TestsFlextLdifSystematicFixtureCoverage:
     # ------------------------------------------------------------------
     # Schema fixtures.
     # ------------------------------------------------------------------
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "server_fixture",
         ["oid_schema_fixture", "oud_schema_fixture"],
         ids=["OID Schema", "OUD Schema"],
@@ -149,7 +151,7 @@ class TestsFlextLdifSystematicFixtureCoverage:
     # ACL fixtures (ACLs are attributes on entries, not standalone entries).
     # ------------------------------------------------------------------
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "server_fixture",
         ["oid_acl_fixture", "oud_acl_fixture"],
         ids=["OID ACL", "OUD ACL"],
@@ -177,7 +179,7 @@ class TestsFlextLdifSystematicFixtureCoverage:
     # ------------------------------------------------------------------
     # Entry fixtures.
     # ------------------------------------------------------------------
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "server_fixture",
         ["oid_entries_fixture", "oud_entries_fixture"],
         ids=["OID Entries", "OUD Entries"],
@@ -213,7 +215,7 @@ class TestsFlextLdifSystematicFixtureCoverage:
     # ------------------------------------------------------------------
     # Integration fixtures (full directory exports).
     # ------------------------------------------------------------------
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "server_fixture",
         ["oid_integration_fixture", "oud_integration_fixture"],
         ids=["OID Integration", "OUD Integration"],

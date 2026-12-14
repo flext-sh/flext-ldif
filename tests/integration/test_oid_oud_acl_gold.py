@@ -20,9 +20,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import flext_ldif
 import tests
-from tests import c, u
+from tests import c
 
 if TYPE_CHECKING:
     from typing import ClassVar
@@ -38,21 +40,21 @@ class TestsFlextLdifOidOudAclGold:
     GOLD_DIR: ClassVar[Path] = c.Tests.FIXTURES_DIR / "oid" / "acl_gold"
     OUTPUT_NAME: ClassVar[str] = "acls.ldif"
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("input_name", "gold_name", "base_dn"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "acl_synth_input.ldif",
                 "acl_synth_gold.ldif",
                 "dc=ctbc",
                 id="synth",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "aci_dump_input.ldif",
                 "aci_dump_gold.ldif",
                 "dc=example,dc=invalid",
                 id="aci-dump",
-                marks=c.Tests.MARK.slow,
+                marks=flext_infra.FlextInfraTestRunner.nodes.mark.slow,
             ),
         ],
     )

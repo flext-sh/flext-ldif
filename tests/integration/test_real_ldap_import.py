@@ -23,6 +23,8 @@ import base64
 from collections.abc import MutableMapping
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c, u
 
@@ -33,7 +35,7 @@ if TYPE_CHECKING:
 from tests import p
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def flext_api() -> p.Ldif.LdifClient:
     """Public LDIF client under test.
 
@@ -44,8 +46,8 @@ def flext_api() -> p.Ldif.LdifClient:
     return tests.ldif()
 
 
-@c.Tests.MARK.docker
-@c.Tests.MARK.integration
+@flext_infra.FlextInfraTestRunner.nodes.mark.docker
+@flext_infra.FlextInfraTestRunner.nodes.mark.integration
 class TestsFlextLdifRealLdapImport:
     """Behavioral contract of parsing LDIF and importing it into live LDAP."""
 
@@ -120,7 +122,7 @@ class TestsFlextLdifRealLdapImport:
         ldap_entry: p.Ldif.Ldap3Entry = ldap_connection.entries[0]
         return ldap_entry
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("attribute", "expected"),
         [
             ("cn", None),  # cn equals the generated unique username

@@ -25,6 +25,8 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c, p, u
 
@@ -70,7 +72,7 @@ class TestsFlextLdifCategorizationRealData:
             ),
         )
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     def hierarchy_entries(self) -> MutableSequence[p.Ldif.Entry]:
         """Mixed entries: three under dc=example, two under dc=example2.
 
@@ -223,7 +225,7 @@ class TestsFlextLdifCategorizationRealData:
         tests.tm.that(rejected, has="cn=settings")
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("dn", "base_dn", "expected"),
         [
             ("dc=example", "dc=example", True),

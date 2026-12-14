@@ -14,6 +14,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from flext_ldif import services
 from tests import c, p
@@ -84,7 +86,7 @@ class TestsFlextLdifTransformersService:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("source_server", "target_server"),
         [(c.Ldif.ServerTypes.OID, c.Ldif.ServerTypes.OUD), ("oid", "oud")],
         ids=["enum", "text"],
@@ -145,5 +147,7 @@ class TestsFlextLdifTransformersService:
             target_server=c.Ldif.ServerTypes.RFC,
         )
 
-        with tests.u.Tests.raises(ValueError, match="not-a-server"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match="not-a-server"
+        ):
             transformer.apply(entry)

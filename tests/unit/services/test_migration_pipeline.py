@@ -16,6 +16,8 @@ from collections.abc import Sequence
 from pathlib import PurePath
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import flext_ldif
 import tests
 from flext_ldif import services
@@ -98,7 +100,7 @@ class TestsFlextLdifMigrationPipeline:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("source", "target"),
         [
             (c.Ldif.ServerTypes.OID, c.Ldif.ServerTypes.OUD),
@@ -131,7 +133,7 @@ class TestsFlextLdifMigrationPipeline:
         tests.tm.that(pipeline.target_server_type, where=is_target)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("raw_server", "expected_server"),
         list(_KNOWN_COERCE_CASES.values()),
         ids=list(_KNOWN_COERCE_CASES.keys()),
@@ -169,26 +171,28 @@ class TestsFlextLdifMigrationPipeline:
     @staticmethod
     def test_unknown_server_type_input_is_rejected_at_configuration() -> None:
         """Invalid external selectors fail before the service is constructed."""
-        with tests.u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Ldif.ProcessConfig.model_validate({
                 "source_server": c.Tests.MIGRATION_UNKNOWN_SERVER,
                 "target_server": c.Tests.MIGRATION_UNKNOWN_SERVER,
             })
 
     @staticmethod
-    @c.Tests.MARK.parametrize("value", [True, 1, [], {}])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("value", [True, 1, [], {}])
     def test_configuration_rejects_non_string_server_inputs(value: t.JsonValue) -> None:
         """The input boundary rejects values outside the server selector contract."""
-        with tests.u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Ldif.ProcessConfig.model_validate({"source_server": value})
 
     @staticmethod
-    @c.Tests.MARK.parametrize("field", ["source_server_type", "target_server_type"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "field", ["source_server_type", "target_server_type"]
+    )
     def test_pipeline_rejects_explicit_null_selectors(
         field: str, server: p.Ldif.ServerRegistry
     ) -> None:
         """Omission uses a model default, while an explicit null is invalid."""
-        with tests.u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             services.FlextLdifMigrationPipeline.model_validate({
                 "registry": server.registry,
                 field: None,
@@ -472,7 +476,9 @@ class TestsFlextLdifMigrationPipelineFileAndProcessing:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize("field", ["normalize_dns", "normalize_attrs"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "field", ["normalize_dns", "normalize_attrs"]
+    )
     def test_processing_execute_succeeds_with_normalization_config(
         field: str,
         server: p.Ldif.ServerRegistry,

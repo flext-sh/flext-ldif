@@ -12,9 +12,11 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import flext_ldif
 import tests
-from tests import c, p, u
+from tests import c, p
 
 _SYNTAX_NORMALIZATION_CASES: tuple[tuple[str, str, str], ...] = (
     (
@@ -58,7 +60,7 @@ _SUPERIOR_NORMALIZATION_CASES: tuple[tuple[str, str, str], ...] = (
 class TestsFlextLdifOidServers:
     """Public-contract behavior of the OID schema server."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def schema() -> p.Ldif.SchemaServer:
         """Resolve the OID schema server through the public registry.
@@ -77,9 +79,12 @@ class TestsFlextLdifOidServers:
         tests.tm.fail(flext_ldif.FlextLdif().resolve_schema_server("does-not-exist"))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("attr_def", "expected_syntax"),
-        [u.Tests.param(*tc[:2], id=tc[2]) for tc in _SYNTAX_NORMALIZATION_CASES],
+        [
+            flext_infra.FlextInfraTestRunner.nodes.param(*tc[:2], id=tc[2])
+            for tc in _SYNTAX_NORMALIZATION_CASES
+        ],
     )
     def test_parse_attribute_normalizes_syntax_oid(
         schema: p.Ldif.SchemaServer,
@@ -92,20 +97,20 @@ class TestsFlextLdifOidServers:
         tests.tm.that(str(result.unwrap().syntax), eq=expected_syntax)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("equality_in", "expected_equality"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "caseIgnoreSubstringsMatch",
                 "caseIgnoreMatch",
                 id="substrings-equality-normalized",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "accessDirectiveMatch",
                 "caseIgnoreMatch",
                 id="oid-access-directive-normalized",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "distinguishedNAMEMatch",
                 "distinguishedNameMatch",
                 id="dn-case-variant-normalized",
@@ -190,9 +195,12 @@ class TestsFlextLdifOidServers:
         tests.tm.that(result.error, has="OID")
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("oc_def", "expected_sup"),
-        [u.Tests.param(*tc[:2], id=tc[2]) for tc in _SUPERIOR_NORMALIZATION_CASES],
+        [
+            flext_infra.FlextInfraTestRunner.nodes.param(*tc[:2], id=tc[2])
+            for tc in _SUPERIOR_NORMALIZATION_CASES
+        ],
     )
     def test_parse_objectclass_normalizes_superior(
         schema: p.Ldif.SchemaServer,

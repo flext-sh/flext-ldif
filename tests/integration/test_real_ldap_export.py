@@ -21,6 +21,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c, u
 
@@ -34,7 +36,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def flext_api() -> p.Ldif.LdifClient:
     """Public Ldif API instance under test.
 
@@ -45,8 +47,8 @@ def flext_api() -> p.Ldif.LdifClient:
     return tests.ldif()
 
 
-@c.Tests.MARK.docker
-@c.Tests.MARK.integration
+@flext_infra.FlextInfraTestRunner.nodes.mark.docker
+@flext_infra.FlextInfraTestRunner.nodes.mark.integration
 class TestsFlextLdifRealLdapExport:
     """Round-trip behavioral contract of LDIF export from a real LDAP server."""
 

@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c, p
 
@@ -14,7 +16,7 @@ class TestsFlextLdifProtocolsSchema:
     """Exercise schema payloads through the public facade and protocol types."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "server_type",
         [c.Ldif.ServerTypes.RFC, c.Ldif.ServerTypes.OID, c.Ldif.ServerTypes.OUD],
     )
@@ -52,7 +54,7 @@ class TestsFlextLdifProtocolsSchema:
         tests.tm.that(routed.name, eq=parsed.name)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "superiors",
         [None, "top", ["top", "person"]],
     )
@@ -73,7 +75,9 @@ class TestsFlextLdifProtocolsSchema:
         tests.tm.that(payload.may, none=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("definition", ["", "NAME 'missingOid'"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "definition", ["", "NAME 'missingOid'"]
+    )
     def test_parse_routes_preserve_failure_details(definition: str) -> None:
         """Routing to a union result preserves the parser's error metadata."""
         server: p.Ldif.SchemaServer = tests.ldif.schema_server(

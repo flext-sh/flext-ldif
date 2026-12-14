@@ -18,8 +18,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c, u
+from tests import u
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -36,7 +38,7 @@ _LDIF_OPERATIONAL_ATTRS: frozenset[str] = frozenset({
 })
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def flext_api() -> p.Ldif.LdifClient:
     """Live ``ldif()`` API instance.
 
@@ -47,8 +49,8 @@ def flext_api() -> p.Ldif.LdifClient:
     return tests.ldif()
 
 
-@c.Tests.MARK.docker
-@c.Tests.MARK.integration
+@flext_infra.FlextInfraTestRunner.nodes.mark.docker
+@flext_infra.FlextInfraTestRunner.nodes.mark.integration
 class TestsFlextLdifRealLdapRoundtrip:
     """Behavioral contract: LDAP -> LDIF -> LDAP preserves entry state."""
 

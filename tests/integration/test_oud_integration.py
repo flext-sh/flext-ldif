@@ -19,8 +19,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c, p, u
+from tests import p, u
 
 if TYPE_CHECKING:
     from typing import ClassVar
@@ -270,7 +272,7 @@ class TestsFlextLdifOudIntegration:
             eq={self._dn_value(entry) for entry in second.entries},
         )
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "dn_with_spaces",
         [
             "cn=Oracle Context, dc=example, dc=com",

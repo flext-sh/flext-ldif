@@ -14,8 +14,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c, p, u
+from tests import c, p
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -33,7 +35,7 @@ class TestsFlextLdifLdifFixturesIntegration:
         ("openldap2", "openldap2_integration_fixtures.ldif", 45),
     )
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def ldif_client() -> p.Ldif.LdifClient:
         """Provide the public FlextLdif facade under test.
@@ -55,7 +57,9 @@ class TestsFlextLdifLdifFixturesIntegration:
         fixture_path: Path = c.Tests.FIXTURES_DIR / subdir / filename
         return fixture_path
 
-    @c.Tests.MARK.parametrize(("subdir", "filename", "min_entries"), _FIXTURE_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("subdir", "filename", "min_entries"), _FIXTURE_CASES
+    )
     def test_parse_succeeds_and_yields_expected_minimum_entries(
         self,
         ldif_client: p.Ldif.LdifClient,
@@ -78,7 +82,9 @@ class TestsFlextLdifLdifFixturesIntegration:
             )
             tests.tm.reject(message)
 
-    @c.Tests.MARK.parametrize(("subdir", "filename", "min_entries"), _FIXTURE_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("subdir", "filename", "min_entries"), _FIXTURE_CASES
+    )
     def test_every_parsed_entry_exposes_a_wellformed_dn(
         self,
         ldif_client: p.Ldif.LdifClient,
@@ -100,7 +106,9 @@ class TestsFlextLdifLdifFixturesIntegration:
             tests.tm.that(entry.dn_str, eq=dn_value)
             tests.tm.that(dn_value, has="=")
 
-    @c.Tests.MARK.parametrize(("subdir", "filename", "min_entries"), _FIXTURE_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("subdir", "filename", "min_entries"), _FIXTURE_CASES
+    )
     def test_statistics_total_matches_returned_entry_count(
         self,
         ldif_client: p.Ldif.LdifClient,
@@ -115,7 +123,9 @@ class TestsFlextLdifLdifFixturesIntegration:
         tests.tm.that(len(response.entries) >= min_entries, truth=True)
         tests.tm.that(response.detected_server_type, truth=True)
 
-    @c.Tests.MARK.parametrize(("subdir", "filename", "min_entries"), _FIXTURE_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("subdir", "filename", "min_entries"), _FIXTURE_CASES
+    )
     def test_write_then_reparse_preserves_entry_count(
         self,
         ldif_client: p.Ldif.LdifClient,
@@ -140,7 +150,9 @@ class TestsFlextLdifLdifFixturesIntegration:
         tests.tm.ok(reparsed)
         tests.tm.that(len(reparsed.value.entries), eq=len(original))
 
-    @c.Tests.MARK.parametrize(("subdir", "filename", "min_entries"), _FIXTURE_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("subdir", "filename", "min_entries"), _FIXTURE_CASES
+    )
     def test_validate_entries_reports_success_for_wellformed_fixtures(
         self,
         ldif_client: p.Ldif.LdifClient,

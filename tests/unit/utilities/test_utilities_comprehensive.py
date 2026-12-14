@@ -10,6 +10,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -20,7 +22,7 @@ class TestsFlextLdifUtilitiesComprehensive:
     # --- server type normalization -------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("raw", "expected"),
         [
             ("oud", "oud"),
@@ -44,7 +46,7 @@ class TestsFlextLdifUtilitiesComprehensive:
     @staticmethod
     def test_normalize_server_type_rejects_unknown_type() -> None:
         """An unknown server type raises ValueError naming the invalid input."""
-        with tests.u.Tests.raises(ValueError, match="bogus"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(ValueError, match="bogus"):
             tests.u.Ldif.normalize_server_type("bogus")
 
     @staticmethod
@@ -57,7 +59,7 @@ class TestsFlextLdifUtilitiesComprehensive:
     # --- DN value escaping ---------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "value",
         ["a,b+c", 'quote"here', "back\\slash", "semi;colon", "plain", ""],
     )
@@ -76,7 +78,7 @@ class TestsFlextLdifUtilitiesComprehensive:
     # --- base64 detection ----------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("value", "expected"),
         [("hello", False), (" leading", True), ("café", True)],
     )

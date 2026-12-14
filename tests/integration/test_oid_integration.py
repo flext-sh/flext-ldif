@@ -17,8 +17,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c, p, t
+from tests import p, t
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -106,7 +108,7 @@ class TestsFlextLdifOidIntegration:
             msg="every parsed schema entry must expose a non-empty DN",
         )
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "definition_attr",
         ["attributeTypes", "objectClasses"],
         ids=["attribute-types", "object-classes"],
@@ -150,7 +152,7 @@ class TestsFlextLdifOidIntegration:
             msg = f"expected > {min_expected_entries} entries, got {len(entries)}"
             tests.tm.reject(msg)
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "attribute_name",
         ["orclaci", "orclentrylevelaci", "orclisenabled", "orclpassword"],
         ids=["acl", "entry-level-acl", "is-enabled", "password"],
@@ -200,7 +202,7 @@ class TestsFlextLdifOidIntegration:
 
         tests.tm.that(roundtrip_dns, eq=original_dns)
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "acl_attribute",
         ["orclaci", "orclentrylevelaci"],
         ids=["acl", "entry-level-acl"],

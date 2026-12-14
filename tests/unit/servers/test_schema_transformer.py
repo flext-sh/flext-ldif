@@ -13,8 +13,9 @@ from __future__ import annotations
 
 from collections.abc import MutableMapping
 
+import flext_infra
+
 import tests
-from tests import c
 
 
 class TestsFlextLdifSchemaTransformer:
@@ -25,7 +26,7 @@ class TestsFlextLdifSchemaTransformer:
     # ------------------------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("name_value", "suffixes", "replacements", "expected"),
         [
             ("userCertificate;binary", [";binary"], None, "userCertificate"),
@@ -56,7 +57,7 @@ class TestsFlextLdifSchemaTransformer:
         tests.tm.that(result, eq=expected)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("name_value", "expected"),
         [
             ("userCertificate;binary", "userCertificate"),
@@ -74,7 +75,7 @@ class TestsFlextLdifSchemaTransformer:
         tests.tm.that(result, eq=expected)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("empty", ["", None])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("empty", ["", None])
     def test_normalize_name_returns_falsy_input_unchanged(
         empty: str | None,
     ) -> None:
@@ -141,7 +142,7 @@ class TestsFlextLdifSchemaTransformer:
         tests.tm.that(substr, none=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("equality", "substr", "exp_equality", "exp_substr"),
         [
             ("caseIgnoreMatch", None, "caseIgnoreMatch", None),
@@ -194,7 +195,7 @@ class TestsFlextLdifSchemaTransformer:
     # ------------------------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("syntax", "replacements", "expected"),
         [
             ("'1.3.6.1.4.1.1466.115.121.1.15'", None, "1.3.6.1.4.1.1466.115.121.1.15"),
@@ -221,7 +222,7 @@ class TestsFlextLdifSchemaTransformer:
         tests.tm.that(result, eq=expected)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("empty", ["", None])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("empty", ["", None])
     def test_syntax_oid_returns_falsy_input_unchanged(empty: str | None) -> None:
         """Empty string and None are returned unchanged."""
         result = tests.u.Ldif.normalize_syntax_oid(empty)

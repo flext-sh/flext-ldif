@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c, p
 
@@ -35,7 +37,7 @@ class TestsFlextLdifValidationService:
     """Cover descriptor validation through the public facade only."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         c.Tests.VALIDATION_VALID_OC_NAMES,
         ids=c.Tests.VALIDATION_VALID_OC_NAMES,
@@ -48,7 +50,7 @@ class TestsFlextLdifValidationService:
         _assert_descriptor(api.validate_attribute_name, name, is_valid=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         _INVALID_DESCRIPTORS,
         ids=("named", "empty", "space", "embedded-space"),
@@ -61,7 +63,7 @@ class TestsFlextLdifValidationService:
         _assert_descriptor(api.validate_attribute_name, name, is_valid=False)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         c.Tests.VALIDATION_VALID_OC_NAMES,
         ids=c.Tests.VALIDATION_VALID_OC_NAMES,
@@ -74,7 +76,7 @@ class TestsFlextLdifValidationService:
         _assert_descriptor(api.validate_objectclass_name, name, is_valid=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         _INVALID_DESCRIPTORS,
         ids=("named", "empty", "space", "embedded-space"),
@@ -87,7 +89,7 @@ class TestsFlextLdifValidationService:
         _assert_descriptor(api.validate_objectclass_name, name, is_valid=False)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         [*c.Tests.VALIDATION_VALID_OC_NAMES, *_INVALID_DESCRIPTORS],
     )
@@ -106,7 +108,7 @@ class TestsFlextLdifValidationService:
         tests.tm.that(objectclass_verdict, eq=attribute_verdict)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         [c.Tests.VALIDATION_VALID_OC_NAMES[0], c.Tests.VALIDATION_INVALID_DESCRIPTOR],
     )

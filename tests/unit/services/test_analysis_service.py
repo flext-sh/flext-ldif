@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c, p
 
@@ -151,7 +153,9 @@ class TestsFlextLdifAnalysisService:
         tests.tm.that(forward.valid_entries, eq=reverse.valid_entries)
         tests.tm.that(forward.invalid_entries, eq=reverse.invalid_entries)
 
-    @c.Tests.MARK.parametrize("oc_name", c.Tests.VALIDATION_VALID_OC_NAMES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "oc_name", c.Tests.VALIDATION_VALID_OC_NAMES
+    )
     def test_valid_objectclass_names_pass_validation(
         self,
         oc_name: str,

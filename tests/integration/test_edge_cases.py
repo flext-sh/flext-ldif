@@ -16,8 +16,10 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
-from tests import c, p, u
+from tests import p
 
 _ZERO_WIDTH = "zero" + "\u200b" + "width" + "\u200b" + "spaces"
 
@@ -25,7 +27,7 @@ _ZERO_WIDTH = "zero" + "\u200b" + "width" + "\u200b" + "spaces"
 class TestsFlextLdifIntegrationEdgeCases:
     """Behavioral edge-case coverage for the public LDIF client contract."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def api() -> p.Ldif.LdifClient:
         """Public LDIF client instance.
@@ -39,7 +41,7 @@ class TestsFlextLdifIntegrationEdgeCases:
     # -- Empty / minimal content -------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "content",
         ["", "   \n\n  \t\n  ", "# Comment 1\n# Comment 2\n# Comment 3\n"],
         ids=["empty", "whitespace", "comments"],
@@ -174,7 +176,7 @@ class TestsFlextLdifIntegrationEdgeCases:
         tests.tm.that(entry.attributes_dict["sn"], eq=["B"])
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("attribute", "value"),
         [("sn", "*"), ("mail", "+"), ("description", "-")],
     )
@@ -218,7 +220,7 @@ class TestsFlextLdifIntegrationEdgeCases:
     # -- Unicode / encoding boundaries -------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "text",
         [
             "café, naïve, résumé, 中文, 日本語, العربية",

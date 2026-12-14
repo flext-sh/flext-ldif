@@ -22,6 +22,8 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
+import flext_infra
+
 import tests
 from tests import c, p, t, u
 
@@ -36,7 +38,7 @@ class TestsFlextLdifZeroDataLossOidOud:
         "entrycsn",
     })
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def api() -> p.Ldif.LdifClient:
         """Create ldif API instance.
@@ -47,7 +49,7 @@ class TestsFlextLdifZeroDataLossOidOud:
         """
         return tests.ldif()
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def oid_fixture() -> str:
         """Load OID entries fixture.
@@ -59,7 +61,7 @@ class TestsFlextLdifZeroDataLossOidOud:
         fixture: str = u.Tests.load(c.Tests.OID, c.Tests.ENTRIES)
         return fixture
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def oud_fixture() -> str:
         """Load OUD entries fixture.
@@ -110,7 +112,9 @@ class TestsFlextLdifZeroDataLossOidOud:
     # -- original text preservation ---------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize("server_type", [c.Tests.OID, c.Tests.OUD])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", [c.Tests.OID, c.Tests.OUD]
+    )
     def test_parse_preserves_original_ldif_per_entry(
         api: p.Ldif.LdifClient,
         oid_fixture: str,

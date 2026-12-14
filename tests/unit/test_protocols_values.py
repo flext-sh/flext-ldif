@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c, p
 
@@ -14,7 +16,9 @@ class TestsFlextLdifProtocolsValues:
     """Value protocols resolve through the public facade and accept their models."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize("server_type", [c.Tests.RFC, c.Tests.OID])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", [c.Tests.RFC, c.Tests.OID]
+    )
     def test_registered_schema_fields_support_oid_filtering(
         server: p.Ldif.ServerRegistry,
         server_type: str,

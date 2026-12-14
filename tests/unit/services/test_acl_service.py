@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from collections import UserDict
 
+import flext_infra
+
 import tests
 from tests import c, p, t, u
 
@@ -32,7 +34,7 @@ class TestsFlextLdifAclService:
         tests.tm.ok(permissions.search)
         tests.tm.fail(permissions.write)
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def svc(api: p.Ldif.LdifClient) -> p.Ldif.LdifClient:
         """Provide ``svc``.
@@ -88,7 +90,7 @@ class TestsFlextLdifAclService:
         tests.tm.fail(eval_result.granted)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "required",
         [c.Tests.ACL_PERMISSIONS_EMPTY, c.Tests.ACL_PERMISSIONS_READ_ONLY],
     )
@@ -105,7 +107,7 @@ class TestsFlextLdifAclService:
             tests.tm.that(tests.tm.not_none(evaluation.matched_acl).name, eq=acl.name)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("scenario", "acl_string", "server_type"),
         tuple(
             (scenario, case[0], case[1])
@@ -136,7 +138,7 @@ class TestsFlextLdifAclService:
         u.Tests.assert_success(result)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("scenario", "acl_string", "server_type"),
         tuple((sc, data[0], data[1]) for sc, data in c.Tests.ACL_SERVER_CASES.items()),
     )

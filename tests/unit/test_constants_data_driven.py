@@ -10,6 +10,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -18,7 +20,7 @@ class TestsFlextLdifConstantsDataDriven:
     """Validate the public contract of the reusable test-constants namespace."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("constant_value", "expected_server_type"),
         [
             (c.Tests.AD, c.Ldif.ServerTypes.AD.value),
@@ -69,7 +71,7 @@ class TestsFlextLdifConstantsDataDriven:
         tests.tm.fail(c.Tests.RFC in c.Tests.FIXTURE_SERVERS_COMMON)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("name_constant", "expected_attribute"),
         [
             (c.Tests.NAME_UID, "uid"),
@@ -99,14 +101,16 @@ class TestsFlextLdifConstantsDataDriven:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize("rfc_value", ["TRUE", "FALSE"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "rfc_value", ["TRUE", "FALSE"]
+    )
     def test_boolean_oid_and_rfc_maps_are_mutual_inverses(rfc_value: str) -> None:
         """Test boolean oid and rfc maps are mutual inverses."""
         oid_value: str = c.Tests.BOOLEAN_RFC_TO_OID[rfc_value]
         tests.tm.that(c.Tests.BOOLEAN_OID_TO_RFC[oid_value], eq=rfc_value)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("content", "expected_dn_prefix"),
         [
             (c.Tests.EDGE_CASE_UNICODE_LDIF, "dn: cn=José"),

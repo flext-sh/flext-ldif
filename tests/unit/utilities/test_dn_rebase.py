@@ -13,8 +13,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -45,7 +46,7 @@ def _entry(
     )
 
 
-@c.Tests.MARK.unit
+@flext_infra.FlextInfraTestRunner.nodes.mark.unit
 class TestsFlextLdifDnRebase:
     """Public contract of modrdn-aware transform_entry_base_dn."""
 
@@ -159,7 +160,7 @@ class TestsFlextLdifDnRebase:
     def test_unparseable_new_rdn_fails_loud() -> None:
         """A broken new root DN fails loud (RFC 4514) without corrupting."""
         entry = _entry(SOURCE, {"dc": ["example"]})
-        with tests.u.Tests.raises(ValueError, match="DN"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(ValueError, match="DN"):
             tests.u.Ldif.transform_entry_base_dn(
                 entry,
                 SOURCE,

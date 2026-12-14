@@ -19,8 +19,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c, u
+from tests import c
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -29,7 +31,7 @@ if TYPE_CHECKING:
 from tests import p, t
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def flext_api() -> p.Ldif.LdifClient:
     """Ldif API instance.
 
@@ -40,7 +42,7 @@ def flext_api() -> p.Ldif.LdifClient:
     return tests.ldif()
 
 
-@c.Tests.MARK.integration
+@flext_infra.FlextInfraTestRunner.nodes.mark.integration
 class TestsFlextLdifRealLdapCrud:
     """Behavioral CRUD and batch contracts over a live LDAP directory."""
 

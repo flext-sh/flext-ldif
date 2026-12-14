@@ -9,6 +9,8 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c, p, t
 
@@ -50,10 +52,12 @@ class TestsFlextLdifModelsCollections:
         tests.tm.that(counts.model_dump(), eq=expected)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("value", [True, "2", 2.5, None])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "value", [True, "2", 2.5, None]
+    )
     def test_dynamic_counts_rejects_non_integer_values(value: t.JsonValue) -> None:
         """Invalid counts fail at admission rather than becoming zero on reads."""
-        with tests.u.Tests.raises(tests.m.ValidationError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
             tests.m.Ldif.DynamicCounts.model_validate({
                 c.Ldif.Category.USERS.value: value
             })
@@ -63,7 +67,7 @@ class TestsFlextLdifModelsCollections:
         """Test dynamic counts missing key raises key error."""
         counts = tests.m.Ldif.DynamicCounts()
 
-        with tests.u.Tests.raises(KeyError, match="missing"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(KeyError, match="missing"):
             _ = counts["missing"]
 
     @staticmethod
@@ -144,7 +148,9 @@ class TestsFlextLdifModelsCollections:
         tests.tm.that(len(list(categories.values())), eq=1)
         tests.tm.that(len(list(categories.items())), eq=1)
 
-        with tests.u.Tests.raises(TypeError, match="unhashable"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            TypeError, match="unhashable"
+        ):
             _ = hash(categories)
 
     @staticmethod

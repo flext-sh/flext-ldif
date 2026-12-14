@@ -6,15 +6,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
-from tests import c
 
 
 class TestsFlextLdifDnIdentity:
     """Native RDN parsing has one decoded, AVA-order-independent identity."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("left", "right"),
         [
             ("cn=alpha+uid=123,dc=example", "UID=123+CN=ALPHA,DC=EXAMPLE"),
@@ -38,7 +39,7 @@ class TestsFlextLdifDnIdentity:
         tests.tm.that(tests.tm.ok(tests.u.Ldif.dn_key("")), eq="")
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("dn", "valid"),
         [
             ("", True),

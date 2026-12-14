@@ -17,8 +17,9 @@ from __future__ import annotations
 import codecs
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c, u
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -26,11 +27,11 @@ if TYPE_CHECKING:
 from tests import p
 
 
-@c.Tests.MARK.integration
+@flext_infra.FlextInfraTestRunner.nodes.mark.integration
 class TestsFlextLdifRealLdapConfig:
     """Public-contract tests for LDIF settings and railway composition."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def flext_api() -> p.Ldif.LdifClient:
         """Ldif API instance under test.
@@ -41,7 +42,7 @@ class TestsFlextLdifRealLdapConfig:
         """
         return tests.ldif()
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def sample_entry() -> p.Ldif.Entry:
         """Build a valid inetOrgPerson entry through the public model API.
@@ -168,12 +169,14 @@ class TestsFlextLdifRealLdapConfig:
         tests.tm.that(error.lower(), has="not found")
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "content",
         [
-            u.Tests.param("", id="empty-string"),
-            u.Tests.param("\n\n", id="blank-lines-only"),
-            u.Tests.param("# only a comment\n", id="comment-only"),
+            flext_infra.FlextInfraTestRunner.nodes.param("", id="empty-string"),
+            flext_infra.FlextInfraTestRunner.nodes.param("\n\n", id="blank-lines-only"),
+            flext_infra.FlextInfraTestRunner.nodes.param(
+                "# only a comment\n", id="comment-only"
+            ),
         ],
     )
     def test_parse_content_without_entries_succeeds_empty(

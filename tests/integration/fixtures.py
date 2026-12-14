@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import flext_infra
 import pytest
 
 import tests
@@ -51,7 +52,7 @@ def _probe_ldap_bind(
         return tests.r[None].fail("LDAP bind returned False")
 
 
-@u.Tests.fixture(scope="session")
+@flext_infra.FlextInfraTestRunner.nodes.fixture(scope="session")
 def ldap_container(worker_id: str) -> t.JsonMapping:
     """Ensure shared OpenLDAP container is available for integration tests.
 
@@ -93,7 +94,7 @@ def ldap_container(worker_id: str) -> t.JsonMapping:
     }
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def unique_dn_suffix(worker_id: str, request: t.Tests.FixtureRequest) -> str:
     """Build a unique suffix for LDAP DNs per test execution.
 
@@ -109,7 +110,7 @@ def unique_dn_suffix(worker_id: str, request: t.Tests.FixtureRequest) -> str:
     return f"{worker_id}-{int(time.time() * 1000)}-{test_name_clean}"
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def make_test_username(unique_dn_suffix: str) -> Callable[[str], str]:
     """Return a factory that creates unique usernames."""
 
@@ -119,7 +120,7 @@ def make_test_username(unique_dn_suffix: str) -> Callable[[str], str]:
     return _make
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def make_test_base_dn(unique_dn_suffix: str) -> Callable[[str], str]:
     """Return a factory that creates unique test base DNs."""
 
@@ -129,7 +130,7 @@ def make_test_base_dn(unique_dn_suffix: str) -> Callable[[str], str]:
     return _make
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def ldap_connection(ldap_container: t.JsonMapping) -> Generator[p.Ldif.Ldap3Connection]:
     """Provide a bound LDAP connection for integration tests.
 
@@ -159,7 +160,7 @@ def ldap_connection(ldap_container: t.JsonMapping) -> Generator[p.Ldif.Ldap3Conn
     conn.unbind()
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def clean_test_ou(
     ldap_connection: p.Ldif.Ldap3Connection, make_test_base_dn: Callable[[str], str]
 ) -> Generator[str]:

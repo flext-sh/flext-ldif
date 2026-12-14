@@ -20,8 +20,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c, p, u
+from tests import c, p
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -94,7 +96,9 @@ class TestsFlextLdifConfigIntegration:
             eq=second.Ldif.ldif_strict_validation,
         )
 
-    @c.Tests.MARK.parametrize("server_type", c.Tests.CONFIG_SERVER_TYPES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", c.Tests.CONFIG_SERVER_TYPES
+    )
     def test_configured_facade_parses_entry_for_each_server_type(
         self,
         server_type: str,
@@ -109,7 +113,9 @@ class TestsFlextLdifConfigIntegration:
         tests.tm.that(len(parsed.entries), eq=1)
         tests.tm.that(self.dn_values(parsed.entries)[0], eq=_BASIC_DN)
 
-    @c.Tests.MARK.parametrize(("server_type", "label"), _SERVER_TYPE_LABELS)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("server_type", "label"), _SERVER_TYPE_LABELS
+    )
     def test_server_specific_content_round_trips_dn(
         self,
         server_type: str,
@@ -211,4 +217,4 @@ class TestsFlextLdifConfigIntegration:
 
 
 if __name__ == "__main__":
-    u.Tests.main([__file__, "-v"])
+    flext_infra.FlextInfraTestRunner.nodes.main([__file__, "-v"])

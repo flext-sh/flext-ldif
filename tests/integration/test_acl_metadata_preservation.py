@@ -14,8 +14,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c, p, u
+from tests import c, p
 
 if TYPE_CHECKING:
     from tests import t
@@ -24,7 +26,7 @@ if TYPE_CHECKING:
 class TestsFlextLdifAclMetadataPreservation:
     """Behavioral tests for OID/OUD ACL metadata preservation and round-trips."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def api() -> p.Ldif.LdifClient:
         """Provide a real LDIF client (public facade, no mocked internals).
@@ -68,35 +70,35 @@ class TestsFlextLdifAclMetadataPreservation:
 
     # -- OID ACL feature preservation ------------------------------------
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("acl_clause", "extension_key", "expected"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "access to entry by * (browse) bindmode=(Simple)",
                 c.Ldif.ACL_BINDMODE,
                 "Simple",
                 id="bindmode",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "access to entry by * (browse) DenyGroupOverride",
                 c.Ldif.ACL_DENY_GROUP_OVERRIDE,
                 True,
                 id="deny-group-override",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "access to entry by * (browse) AppendToAll",
                 c.Ldif.ACL_APPEND_TO_ALL,
                 True,
                 id="append-to-all",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "access to entry by * (browse) "
                 "bindipfilter=(orclipaddress=192.168.1.*)",
                 c.Ldif.ACL_BIND_IP_FILTER,
                 "orclipaddress=192.168.1.*",
                 id="bind-ip-filter",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "access to entry by * (add) "
                 "constraintonaddedobject=(objectclass=person)",
                 c.Ldif.ACL_CONSTRAIN_TO_ADDED_OBJECT,
@@ -149,66 +151,66 @@ class TestsFlextLdifAclMetadataPreservation:
 
     # -- OUD ACI feature preservation ------------------------------------
 
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("aci", "extension_key", "expected"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="cn")(targattrfilters="add=cn:(cn=admin)")'
                 '(version 3.0; acl "test"; allow (read) userdn="ldap:///self";)',
                 c.Ldif.ACL_TARGETATTR_FILTERS,
                 "add=cn:(cn=admin)",
                 id="targattrfilters",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(targetcontrol="1.3.6.1.4.1.42.2.27.9.5.2")'
                 '(version 3.0; acl "test"; allow (read) userdn="ldap:///self";)',
                 c.Ldif.ACL_TARGET_CONTROL,
                 "1.3.6.1.4.1.42.2.27.9.5.2",
                 id="targetcontrol",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(extop="1.3.6.1.4.1.26027.1.6.1")'
                 '(version 3.0; acl "test"; allow (read) userdn="ldap:///self";)',
                 c.Ldif.ACL_EXTOP,
                 "1.3.6.1.4.1.26027.1.6.1",
                 id="extop",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and ip="192.168.1.0/24";)',
                 c.Ldif.ACL_BIND_IP_FILTER,
                 "192.168.1.0/24",
                 id="bind-ip",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and dns="*.example.com";)',
                 c.Ldif.ACL_BIND_DNS,
                 "*.example.com",
                 id="bind-dns",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and dayofweek="Mon,Tue,Wed";)',
                 c.Ldif.ACL_BIND_DAYOFWEEK,
                 "Mon,Tue,Wed",
                 id="bind-dayofweek",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and timeofday >= "0800";)',
                 c.Ldif.ACL_BIND_TIMEOFDAY,
                 ">=0800",
                 id="bind-timeofday",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and authmethod = "ssl";)',
                 c.Ldif.ACL_AUTHMETHOD,
                 "ssl",
                 id="bind-authmethod",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 '(targetattr="*")(version 3.0; acl "test"; allow (read) '
                 'userdn="ldap:///self" and ssf >= "128";)',
                 c.Ldif.ACL_SSF,

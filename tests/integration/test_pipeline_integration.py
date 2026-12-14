@@ -16,8 +16,9 @@ from __future__ import annotations
 from collections.abc import MutableMapping, MutableSequence
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -73,7 +74,7 @@ class TestsFlextLdifPipelineIntegration:
         return attributes
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("content", "expected_count"),
         [
             (SINGLE_ENTRY, 1),
@@ -197,7 +198,9 @@ class TestsFlextLdifPipelineIntegration:
         tests.tm.that(written.content, has="dn: cn=test,dc=example,dc=com")
         tests.tm.that(written.statistics.total_entries, eq=1)
 
-    @c.Tests.MARK.parametrize("content", [SINGLE_ENTRY, THREE_ENTRIES, GROUP_ENTRY])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "content", [SINGLE_ENTRY, THREE_ENTRIES, GROUP_ENTRY]
+    )
     def test_parse_write_parse_roundtrip_is_idempotent(self, content: str) -> None:
         """Re-parsing serialized output reproduces DNs and attributes exactly."""
         api = tests.ldif()

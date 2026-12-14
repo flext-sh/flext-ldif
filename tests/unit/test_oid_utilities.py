@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c, t
 
@@ -14,7 +16,7 @@ class TestsFlextLdifUtilitiesOid:
     """Behavioral contract for the OID schema-definition utilities."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("definition", "expected_oid"),
         [
             ("( 1.2.840.113556.1.4.221 NAME 'x' )", "1.2.840.113556.1.4.221"),
@@ -39,7 +41,7 @@ class TestsFlextLdifUtilitiesOid:
         tests.tm.that(value, eq=expected_oid)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "definition",
         [
             "( NAME 'cn' DESC 'no oid' )",
@@ -79,7 +81,7 @@ class TestsFlextLdifUtilitiesOid:
         tests.tm.that(tests.tm.ok(first), eq=tests.tm.ok(second))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("definition", "pattern", "expected"),
         [
             ("( 1.2.3 NAME 'x' )", "^1\\.2\\.3$", True),
@@ -102,7 +104,7 @@ class TestsFlextLdifUtilitiesOid:
         tests.tm.that(result, eq=expected)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "definition",
         ["( NAME 'cn' DESC 'no oid' )", "( NAME 'no oid' )"],
     )
@@ -110,7 +112,9 @@ class TestsFlextLdifUtilitiesOid:
         definition: str,
     ) -> None:
         """Malformed definitions propagate extraction failure instead of no-match."""
-        with tests.u.Tests.raises(ValueError, match="missing an OID"):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(
+            ValueError, match="missing an OID"
+        ):
             tests.u.Ldif.matches_pattern(definition, c.Tests.EXACT_OID_1_2_3_RE)
 
     @staticmethod

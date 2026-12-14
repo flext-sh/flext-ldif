@@ -11,6 +11,8 @@ from __future__ import annotations
 import base64
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -72,8 +74,10 @@ class TestsFlextLdifParseValueFidelity:
         return list(tests.tm.not_none(entry.attributes).attributes["description"])
 
     @staticmethod
-    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", SERVER_TYPES
+    )
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("first", "second"),
         [("objectclass", "objectClass"), ("objectClass", "objectclass")],
         ids=["lower_then_camel", "camel_then_lower"],
@@ -95,7 +99,9 @@ class TestsFlextLdifParseValueFidelity:
         tests.tm.that(by_lower["cn"], eq=["a", "b"])
 
     @staticmethod
-    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", SERVER_TYPES
+    )
     def test_non_utf8_base64_value_stays_bytes_through_parse_and_write(
         server_type: str,
     ) -> None:
@@ -112,8 +118,10 @@ class TestsFlextLdifParseValueFidelity:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", SERVER_TYPES
+    )
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "payload",
         ["abc", "YW*j", "YWJj ZA=="],
         ids=["bad_length", "outside_alphabet", "inner_space"],
@@ -132,8 +140,10 @@ class TestsFlextLdifParseValueFidelity:
         tests.tm.that(error, has="base64")
 
     @staticmethod
-    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", SERVER_TYPES
+    )
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("value_spec", "expected"),
         [
             (" abc  ", "abc  "),
@@ -163,8 +173,10 @@ class TestsFlextLdifParseValueFidelity:
         tests.tm.that(cls.parsed_description(content, server_type), eq=[expected])
 
     @staticmethod
-    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", SERVER_TYPES
+    )
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "value",
         ["\tabc", "abc\t", "abc ", " abc", "abc\x0b", f"abc{NBSP}", "a\tb"],
         ids=[
@@ -185,7 +197,9 @@ class TestsFlextLdifParseValueFidelity:
         tests.tm.that(cls.parsed_description(content, server_type), eq=[value])
 
     @staticmethod
-    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", SERVER_TYPES
+    )
     def test_crlf_separated_folded_value_is_unfolded_exactly(server_type: str) -> None:
         """A CRLF line separator never leaks into a folded value."""
         cls = TestsFlextLdifParseValueFidelity
@@ -195,8 +209,10 @@ class TestsFlextLdifParseValueFidelity:
         tests.tm.that(cls.parsed_description(content, server_type), eq=["abcdef"])
 
     @staticmethod
-    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", SERVER_TYPES
+    )
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("flag", "expected"),
         [("1", True), ("0", False)],
         ids=["delete", "keep"],
@@ -218,8 +234,12 @@ class TestsFlextLdifParseValueFidelity:
         tests.tm.that(entry.deleteoldrdn, eq=expected)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("server_type", SERVER_TYPES)
-    @c.Tests.MARK.parametrize("value", ["\tabc", "abc\t"], ids=["leading", "trailing"])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", SERVER_TYPES
+    )
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "value", ["\tabc", "abc\t"], ids=["leading", "trailing"]
+    )
     def test_edge_tab_is_written_base64(server_type: str, value: str) -> None:
         """A TAB at a value edge is never left to a reader's whitespace rules."""
         encoded = base64.b64encode(value.encode()).decode("ascii")

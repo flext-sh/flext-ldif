@@ -12,14 +12,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
-from tests import c, p, u
+from tests import p
 
 
 class TestsFlextLdifErrorRecovery:
     """Observable-behavior tests for malformed and edge-case LDIF input."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def api() -> p.Ldif.LdifClient:
         """Return a configured LDIF facade instance (public DSL alias)."""
@@ -50,21 +52,21 @@ class TestsFlextLdifErrorRecovery:
         tests.tm.that(set(attributes.attributes), eq={"objectClass", "cn", "sn"})
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("content", "expected_dn"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "version: 1\ndn: cn=W,dc=example,dc=com\nobjectClass: person\ncn: W\n",
                 "cn=W,dc=example,dc=com",
                 id="version-line-ignored",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "# a comment\ndn: cn=W,dc=example,dc=com\n# mid comment\nobjectClass: "
                 "person\ncn: W\n",
                 "cn=W,dc=example,dc=com",
                 id="comment-lines-ignored",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "dn: cn=José,dc=example,dc=com\nobjectClass: person\ncn: José\n",
                 "cn=José,dc=example,dc=com",
                 id="unicode-dn-preserved",
@@ -197,22 +199,22 @@ class TestsFlextLdifErrorRecovery:
     # ------------------------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("content", "line", "cause"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "objectClass: person\ncn: NoDN\nsn: User\n",
                 1,
                 "DN",
                 id="no-dn-line",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "dn: invalid-dn-no-equals\nobjectClass: person\ncn: Test\n",
                 1,
                 "invalid-dn-no-equals",
                 id="dn-without-rdn",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "dn: cn=Complete,dc=example,dc=com\nobjectClass: person\ncn: Complete\n"
                 "\ndn: cn=Incomplete,dc=example,dc\n",
                 5,
@@ -234,16 +236,16 @@ class TestsFlextLdifErrorRecovery:
         tests.tm.that(error, has=cause)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("content", "line", "cause"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "dn: cn=Test,dc=example,dc=com\nobjectClass person\ncn: Test\n",
                 2,
                 "objectClass person",
                 id="line-without-separator",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "dn: cn=Test1,dc=example,dc=com\nobjectClass: person\ncn: Test1\n"
                 "\n orphaned-continuation\n"
                 "dn: cn=Test2,dc=example,dc=com\nobjectClass: person\ncn: Test2\n",
@@ -282,10 +284,10 @@ class TestsFlextLdifErrorRecovery:
         tests.tm.that(dn.value, eq="cn=Minimal,dc=example,dc=com")
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("content", "expected_count"),
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "dn: cn=NoBlank,dc=example,dc=com\nobjectClass: person\ncn: "
                 "NoBlank\nsn: Test",
                 1,
@@ -305,21 +307,21 @@ class TestsFlextLdifErrorRecovery:
         tests.tm.that(len(result.unwrap().entries), eq=expected_count)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "content",
         [
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "dn: cn=Schema,cn=settings\nobjectClass: schema\n"
                 "attributeTypes: ( invalid-oid NAME 'test' SYNTAX "
                 "1.3.6.1.4.1.1466.115.121.1.15 )\n",
                 id="malformed-oid",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "dn: cn=Schema,cn=settings\nobjectClass: schema\n"
                 "attributeTypes: ( 1.2.3 NAME 'incomplete'\n",
                 id="unclosed-schema-paren",
             ),
-            u.Tests.param(
+            flext_infra.FlextInfraTestRunner.nodes.param(
                 "dn: cn=InvalidBase64,dc=example,dc=com\nobjectClass: person\n"
                 "jpegPhoto:: !!!invalid-base64!!!\n",
                 id="invalid-base64",

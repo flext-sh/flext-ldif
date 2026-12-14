@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c, p
 
@@ -14,8 +16,12 @@ class TestsFlextLdifOidMetadataRoundtrip:
     """Exercise the public parse/write boundary used by OID migrations."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize("acl", ["", "orclaci: access to entry by * (browse)\n"])
-    @c.Tests.MARK.parametrize("comment_acl", [False, True])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "acl", ["", "orclaci: access to entry by * (browse)\n"]
+    )
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "comment_acl", [False, True]
+    )
     def test_oid_metadata_survives_oud_phase_write(
         api: p.Ldif.LdifClient,
         acl: str,

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c
 
@@ -25,7 +27,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 
-pytestmark = c.Tests.MARK.docker
+pytestmark = flext_infra.FlextInfraTestRunner.nodes.mark.docker
 
 
 class TestsFlextLdifSimpleLdap:

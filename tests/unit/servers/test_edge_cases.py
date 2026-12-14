@@ -11,8 +11,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
-from tests import c, u
+from tests import c
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -20,7 +22,7 @@ if TYPE_CHECKING:
 from tests import p
 
 
-@u.Tests.fixture
+@flext_infra.FlextInfraTestRunner.nodes.fixture
 def ldif_api() -> p.Ldif.LdifClient:
     """Provide a ldif API instance for the test function.
 
@@ -35,7 +37,7 @@ class TestsFlextLdifEdgeCases:
     """Test edge cases with real fixture files."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         (
             "ldif_content",
             "expected_entry_count",
@@ -90,7 +92,7 @@ class TestsFlextLdifEdgeCases:
         tests.tm.that(max_values, gte=c.Tests.EDGE_CASE_MIN_MULTIVALUE_COUNT)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("ldif_content", "output_name"),
         list(c.Tests.EDGE_CASE_ROUNDTRIP_CASES.values()),
         ids=list(c.Tests.EDGE_CASE_ROUNDTRIP_CASES.keys()),

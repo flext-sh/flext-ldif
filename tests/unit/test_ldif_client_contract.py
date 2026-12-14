@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import sys
 
+import flext_infra
+
 import tests
 from tests import c, p
 
@@ -16,7 +18,7 @@ class TestsFlextLdifClientContract:
     """The public facade structurally satisfies ``p.Ldif.LdifClient``."""
 
     @staticmethod
-    @c.Tests.MARK.slow
+    @flext_infra.FlextInfraTestRunner.nodes.mark.slow
     def test_uppercase_namespace_reads_existing_nested_environment_keys() -> None:
         """Existing environment keys configure the actual uppercase settings field."""
         encoding = "latin-1"

@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import flext_infra
+
 import tests
 from tests import c, p
 
@@ -96,7 +98,7 @@ class TestsFlextLdifDetectorService:
         tests.tm.ok(any("ACL" in pattern for pattern in detection.patterns_found))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("scenario", "snippet", "expected_type"),
         tuple(
             (scenario, data[0], data[1])
@@ -133,7 +135,7 @@ class TestsFlextLdifDetectorService:
         tests.tm.ok(0.0 <= detection.confidence <= 1.0)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("scenario", "snippet"),
         [
             ("oud", c.Tests.DETECTOR_OUD_SNIPPET),

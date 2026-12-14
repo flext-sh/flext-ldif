@@ -12,12 +12,13 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 import examples
+import flext_infra
 
 import tests
 from tests import c, t
 
 
-@c.Tests.MARK.unit
+@flext_infra.FlextInfraTestRunner.nodes.mark.unit
 class TestsFlextLdifUtilitiesCore:
     """Public contract of DN, schema, and server-type LDIF utilities."""
 
@@ -33,7 +34,7 @@ class TestsFlextLdifUtilitiesCore:
     # ---- DN splitting -------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("dn", "expected"),
         [
             (
@@ -72,7 +73,7 @@ class TestsFlextLdifUtilitiesCore:
     # ---- DN validation ------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "dn",
         [
             "cn=John,dc=example,dc=com",
@@ -90,7 +91,7 @@ class TestsFlextLdifUtilitiesCore:
         tests.tm.ok(tests.u.Ldif.validate(dn))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "dn",
         [
             "no_equals_sign",
@@ -121,7 +122,7 @@ class TestsFlextLdifUtilitiesCore:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("bad_dn", "error_fragment"),
         [("", "empty"), ("no_equals", "missing '=' separator")],
     )
@@ -170,7 +171,7 @@ class TestsFlextLdifUtilitiesCore:
     # ---- DN value escaping -------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "value",
         ["Test, Value", "plain", "a+b=c", "trailing ", " leading"],
     )
@@ -206,12 +207,12 @@ class TestsFlextLdifUtilitiesCore:
         tests.tm.that(tests.u.Ldif.clean_dn(once), eq=once)
 
 
-@c.Tests.MARK.unit
+@flext_infra.FlextInfraTestRunner.nodes.mark.unit
 class TestsFlextLdifUtilitiesObjectClass:
     """Public in-place ObjectClass repair behavior."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "kind", ["AUXILIARY", c.Ldif.SchemaKind.AUXILIARY], ids=["text", "enum"]
     )
     def test_fix_missing_sup_sets_top_for_auxiliary_without_sup(
@@ -252,7 +253,7 @@ class TestsFlextLdifUtilitiesObjectClass:
         tests.tm.that(oc.sup, none=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("start_kind", "sup", "expected_kind"),
         [
             (
@@ -309,7 +310,7 @@ class TestsFlextLdifUtilitiesCoreSchemaAndLdif:
         tests.tm.that(tests.u.Ldif.normalize_name(None), none=True)
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("equality", "substr", "expected"),
         [
             (None, None, (None, None)),
@@ -369,7 +370,7 @@ class TestsFlextLdifUtilitiesCoreSchemaAndLdif:
     # ---- Server-type operations --------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("raw", "expected"),
         [("oracle_oid", "oid"), ("rfc", "rfc")],
     )
@@ -387,7 +388,7 @@ class TestsFlextLdifUtilitiesCoreSchemaAndLdif:
         tests.tm.fail(tests.u.Ldif.matches("ad", "oid", "oud"))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("server_type", "flag", "expected"),
         [
             ("openldap", "requires_binary_option", True),

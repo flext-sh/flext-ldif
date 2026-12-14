@@ -6,6 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c, p
 
@@ -14,7 +16,7 @@ class TestsFlextLdifDataCategorization:
     """Compose the real public filter and classifier without source ACL policy."""
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("objectclass", "members", "expected"),
         [
             ("groupOfUniqueNames", (), c.Ldif.Category.GROUPS),

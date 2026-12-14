@@ -14,9 +14,10 @@ from __future__ import annotations
 
 import inspect
 
+import flext_infra
+
 import flext_ldif
 import tests
-from tests import c
 from tests.unit import TestsFlextLdifTypingsUnit
 
 REQUIRED_PUBLIC_API: tuple[TestsFlextLdifTypingsUnit.PublicSymbol, ...] = (
@@ -124,7 +125,7 @@ class TestsFlextLdifApiFreeze:
         tests.tm.that(set(PUBLIC_API) & set(PRIVATE_ROOT_SYMBOLS), eq=set[str]())
 
     @staticmethod
-    @c.Tests.MARK.parametrize("symbol", PUBLIC_API)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("symbol", PUBLIC_API)
     def test_public_symbol_resolves_to_a_real_object(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
@@ -132,7 +133,7 @@ class TestsFlextLdifApiFreeze:
         tests.tm.that(getattr(flext_ldif, symbol), ne=None)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("symbol", PUBLIC_API)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("symbol", PUBLIC_API)
     def test_lazy_resolution_is_idempotent(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
@@ -142,7 +143,7 @@ class TestsFlextLdifApiFreeze:
         tests.tm.ok(first is second)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("symbol", PUBLIC_API)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("symbol", PUBLIC_API)
     def test_public_symbol_is_discoverable_via_dir(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
@@ -150,7 +151,7 @@ class TestsFlextLdifApiFreeze:
         tests.tm.ok(symbol in dir(flext_ldif))
 
     @staticmethod
-    @c.Tests.MARK.parametrize("symbol", CLASS_SYMBOLS)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("symbol", CLASS_SYMBOLS)
     def test_flext_symbols_resolve_to_classes(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
@@ -158,7 +159,9 @@ class TestsFlextLdifApiFreeze:
         tests.tm.ok(inspect.isclass(getattr(flext_ldif, symbol)))
 
     @staticmethod
-    @c.Tests.MARK.parametrize(("alias", "owner"), FACADE_ALIAS_OWNERS)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        ("alias", "owner"), FACADE_ALIAS_OWNERS
+    )
     def test_facade_alias_is_its_canonical_owner(
         alias: TestsFlextLdifTypingsUnit.PublicSymbol,
         owner: TestsFlextLdifTypingsUnit.PublicSymbol,
@@ -172,7 +175,9 @@ class TestsFlextLdifApiFreeze:
         tests.tm.that(type(tests.ldif), eq=flext_ldif.FlextLdif)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("symbol", METADATA_STRING_SYMBOLS)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "symbol", METADATA_STRING_SYMBOLS
+    )
     def test_metadata_strings_are_non_empty_strings(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
@@ -187,7 +192,9 @@ class TestsFlextLdifApiFreeze:
         tests.tm.that(flext_ldif.__version_info__, is_=tuple)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("symbol", PRIVATE_ROOT_SYMBOLS)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "symbol", PRIVATE_ROOT_SYMBOLS
+    )
     def test_private_symbol_is_not_advertised(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
@@ -195,17 +202,19 @@ class TestsFlextLdifApiFreeze:
         tests.tm.fail(symbol in flext_ldif.__all__)
 
     @staticmethod
-    @c.Tests.MARK.parametrize("symbol", PRIVATE_ROOT_SYMBOLS)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "symbol", PRIVATE_ROOT_SYMBOLS
+    )
     def test_private_symbol_is_not_accessible_from_root(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Accessing a private implementation class raises ``AttributeError``."""
-        with tests.u.Tests.raises(AttributeError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(AttributeError):
             getattr(flext_ldif, symbol)
 
     @staticmethod
     def test_unknown_attribute_raises_attribute_error() -> None:
         """The lazy ``__getattr__`` rejects names outside the public surface."""
         missing_name = "FlextLdifDoesNotExist"
-        with tests.u.Tests.raises(AttributeError):
+        with flext_infra.FlextInfraTestRunner.nodes.raises(AttributeError):
             getattr(flext_ldif, missing_name)

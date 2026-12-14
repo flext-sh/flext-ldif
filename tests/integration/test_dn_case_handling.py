@@ -13,8 +13,10 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
-from tests import c, p, u
+from tests import p
 
 _LATER_VARIANT_CASES: tuple[str, ...] = (
     "cn=admin,dc=example,dc=com",
@@ -31,7 +33,7 @@ _RESOLUTION_LOOKUP_CASES: tuple[str, ...] = (
 class TestsFlextLdifDnCaseHandling:
     """Public-contract behavior of the DN case registry."""
 
-    @u.Tests.fixture
+    @flext_infra.FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def registry() -> p.Ldif.DnRegistry:
         """Provide a fresh, empty DN registry.
@@ -54,7 +56,9 @@ class TestsFlextLdifDnCaseHandling:
         tests.tm.that(canonical, eq="CN=Admin,DC=Example,DC=Com")
 
     @staticmethod
-    @c.Tests.MARK.parametrize("variant", _LATER_VARIANT_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "variant", _LATER_VARIANT_CASES
+    )
     def test_later_variants_return_the_original_canonical(
         registry: p.Ldif.DnRegistry,
         variant: str,
@@ -105,7 +109,9 @@ class TestsFlextLdifDnCaseHandling:
     # -- resolution ----------------------------------------------------------
 
     @staticmethod
-    @c.Tests.MARK.parametrize("lookup", _RESOLUTION_LOOKUP_CASES)
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "lookup", _RESOLUTION_LOOKUP_CASES
+    )
     def test_resolution_is_case_insensitive(
         registry: p.Ldif.DnRegistry,
         lookup: str,
@@ -118,7 +124,7 @@ class TestsFlextLdifDnCaseHandling:
         )
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "lookup",
         ["cn=admin, dc=com", "cn=admin,  dc=com", "CN=Admin , DC=Com"],
     )
@@ -162,7 +168,7 @@ class TestsFlextLdifDnCaseHandling:
         tests.tm.ok(result.unwrap())
 
     @staticmethod
-    @c.Tests.MARK.parametrize(
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         "variants",
         [
             ("cn=admin,dc=com", "CN=Admin,DC=Com"),

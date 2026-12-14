@@ -12,6 +12,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import flext_infra
+
 import tests
 from tests import c, p
 
@@ -70,7 +72,9 @@ class TestsFlextLdifStatisticsService:
         stats: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(result)
         tests.tm.that(stats, is_=tests.m.Ldif.EntriesStatistics)
 
-    @c.Tests.MARK.parametrize(c.Aggregation.COUNT, [0, 1, 2, 5])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        c.Aggregation.COUNT, [0, 1, 2, 5]
+    )
     def test_total_entries_equals_input_count(
         self,
         api: p.Ldif.LdifClient,
@@ -112,7 +116,9 @@ class TestsFlextLdifStatisticsService:
         tests.tm.that(stats.server_type_distribution.get(c.Tests.RFC, 0), eq=1)
         tests.tm.that(stats.server_type_distribution.get(c.Tests.OID, 0), eq=1)
 
-    @c.Tests.MARK.parametrize("server_type", [c.Tests.RFC, c.Tests.OID])
+    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+        "server_type", [c.Tests.RFC, c.Tests.OID]
+    )
     def test_single_server_type_produces_single_count(
         self,
         api: p.Ldif.LdifClient,
