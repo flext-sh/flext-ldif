@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import MutableMapping, MutableSequence, Sequence
 
 import flext_ldif
-from flext_ldif import p, t
+from flext_ldif import p, t, u
 from flext_ldif.servers import _oid
 from flext_ldif.servers._oid import FlextLdifServersOidEntryMetadata
 from flext_ldif.servers._rfc import FlextLdifServersRfcEntry
@@ -67,7 +67,7 @@ class FlextLdifServersOidEntryBoolean(
                             converted_values,
                         )
                     )
-                    FlextLdifServersOidEntryBoolean._module_logger.debug(
+                    u.debug(
                         "Converted boolean attribute OID→RFC",
                         attribute_name=attr_name,
                     )
@@ -154,7 +154,7 @@ class FlextLdifServersOidEntryBoolean(
             rfc_value, rfc_value
         )
         restored_attrs[attr_name] = [oid_value]
-        FlextLdifServersOidEntryBoolean._module_logger.debug(
+        u.debug(
             "Restored OID boolean format from metadata",
             attribute_name=attr_name,
             rfc_value=rfc_value,

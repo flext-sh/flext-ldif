@@ -189,9 +189,6 @@ class FlextLdifServersOidEntryParse(
         try:
             return self._post_parse_oid_entry(entry)
         except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
-            FlextLdifServersOidEntryParse._module_logger.exception(
-                "OID post-parse entry hook failed",
-            )
             return flext_ldif.r[p.Ldif.Entry].fail_op("OID post-parse entry hook", e)
 
     def _post_parse_oid_entry(self, entry: p.Ldif.Entry) -> p.Result[p.Ldif.Entry]:
@@ -278,7 +275,7 @@ class FlextLdifServersOidEntryParse(
             == (_oid.FlextLdifConstantsServersOid).SCHEMA_DN_SERVER.lower()
         ):
             normalized_dn = flext_ldif.c.Ldif.RFC_SCHEMA_DN
-            FlextLdifServersOidEntryParse._module_logger.debug(
+            u.debug(
                 "OID→RFC transform: Normalizing schema DN",
                 original_dn=cleaned_dn,
                 normalized_dn=normalized_dn,
