@@ -79,7 +79,7 @@ src/flext_ldif/
 
 - **flext-core**: Foundation patterns and r error handling
 - **flext-observability**: Monitoring and tracing integration
-- **Type Safety**: MyPy strict mode adoption; aiming for 95%+ coverage
+- **Type Safety**: Pyrefly strict mode adoption; aiming for 95%+ coverage
 
 ## Module Responsibilities
 
@@ -110,7 +110,7 @@ src/flext_ldif/
 ### Code Quality Requirements
 
 - **Test Coverage**: 90%+ target across all modules
-- **Type Safety**: Strict MyPy validation
+- **Type Safety**: Strict Pyrefly validation
 - **Documentation**: Complete docstrings following PEP 257
 - **Linting**: Ruff with strict rules enabled
 
