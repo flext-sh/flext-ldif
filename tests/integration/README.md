@@ -189,7 +189,7 @@ Run from the active workspace root:
 ```bash
 make setup
 make check
-make test
+make tests
 ```
 
 The test verb owns scope, impact selection, retained Testmon state, markers, and
@@ -508,7 +508,7 @@ def test_valid_entry(self, api: ldif) -> None:
 
 ```bash
 # Coverage is configured by the canonical test owner
-make test
+make tests
 ```
 
 ## 🆕 Adding New Integration Tests
@@ -593,7 +593,7 @@ def test_roundtrip_preserves_attributes(self, api: ldif) -> None:
 
 ```bash
 make setup
-make test
+make tests
 ```
 
 ### Fixture Not Found
@@ -602,7 +602,7 @@ make test
 
 **Solution**: Verify fixture is defined in `conftest.py` and file is named correctly
 
-Read the fixture owner and rerun `make test` from the workspace root.
+Read the fixture owner and rerun `make tests` from the workspace root.
 
 ### Docker Container Errors
 
@@ -620,7 +620,7 @@ docker logs ldif-test-ldap
 
 ### Type Checking Errors
 
-**Problem**: MyPy errors when running with strict mode
+**Problem**: Pyrefly errors when running with strict mode
 
 **Solution**: Ensure proper type annotations in test code
 
@@ -638,7 +638,7 @@ All integration tests are run in CI/CD pipelines:
 make check
 
 # Just tests
-make test
+make tests
 
 ```
 
@@ -648,7 +648,7 @@ Tests run with:
 
 - Python 3.13+
 - All dependencies from `pyproject.toml`
-- Strict type checking (MyPy/Pyrefly)
+- Strict type checking (Pyrefly)
 - Linting (Ruff)
 - Coverage minimum 65%
 
