@@ -410,7 +410,7 @@ uid: user{i:05d}
 
 ```bash
 # Run tests with coverage (thresholds configured in pyproject.toml)
-make test
+make tests
 
 # Generate HTML coverage report
 pytest --cov --cov-report=html --cov-report=term-missing
@@ -426,10 +426,9 @@ pytest -m integration --cov --cov-report=term
 
 ```bash
 # Run all quality checks
-make test             # Full test suite
-make test-unit        # Unit tests only
-make test-integration # Integration tests only
-make test-performance # Performance benchmarks
+make tests            # Incremental test suite
+make tests TESTS=tests/unit        # Unit tests only
+make tests TESTS=tests/integration # Integration tests only
 
 # Continuous testing
 pytest --watch # Watch mode for development

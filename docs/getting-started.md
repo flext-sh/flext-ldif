@@ -52,7 +52,7 @@ FLEXT-LDIF integrates with the broader FLEXT ecosystem:
 ```bash
 # Run from the active workspace root
 make setup
-ai-hub run -- make test
+ai-hub run -- make tests
 ```
 
 ### Development Commands
@@ -68,7 +68,7 @@ ai-hub run -- make check
 ai-hub run -- make check
 ai-hub run -- make check
 ai-hub run -- make check
-ai-hub run -- make test
+ai-hub run -- make tests
 ai-hub run -- make build
 ```
 
