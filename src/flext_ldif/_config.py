@@ -9,7 +9,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Annotated, ClassVar
+from typing import Annotated, ClassVar
 
 from flext_cli import FlextCliConfig, m, t
 
@@ -40,8 +40,8 @@ class FlextLdifConfig(FlextCliConfig):
     ] = ConfigNamespace()
 
 
-if TYPE_CHECKING:
-    config: FlextLdifConfig
+config: FlextLdifConfig
+"""The process-wide frozen config singleton; resolved on first read."""
 
 
 def __getattr__(name: str) -> FlextLdifConfig:

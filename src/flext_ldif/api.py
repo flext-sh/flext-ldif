@@ -6,8 +6,6 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from flext_ldif.services import FlextLdifFacade
 
 
@@ -17,8 +15,8 @@ class FlextLdif(FlextLdifFacade):
     __init__ = FlextLdifFacade.__init__
 
 
-if TYPE_CHECKING:
-    ldif: FlextLdif
+ldif: FlextLdif
+"""The process-wide ldif facade singleton; resolved on first read."""
 
 
 def __getattr__(name: str) -> FlextLdif:

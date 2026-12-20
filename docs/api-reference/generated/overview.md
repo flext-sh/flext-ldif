@@ -18,13 +18,13 @@
   Python Modules, Typing :: Typed
 - Project class: `domain`
 - Keywords: `adapter`, `enterprise`, `flext`, `integration`, `typed`
-- Main facades: `FlextLdif`, `FlextLdifConfig`, `FlextLdifConstants`, `FlextLdifModels`,
-  `FlextLdifProtocols`, `FlextLdifServiceBase`, `FlextLdifSettings`, `FlextLdifShared`
+- Main facades: `FlextLdifVersion`, `FlextLdifConfig`, `FlextLdifSettings`, `FlextLdif`,
+  `FlextLdifServiceBase`, `FlextLdifConstants`, `FlextLdifModels`, `FlextLdifProtocols`
   (+3 more)
-- Alias exports: `c`, `d`, `e`, `h`, `m`, `p`, `r`, `s`, `t`, `u`, `x`
-- Public symbol exports: `FlextLdif`, `FlextLdifConfig`, `FlextLdifConstants`,
-  `FlextLdifModels`, `FlextLdifProtocols`, `FlextLdifServiceBase`, `FlextLdifSettings`,
-  `FlextLdifShared`, `FlextLdifTypes`, `FlextLdifUtilities` (+5 more)
+- Alias exports: `s`, `c`, `m`, `p`, `t`, `u`, `d`, `e`, `h`, `r`, `x`
+- Public symbol exports: `FlextLdifVersion`, `FlextLdifConfig`, `config`,
+  `FlextLdifSettings`, `settings`, `FlextLdif`, `ldif`, `FlextLdifServiceBase`, `main`,
+  `FlextLdifConstants` (+5 more)
 - Exported module shortcuts: *none*
 - Generated module pages: `9`
 
