@@ -74,7 +74,7 @@ class FlextLdifServersOidAclToOud:
     def depth_below(anchor: str, key: str) -> int:
         """Return the RDN count of ``key`` below its ancestor-or-self ``anchor``."""
         if anchor == key:
-            return 0
+            return c.ZERO
         if not anchor:
             return key.count(",") + 1
         return key.count(",") - anchor.count(",")
@@ -466,7 +466,7 @@ class FlextLdifServersOidAclToOud:
             nested = cls._group_defect(directory, member, seen | {key})
             if nested:
                 return nested
-        return ""
+        return c.DEFAULT_EMPTY_STRING
 
     @classmethod
     def _group_leaf(

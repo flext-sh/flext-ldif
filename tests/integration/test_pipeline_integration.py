@@ -13,8 +13,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableMapping, MutableSequence
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import flext_infra
 
@@ -23,54 +22,50 @@ import tests
 if TYPE_CHECKING:
     from pathlib import Path
 
-    type _Entry = tests.p.Ldif.Entry
-    type _Attributes = MutableMapping[str, MutableSequence[str]]
-
-
-SINGLE_ENTRY = (
-    "dn: cn=test,dc=example,dc=com\n"
-    "objectClass: person\n"
-    "cn: test\n"
-    "sn: Test\n"
-    "mail: test@example.com\n"
-)
-THREE_ENTRIES = (
-    "dn: cn=user1,dc=example,dc=com\nobjectClass: person\ncn: user1\nsn: User1\n\n"
-    "dn: cn=user2,dc=example,dc=com\nobjectClass: person\ncn: user2\nsn: User2\n\n"
-    "dn: cn=user3,dc=example,dc=com\nobjectClass: person\ncn: user3\nsn: User3\n"
-)
-GROUP_ENTRY = (
-    "dn: cn=group,dc=example,dc=com\n"
-    "objectClass: groupOfNames\n"
-    "cn: group\n"
-    "member: cn=user1,dc=example,dc=com\n"
-    "member: cn=user2,dc=example,dc=com\n"
-    "member: cn=user3,dc=example,dc=com\n"
-)
-WITH_HEADER = (
-    "version: 1\n"
-    "# Comment line\n"
-    "dn: cn=test,dc=example,dc=com\n"
-    "objectClass: person\n"
-    "cn: test\n"
-    "sn: Test\n"
-)
-
 
 class TestsFlextLdifPipelineIntegration:
     """Behavioral contract tests for ``ldif`` facade workflows."""
 
+    SINGLE_ENTRY: ClassVar[str] = (
+        "dn: cn=test,dc=example,dc=com\n"
+        "objectClass: person\n"
+        "cn: test\n"
+        "sn: Test\n"
+        "mail: test@example.com\n"
+    )
+    THREE_ENTRIES: ClassVar[str] = (
+        "dn: cn=user1,dc=example,dc=com\nobjectClass: person\ncn: user1\nsn: User1\n\n"
+        "dn: cn=user2,dc=example,dc=com\nobjectClass: person\ncn: user2\nsn: User2\n\n"
+        "dn: cn=user3,dc=example,dc=com\nobjectClass: person\ncn: user3\nsn: User3\n"
+    )
+    GROUP_ENTRY: ClassVar[str] = (
+        "dn: cn=group,dc=example,dc=com\n"
+        "objectClass: groupOfNames\n"
+        "cn: group\n"
+        "member: cn=user1,dc=example,dc=com\n"
+        "member: cn=user2,dc=example,dc=com\n"
+        "member: cn=user3,dc=example,dc=com\n"
+    )
+    WITH_HEADER: ClassVar[str] = (
+        "version: 1\n"
+        "# Comment line\n"
+        "dn: cn=test,dc=example,dc=com\n"
+        "objectClass: person\n"
+        "cn: test\n"
+        "sn: Test\n"
+    )
+
     @staticmethod
-    def _dn_value(entry: _Entry) -> str:
+    def _dn_value(entry: tests.p.Ldif.Entry) -> str:
         """Return the public DN string, asserting the contract populated it."""
         dn = tests.tm.not_none(entry.dn)
         return dn.value
 
     @staticmethod
-    def _attributes(entry: _Entry) -> _Attributes:
+    def _attributes(entry: tests.p.Ldif.Entry) -> tests.t.MutableStrSequenceMapping:
         """Return the public attribute mapping, asserting it was populated."""
         validated_attributes = tests.tm.not_none(entry.attributes)
-        attributes: _Attributes = validated_attributes.attributes
+        attributes: tests.t.MutableStrSequenceMapping = validated_attributes.attributes
         return attributes
 
     @staticmethod
@@ -96,7 +91,7 @@ class TestsFlextLdifPipelineIntegration:
 
     def test_parse_ldif_preserves_distinguished_name(self) -> None:
         """The parsed entry exposes the source DN through its public value."""
-        response = tests.ldif().parse_ldif(SINGLE_ENTRY).unwrap()
+        response = tests.ldif().parse_ldif(self.SINGLE_ENTRY).unwrap()
 
         tests.tm.that(
             self._dn_value(response.entries[0]), eq="cn=test,dc=example,dc=com"
@@ -104,7 +99,7 @@ class TestsFlextLdifPipelineIntegration:
 
     def test_parse_ldif_preserves_attribute_values(self) -> None:
         """Parsed attributes are exposed verbatim via the public mapping."""
-        response = tests.ldif().parse_ldif(SINGLE_ENTRY).unwrap()
+        response = tests.ldif().parse_ldif(self.SINGLE_ENTRY).unwrap()
 
         attributes = self._attributes(response.entries[0])
         tests.tm.that(attributes["cn"], eq=["test"])
@@ -113,7 +108,7 @@ class TestsFlextLdifPipelineIntegration:
 
     def test_parse_ldif_preserves_multivalued_attribute_ordering(self) -> None:
         """Repeated attributes surface as an ordered list of every value."""
-        response = tests.ldif().parse_ldif(GROUP_ENTRY).unwrap()
+        response = tests.ldif().parse_ldif(self.GROUP_ENTRY).unwrap()
 
         members = self._attributes(response.entries[0])["member"]
         tests.tm.that(
@@ -127,7 +122,7 @@ class TestsFlextLdifPipelineIntegration:
 
     def test_parse_ldif_ignores_version_and_comment_header(self) -> None:
         """RFC header lines are consumed without becoming entry attributes."""
-        response = tests.ldif().parse_ldif(WITH_HEADER).unwrap()
+        response = tests.ldif().parse_ldif(self.WITH_HEADER).unwrap()
 
         attributes = self._attributes(response.entries[0])
         tests.tm.that(attributes, has="cn")
@@ -136,21 +131,31 @@ class TestsFlextLdifPipelineIntegration:
     @staticmethod
     def test_parse_ldif_reports_detected_server_type() -> None:
         """A generic document is detected as the RFC server type."""
-        response = tests.ldif().parse_ldif(SINGLE_ENTRY).unwrap()
+        response = (
+            tests
+            .ldif()
+            .parse_ldif(TestsFlextLdifPipelineIntegration.SINGLE_ENTRY)
+            .unwrap()
+        )
 
         tests.tm.that(response.detected_server_type, eq="rfc")
 
     @staticmethod
     def test_parse_ldif_statistics_match_entry_count() -> None:
         """The response statistics agree with the observable entry list."""
-        response = tests.ldif().parse_ldif(THREE_ENTRIES).unwrap()
+        response = (
+            tests
+            .ldif()
+            .parse_ldif(TestsFlextLdifPipelineIntegration.THREE_ENTRIES)
+            .unwrap()
+        )
 
         tests.tm.that(response.statistics.total_entries, eq=len(response.entries))
 
     def test_parse_ldif_from_file_path(self, tmp_path: Path) -> None:
         """Parsing a filesystem path yields the same entries as a string."""
         ldif_file = tmp_path / "test.ldif"
-        ldif_file.write_text(SINGLE_ENTRY)
+        ldif_file.write_text(self.SINGLE_ENTRY)
 
         response = tests.ldif().parse_ldif(ldif_file).unwrap()
 
@@ -173,7 +178,12 @@ class TestsFlextLdifPipelineIntegration:
     @staticmethod
     def test_parse_map_combinator_projects_entry_count() -> None:
         """FlextResult.map transforms the success value without unwrapping."""
-        count = tests.ldif().parse_ldif(THREE_ENTRIES).map(lambda r: len(r.entries))
+        count = (
+            tests
+            .ldif()
+            .parse_ldif(TestsFlextLdifPipelineIntegration.THREE_ENTRIES)
+            .map(lambda r: len(r.entries))
+        )
 
         tests.tm.ok(count)
         tests.tm.that(count.unwrap(), eq=3)
@@ -182,7 +192,12 @@ class TestsFlextLdifPipelineIntegration:
     def test_validate_entries_accepts_wellformed_entries() -> None:
         """Validation of parsed entries succeeds through the public API."""
         api = tests.ldif()
-        entries = api.parse_ldif(SINGLE_ENTRY).unwrap().entries
+        entries = (
+            api
+            .parse_ldif(TestsFlextLdifPipelineIntegration.SINGLE_ENTRY)
+            .unwrap()
+            .entries
+        )
 
         tests.tm.ok(api.validate_entries(entries))
 
@@ -190,7 +205,12 @@ class TestsFlextLdifPipelineIntegration:
     def test_write_produces_content_and_statistics() -> None:
         """Writing entries returns serialized content plus matching statistics."""
         api = tests.ldif()
-        entries = api.parse_ldif(SINGLE_ENTRY).unwrap().entries
+        entries = (
+            api
+            .parse_ldif(TestsFlextLdifPipelineIntegration.SINGLE_ENTRY)
+            .unwrap()
+            .entries
+        )
 
         written = api.write(entries).unwrap()
 

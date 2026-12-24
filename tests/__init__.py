@@ -87,7 +87,7 @@ if TYPE_CHECKING:
     from tests.constants import TestsFlextLdifConstants, c
     from tests.constants_ldap import TestsFlextLdifConstantsLdap
     from tests.models import TestsFlextLdifModels, m
-    from tests.protocols import TestsFlextLdifProtocols, TestsFlextLdifProtocolsLdap, p
+    from tests.protocols import TestsFlextLdifProtocols, p
     from tests.settings import TestsFlextLdifSettings
     from tests.typings import TestsFlextLdifTypes, t
     from tests.utilities import TestsFlextLdifUtilities, u
@@ -157,7 +157,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "TestsFlextLdifConstantsLdap": ".constants_ldap",
     "TestsFlextLdifModels": ".models",
     "TestsFlextLdifProtocols": ".protocols",
-    "TestsFlextLdifProtocolsLdap": ".protocols",
     "TestsFlextLdifServiceBase": ".base",
     "TestsFlextLdifSettings": ".settings",
     "TestsFlextLdifTypes": ".typings",
@@ -247,7 +246,6 @@ __all__ = (
     "TestsFlextLdifConstantsLdap",
     "TestsFlextLdifModels",
     "TestsFlextLdifProtocols",
-    "TestsFlextLdifProtocolsLdap",
     "TestsFlextLdifServiceBase",
     "TestsFlextLdifSettings",
     "TestsFlextLdifTypes",
