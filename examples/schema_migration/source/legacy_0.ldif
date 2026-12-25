@@ -1,0 +1,5 @@
+dn: cn=Legacy User1,ou=People,dc=example,dc=com
+objectClass: person
+cn: Legacy User1
+sn: User1
+emailAddress: legacy1@example.com

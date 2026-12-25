@@ -9,10 +9,10 @@ from __future__ import annotations
 from flext_ldif._constants import FlextLdifConstantsServersRfc as _RfcConstants
 
 
-class FlextLdifConstantsServersRfc(
+class FlextLdifServersRfcConstants(
     _RfcConstants,
 ):
     """Thin inheritor: declarations live in _constants parts."""
 
 
-__all__: list[str] = ["FlextLdifConstantsServersRfc"]
+__all__: list[str] = ["FlextLdifServersRfcConstants"]

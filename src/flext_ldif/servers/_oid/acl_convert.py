@@ -30,55 +30,55 @@ class FlextLdifServersOidAclConvert:
         return flext_ldif.m.Ldif.AclSubjectMatcherCatalog(
             matchers=(
                 flext_ldif.m.Ldif.AclSubjectMatcher(
-                    pattern=_oid.FlextLdifConstantsServersOid.OID_SUBJ_SUPERUSER_RE,
+                    pattern=_oid.FlextLdifServersOidConstants.OID_SUBJ_SUPERUSER_RE,
                     subj_type="superuser",
                     value_group=flext_ldif.c.Ldif.DIRECTORY_MANAGER_DN,
                     perms_group=1,
                 ),
                 flext_ldif.m.Ldif.AclSubjectMatcher(
-                    pattern=_oid.FlextLdifConstantsServersOid.OID_SUBJ_GROUP_RE,
+                    pattern=_oid.FlextLdifServersOidConstants.OID_SUBJ_GROUP_RE,
                     subj_type="group",
                     value_group=1,
                     perms_group=2,
                 ),
                 flext_ldif.m.Ldif.AclSubjectMatcher(
-                    pattern=_oid.FlextLdifConstantsServersOid.OID_SUBJ_DN_RE,
+                    pattern=_oid.FlextLdifServersOidConstants.OID_SUBJ_DN_RE,
                     subj_type=flext_ldif.c.ContextScope.USER,
                     value_group=1,
                     perms_group=2,
                 ),
                 flext_ldif.m.Ldif.AclSubjectMatcher(
-                    pattern=_oid.FlextLdifConstantsServersOid.OID_SUBJ_QUOTED_DN_RE,
+                    pattern=_oid.FlextLdifServersOidConstants.OID_SUBJ_QUOTED_DN_RE,
                     subj_type=flext_ldif.c.ContextScope.USER,
                     value_group=1,
                     perms_group=2,
                 ),
                 flext_ldif.m.Ldif.AclSubjectMatcher(
-                    pattern=_oid.FlextLdifConstantsServersOid.OID_SUBJ_SELF_RE,
+                    pattern=_oid.FlextLdifServersOidConstants.OID_SUBJ_SELF_RE,
                     subj_type="self",
                     value_group="self",
                     perms_group=1,
                 ),
                 flext_ldif.m.Ldif.AclSubjectMatcher(
-                    pattern=_oid.FlextLdifConstantsServersOid.OID_SUBJ_ANYONE_RE,
+                    pattern=_oid.FlextLdifServersOidConstants.OID_SUBJ_ANYONE_RE,
                     subj_type="anyone",
                     value_group="anyone",
                     perms_group=1,
                 ),
                 flext_ldif.m.Ldif.AclSubjectMatcher(
-                    pattern=_oid.FlextLdifConstantsServersOid.OID_SUBJ_DNATTR_RE,
+                    pattern=_oid.FlextLdifServersOidConstants.OID_SUBJ_DNATTR_RE,
                     subj_type="dnattr",
                     value_group=1,
                     perms_group=2,
                 ),
                 flext_ldif.m.Ldif.AclSubjectMatcher(
-                    pattern=_oid.FlextLdifConstantsServersOid.OID_SUBJ_GROUPATTR_RE,
+                    pattern=_oid.FlextLdifServersOidConstants.OID_SUBJ_GROUPATTR_RE,
                     subj_type="groupattr",
                     value_group=1,
                     perms_group=2,
                 ),
                 flext_ldif.m.Ldif.AclSubjectMatcher(
-                    pattern=_oid.FlextLdifConstantsServersOid.OID_SUBJ_GUIDATTR_RE,
+                    pattern=_oid.FlextLdifServersOidConstants.OID_SUBJ_GUIDATTR_RE,
                     subj_type="guidattr",
                     value_group=1,
                     perms_group=2,
@@ -111,7 +111,7 @@ class FlextLdifServersOidAclConvert:
             The typed modifiers, or the typed failure.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         result = flext_ldif.r[p.Ldif.OidAclSubjectModifiers]
         modifiers = flext_ldif.m.Ldif.OidAclSubjectModifiers()
         seen: set[str] = set()
@@ -207,7 +207,7 @@ class FlextLdifServersOidAclConvert:
             ))
         if not lowered.startswith(flext_ldif.c.Ldif.AclTargetType.ATTR):
             return result.fail(f"Unknown ACL target: {content[:40]!r}")
-        match = _oid.FlextLdifConstantsServersOid.OID_ATTR_TARGET_RE.match(content)
+        match = _oid.FlextLdifServersOidConstants.OID_ATTR_TARGET_RE.match(content)
         if match is None:
             return result.fail(
                 f"OID attribute target {content[:40]!r} is neither attr=* nor "
@@ -249,7 +249,7 @@ class FlextLdifServersOidAclConvert:
         if body == flext_ldif.c.Ldif.ACL_WILDCARD and body == target_attrs:
             return flext_ldif.r[bool].ok(value=True)
         names = [name.strip() for name in body.split(",")]
-        descriptor = _oid.FlextLdifConstantsServersOid.OID_ATTR_DESCRIPTOR_RE
+        descriptor = _oid.FlextLdifServersOidConstants.OID_ATTR_DESCRIPTOR_RE
         if not all(descriptor.match(name) for name in names):
             return flext_ldif.r[bool].fail(
                 f"OID attribute target {target_attrs!r} is not '*' or a list of "
@@ -352,7 +352,7 @@ class FlextLdifServersOidAclConvert:
             The typed failure naming an object keyword when one is present.
 
         """
-        keyword = (_oid.FlextLdifConstantsServersOid).OID_ACL_OBJECT_KEYWORD_RE.search(
+        keyword = (_oid.FlextLdifServersOidConstants).OID_ACL_OBJECT_KEYWORD_RE.search(
             text
         )
         if keyword is not None:
@@ -383,7 +383,7 @@ class FlextLdifServersOidAclConvert:
         """
         subjects: list[p.Ldif.OidAclSubject] = []
         cursor = 0
-        for clause in (_oid.FlextLdifConstantsServersOid).OID_BY_CLAUSE_RE.finditer(
+        for clause in (_oid.FlextLdifServersOidConstants).OID_BY_CLAUSE_RE.finditer(
             content
         ):
             gap = content[cursor : clause.start()].strip()
@@ -433,7 +433,7 @@ class FlextLdifServersOidAclConvert:
         if parsed_target.failure:
             return flext_ldif.r[p.Ldif.OidAclRule].from_failure(parsed_target)
         target_type, target_attrs, target_filter, content = parsed_target.value
-        keywords = _oid.FlextLdifConstantsServersOid.OID_ACL_OBJECT_KEYWORDS_RE.match(
+        keywords = _oid.FlextLdifServersOidConstants.OID_ACL_OBJECT_KEYWORDS_RE.match(
             content
         )
         deny_group_override = bool(keywords and keywords.group("dgo"))

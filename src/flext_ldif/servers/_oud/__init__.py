@@ -26,13 +26,12 @@ if TYPE_CHECKING:
     from flext_ldif.servers._oud.helpers import FlextLdifServersOudHelpers
     from flext_ldif.servers._oud.schema import FlextLdifServersOudSchema
     from flext_ldif.servers._oud.schema_write import FlextLdifServersOudSchemaWrite
-    from flext_ldif.servers._oud.server_constants import FlextLdifConstantsServersOud
+    from flext_ldif.servers._oud.server_constants import FlextLdifServersOudConstants
     from flext_ldif.servers._oud.server_utilities import FlextLdifUtilitiesServersOud
     from flext_ldif.servers._oud.transform import FlextLdifServersOudTransform
 
 
 _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
-    "FlextLdifConstantsServersOud": ".server_constants",
     "FlextLdifServersOudAci": ".aci",
     "FlextLdifServersOudAciProcess": ".aci_process",
     "FlextLdifServersOudAcl": ".acl",
@@ -42,6 +41,7 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifServersOudAclWrite": ".acl_write",
     "FlextLdifServersOudComments": ".comments",
     "FlextLdifServersOudCommentsAcl": ".comments_acl",
+    "FlextLdifServersOudConstants": ".server_constants",
     "FlextLdifServersOudEntry": ".entry",
     "FlextLdifServersOudEntryParse": ".entry_parse",
     "FlextLdifServersOudHelpers": ".helpers",
@@ -51,7 +51,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifUtilitiesServersOud": ".server_utilities",
 }
 __all__ = (
-    "FlextLdifConstantsServersOud",
     "FlextLdifServersOudAci",
     "FlextLdifServersOudAciProcess",
     "FlextLdifServersOudAcl",
@@ -61,6 +60,7 @@ __all__ = (
     "FlextLdifServersOudAclWrite",
     "FlextLdifServersOudComments",
     "FlextLdifServersOudCommentsAcl",
+    "FlextLdifServersOudConstants",
     "FlextLdifServersOudEntry",
     "FlextLdifServersOudEntryParse",
     "FlextLdifServersOudHelpers",

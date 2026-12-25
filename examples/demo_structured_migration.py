@@ -1,11 +1,7 @@
-"""Demo: Structured Migration with 6-File Output.
+"""Migrate one RFC source file and read the migrated output.
 
-This example demonstrates the new structured migration feature that produces
-6 organized LDIF files (00-schema through 06-rejected) with:
-- Automatic categorization (schema, hierarchy, users, groups, ACLs, data)
-- Removed attribute tracking and commenting
-- Jinja2 header templates
-- Unlimited line width (no line folding)
+The source holds a schema entry, containers, users, a group and data. The
+migration writes one LDIF file for the source, with the entries it migrated.
 
 Copyright (c) 2026 FLEXT Team. All rights reserved.
 SPDX-License-Identifier: MIT
@@ -13,6 +9,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
+import sys
 import tempfile
 from pathlib import Path
 
@@ -21,7 +18,7 @@ from examples import p
 
 
 def main() -> None:
-    """Run structured migration demo."""
+    """Migrate the sample source and print each output file."""
     test_ldif = (
         "dn: cn=schema\nobjectClass: subschema\ncn: schema\nattributeTypes: ( "
         "1.2.3.4 NAME 'customAttr' SYNTAX 1.3.6.1.4.1.1466.115.121.1.15 )\n\n"
@@ -60,12 +57,7 @@ def main() -> None:
         )
         pipeline_result = result.unwrap()
         for path in pipeline_result.output_files:
-            file_path = Path(path)
-            if file_path.exists():
-                _lines = len(file_path.read_text(encoding="utf-8").splitlines())
-        user_file = output_dir / "02-users.ldif"
-        if user_file.exists():
-            _content = user_file.read_text(encoding="utf-8")
+            sys.stdout.write(Path(path).read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

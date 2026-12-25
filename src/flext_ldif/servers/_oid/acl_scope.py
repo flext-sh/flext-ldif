@@ -56,7 +56,7 @@ class FlextLdifServersOidAclScope:
     @staticmethod
     def scope_depths(scope: str | None) -> tuple[int, int | None]:
         """Return the depth interval below the anchor a region scope covers."""
-        scopes = _oid.FlextLdifConstantsServersOid.AclScope
+        scopes = _oid.FlextLdifServersOidConstants.AclScope
         depths: dict[str | None, tuple[int, int | None]] = {
             scopes.DEPTH_TWO: (2, None),
             scopes.BASE: (0, 0),
@@ -73,7 +73,7 @@ class FlextLdifServersOidAclScope:
             The resulting ``str``.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         if level == flext_ldif.c.Ldif.AclConvertType.ORCLACI:
             return constants.ACL_ACP_ADD_SCOPE
         return constants.ACL_ENTRYLEVEL_ADD_SCOPE
@@ -81,7 +81,7 @@ class FlextLdifServersOidAclScope:
     @classmethod
     def level_region(cls, level: str, right: str) -> str | None:
         """Return the OUD region one level decides for one OID right."""
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         if right == constants.ACL_RIGHT_ADD:
             return cls.add_scope(level)
         if level == flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI:

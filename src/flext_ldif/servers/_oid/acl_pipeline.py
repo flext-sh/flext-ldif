@@ -106,7 +106,7 @@ class FlextLdifServersOidAclPipeline:
             One statement per distinct remainder, rights in OUD order.
 
         """
-        order = _oid.FlextLdifConstantsServersOid.OUD_RIGHTS_ORDER
+        order = _oid.FlextLdifServersOidConstants.OUD_RIGHTS_ORDER
         merged: dict[str, p.Ldif.AciStatement] = {}
         for statement in statements:
             key = statement.model_copy(update={"rights": ()}).model_dump_json()
@@ -224,7 +224,7 @@ class FlextLdifServersOidAclPipeline:
             The ``orclaci``/``orclentrylevelaci`` names, or the typed failure.
 
         """
-        separator = _oid.FlextLdifConstantsServersOid.OID_ATTR_OPTION_SEPARATOR
+        separator = _oid.FlextLdifServersOidConstants.OID_ATTR_OPTION_SEPARATOR
         bases = {name: name.split(separator, 1)[0].lower() for name in names}
         optioned = [
             name

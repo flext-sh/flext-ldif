@@ -54,7 +54,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
 
     def is_privilege(self, leaf: p.Ldif.AclBindLeaf) -> bool:
         """Return whether a group leaf is a source privilege group (Q5)."""
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         if leaf.kind != constants.AclLeafKind.GROUP:
             return False
         group = self._directory.groups.get(leaf.key)
@@ -179,7 +179,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             matches a filter, or the failure when one does.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         to_oud = _oid.FlextLdifServersOidAclToOud
         result = flext_ldif.r[list[p.Ldif.AclDecision]]
         rule = decision.rule
@@ -237,7 +237,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The denial split by filter, the denial itself, or the failure.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         to_oud = _oid.FlextLdifServersOidAclToOud
         result = flext_ldif.r[list[p.Ldif.AclDecision]]
         bind, rule = decision.bind, decision.rule
@@ -333,7 +333,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             placements: subject, required subject, filter, anchor, scope.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         to_oud = _oid.FlextLdifServersOidAclToOud
         acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
         entry = flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
@@ -472,7 +472,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The forms (one per matching parent under E7), or the failure.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         result = flext_ldif.r[list[p.Ldif.AclForm]]
         entry_level = rule.level == flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI
         scope = constants.AclScope.BASE.value if entry_level else None
@@ -519,7 +519,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The add forms, or the failure.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         result = flext_ldif.r[list[p.Ldif.AclForm]]
         deny = resolution.effect == constants.AclEffect.DENY
         constraint = (
@@ -568,7 +568,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             One form per matching parent, or the filter failure.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         to_oud = _oid.FlextLdifServersOidAclToOud
         result = flext_ldif.r[list[p.Ldif.AclForm]]
         deny = resolution.effect == constants.AclEffect.DENY
@@ -633,7 +633,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The resulting ``m.Ldif.AclForm``.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         right = resolution.right
         deny = resolution.effect == constants.AclEffect.DENY
         rights: tuple[str, ...] = (right,)
@@ -675,7 +675,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The resulting ``m.Ldif.AclBindLeaf``.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         if leaf.kind != constants.AclLeafKind.ANYONE:
             return leaf
         return m.Ldif.AclBindLeaf(
@@ -695,7 +695,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The grant's statements, or the failure.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         forms = self.form(rule, resolution)
         if forms.failure:
             return flext_ldif.r[list[p.Ldif.AciStatement]].from_failure(forms)
@@ -776,7 +776,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The denial's statements, or the failure.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         result = flext_ldif.r[list[p.Ldif.AciStatement]]
         if not rule.key:
             self._event(
@@ -936,7 +936,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             return result.ok([decision])
         if len(grants) > 1:
             self._event(
-                _oid.FlextLdifConstantsServersOid.AclRule.E6,
+                _oid.FlextLdifServersOidConstants.AclRule.E6,
                 rule,
                 f"overlapping filters {sorted(grants)} decide in OID in a "
                 "non-deterministic order",
@@ -979,7 +979,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The parent-bound leaf.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         kinds = constants.AclLeafKind
         if leaf.kind == kinds.SELF:
             value = f"{constants.OUD_USERATTR_PARENT}{constants.OUD_ADD_SELF_ATTR}"
@@ -1007,7 +1007,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The statement ready to render, or the add-subject failure.
 
         """
-        if _oid.FlextLdifConstantsServersOid.ACL_RIGHT_ADD not in statement.rights:
+        if _oid.FlextLdifServersOidConstants.ACL_RIGHT_ADD not in statement.rights:
             return flext_ldif.r[p.Ldif.AciStatement].ok(statement)
         bind = statement.bind
         leaves = flext_ldif.r.traverse((bind.include, *bind.exclude), cls._add_leaf)
@@ -1034,7 +1034,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             All statements, or the first failure.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         entry = flext_ldif.c.Ldif.AclConvertType.ORCLENTRYLEVELACI.value
         acp = flext_ldif.c.Ldif.AclConvertType.ORCLACI.value
         statements: list[p.Ldif.AciStatement] = []
@@ -1074,7 +1074,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
             The resulting ``str``.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         kinds = constants.AclLeafKind
         prefix = flext_ldif.c.Ldif.LDAP_PREFIX
         userdn = flext_ldif.c.Ldif.OudSubjectType.USERDN.value
@@ -1143,7 +1143,7 @@ class FlextLdifServersOidAclRender(FlextLdifServersOidAclRegion):
         if statement.attrs.negated and names:
             parts.append(f'(targetattr{flext_ldif.c.Ldif.OUD_ATTR_NEGATION}"{names}")')
         else:
-            everything = _oid.FlextLdifConstantsServersOid.OUD_TARGETATTR_ALL
+            everything = _oid.FlextLdifServersOidConstants.OUD_TARGETATTR_ALL
             parts.append(f'(targetattr="{names or everything}")')
         if statement.targetfilter:
             parts.append(f'(targetfilter="{statement.targetfilter}")')

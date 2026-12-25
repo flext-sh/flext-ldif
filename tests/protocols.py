@@ -13,6 +13,7 @@ from flext_tests import p as flext_tests_p
 from flext_ldif import p
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
     from pathlib import Path
 
 
@@ -20,22 +21,8 @@ if TYPE_CHECKING:
     from tests import m, t
 
 
-class TestsFlextLdifProtocolsLdap(p):
-    """ldap3 client contracts grouped for composition by the tests facade."""
-
-    @runtime_checkable
-    class Ldap3Server(Protocol):
-        """Opaque ldap3-compatible server handle."""
-
-        @property
-        def name(self) -> str | None:
-            """The configured server name."""
-            ...
-
-    # ── Shared structural contracts (SSOT: flext_ldif._protocols.ldap3) ──
-    type Ldap3Attribute = p.Ldif.Ldap3Attribute
-    type Ldap3Entry = p.Ldif.Ldap3Entry
-    type Ldap3Connection = p.Ldif.Ldap3Connection
+class TestsFlextLdifProtocols(flext_tests_p, p):
+    """Protocol definitions for flext-ldif tests."""
 
     @runtime_checkable
     class Ldap3EntryAdapter(Protocol):
@@ -43,22 +30,10 @@ class TestsFlextLdifProtocolsLdap(p):
 
         def ldap3_to_ldif_entry(
             self,
-            ldap3_entry: TestsFlextLdifProtocolsLdap.Ldif.Ldap3Entry,
+            ldap3_entry: p.Ldif.Ldap3Entry,
         ) -> p.Result[p.Ldif.Entry]:
             """Convert one ldap3 entry into the LDIF entry model."""
             ...
-
-
-class TestsFlextLdifProtocols(
-    TestsFlextLdifProtocolsLdap,
-    flext_tests_p,
-    p,
-):
-    """Protocol definitions for flext-ldif tests.
-
-    The ldap3 client contracts compose in through their focused module so the
-    ``p.Ldif.Ldap3*`` surface stays unchanged without a second nested namespace.
-    """
 
     class Tests(flext_tests_p.Tests):
         """LDIF helper protocols used only by tests."""
@@ -193,6 +168,60 @@ class TestsFlextLdifProtocols(
                 ...
 
         @runtime_checkable
+        class SchemaExpectations(Protocol):
+            """Expected observable properties of one parsed schema definition."""
+
+            @property
+            def oid(self) -> str | None:
+                """Expected parsed OID."""
+                ...
+
+            @property
+            def name(self) -> str | None:
+                """Expected parsed NAME."""
+                ...
+
+            @property
+            def desc(self) -> str | None:
+                """Expected parsed DESC."""
+                ...
+
+            @property
+            def syntax(self) -> str | None:
+                """Expected attribute SYNTAX."""
+                ...
+
+            @property
+            def single_value(self) -> bool | None:
+                """Expected attribute SINGLE-VALUE flag."""
+                ...
+
+            @property
+            def length(self) -> int | None:
+                """Expected attribute syntax length."""
+                ...
+
+            @property
+            def kind(self) -> str | None:
+                """Expected objectClass KIND."""
+                ...
+
+            @property
+            def sup(self) -> str | None:
+                """Expected objectClass SUP."""
+                ...
+
+            @property
+            def must(self) -> Sequence[str] | None:
+                """Expected objectClass MUST attributes."""
+                ...
+
+            @property
+            def may(self) -> Sequence[str] | None:
+                """Expected objectClass MAY attributes."""
+                ...
+
+        @runtime_checkable
         class ParseInputServer(Protocol):
             """Server exposing `parse_input` for schema or ACL helpers."""
 
@@ -256,6 +285,5 @@ p = TestsFlextLdifProtocols
 
 __all__: list[str] = [
     "TestsFlextLdifProtocols",
-    "TestsFlextLdifProtocolsLdap",
     "p",
 ]

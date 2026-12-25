@@ -33,12 +33,12 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
             return flext_ldif.r[str].fail(
                 f"ACL model has no OUD-supported permissions "
                 f"(all were unsupported vendor-specific permissions like "
-                f"{_oud.FlextLdifConstantsServersOud.PERMISSION_SELF_WRITE}, "
+                f"{_oud.FlextLdifServersOudConstants.PERMISSION_SELF_WRITE}, "
                 f"stored in metadata)",
             )
         ops_str = ",".join(filtered_ops)
         return flext_ldif.r[str].ok(
-            f"{(_oud.FlextLdifConstantsServersOud).ACL_ALLOW_PREFIX}{ops_str})"
+            f"{(_oud.FlextLdifServersOudConstants).ACL_ALLOW_PREFIX}{ops_str})"
         )
 
     def _permissions_from_extensions(
@@ -117,7 +117,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
             The resulting ``MutableSequence[str]``.
 
         """
-        sc = _oud.FlextLdifConstantsServersOud
+        sc = _oud.FlextLdifServersOudConstants
         ops: MutableSequence[str] = [
             field_name
             for field_name in (
@@ -217,7 +217,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
         if not acl_data.raw_acl:
             return False
         raw_acl_str: str = acl_data.raw_acl
-        acl_aci_prefix: str = _oud.FlextLdifConstantsServersOud.ACL_ACI_PREFIX
+        acl_aci_prefix: str = _oud.FlextLdifServersOudConstants.ACL_ACI_PREFIX
         return raw_acl_str.startswith(acl_aci_prefix)
 
     @override
@@ -246,7 +246,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
             The resulting ``p.Result[str]``.
 
         """
-        sc = _oud.FlextLdifConstantsServersOud
+        sc = _oud.FlextLdifServersOudConstants
         extensions: t.Ldif.MutableMetadataMapping | None = (
             acl_data.metadata.extensions
             if acl_data.metadata and acl_data.metadata.extensions

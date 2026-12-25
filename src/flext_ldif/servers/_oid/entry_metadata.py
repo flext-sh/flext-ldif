@@ -29,31 +29,31 @@ class FlextLdifServersOidEntryMetadata(FlextLdifServersRfcEntry):
         """Extract OID-specific ACL metadata from ACL string."""
         bindmode = u.Ldif.extract_component(
             acl_value,
-            _oid.FlextLdifConstantsServersOid.ACL_BINDMODE_PATTERN,
+            _oid.FlextLdifServersOidConstants.ACL_BINDMODE_PATTERN,
             group=1,
         )
         if bindmode:
             current_extensions[flext_ldif.c.Ldif.ACL_BINDMODE] = bindmode
         if u.Ldif.extract_component(
             acl_value,
-            _oid.FlextLdifConstantsServersOid.ACL_DENY_GROUP_OVERRIDE_PATTERN,
+            _oid.FlextLdifServersOidConstants.ACL_DENY_GROUP_OVERRIDE_PATTERN,
         ):
             current_extensions[flext_ldif.c.Ldif.ACL_DENY_GROUP_OVERRIDE] = True
         if u.Ldif.extract_component(
             acl_value,
-            _oid.FlextLdifConstantsServersOid.ACL_APPEND_TO_ALL_PATTERN,
+            _oid.FlextLdifServersOidConstants.ACL_APPEND_TO_ALL_PATTERN,
         ):
             current_extensions[flext_ldif.c.Ldif.ACL_APPEND_TO_ALL] = True
         bind_ip_filter = u.Ldif.extract_component(
             acl_value,
-            _oid.FlextLdifConstantsServersOid.ACL_BIND_IP_FILTER_PATTERN,
+            _oid.FlextLdifServersOidConstants.ACL_BIND_IP_FILTER_PATTERN,
             group=1,
         )
         if bind_ip_filter:
             current_extensions[flext_ldif.c.Ldif.ACL_BIND_IP_FILTER] = bind_ip_filter
         constrain_to_added = u.Ldif.extract_component(
             acl_value,
-            _oid.FlextLdifConstantsServersOid.ACL_CONSTRAIN_TO_ADDED_PATTERN,
+            _oid.FlextLdifServersOidConstants.ACL_CONSTRAIN_TO_ADDED_PATTERN,
             group=1,
         )
         if constrain_to_added:

@@ -32,14 +32,14 @@ if TYPE_CHECKING:
         FlextLdifServersBaseSchemaMetadata,
     )
     from flext_ldif.servers._base.schema_values import FlextLdifServersBaseSchemaValues
-    from flext_ldif.servers._base.server_constants import FlextLdifConstantsServersBase
+    from flext_ldif.servers._base.server_constants import FlextLdifServersBaseConstants
     from flext_ldif.servers._base.server_io import FlextLdifServersBaseIo
     from flext_ldif.servers._base.server_type import FlextLdifServersBaseMro
 
 
 _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
-    "FlextLdifConstantsServersBase": ".server_constants",
     "FlextLdifServerMethods": ".mixins",
+    "FlextLdifServersBaseConstants": ".server_constants",
     "FlextLdifServersBaseEntry": ".entry",
     "FlextLdifServersBaseExecuteParams": ".execute_params",
     "FlextLdifServersBaseIo": ".server_io",
@@ -55,8 +55,8 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifServersEntryWriteOptions": ".entry_write_options",
 }
 __all__ = (
-    "FlextLdifConstantsServersBase",
     "FlextLdifServerMethods",
+    "FlextLdifServersBaseConstants",
     "FlextLdifServersBaseEntry",
     "FlextLdifServersBaseExecuteParams",
     "FlextLdifServersBaseIo",

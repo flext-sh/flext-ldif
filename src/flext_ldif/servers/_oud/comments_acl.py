@@ -80,7 +80,7 @@ class FlextLdifServersOudCommentsAcl:
             if acl_attr_name.lower() in acl_attr_names_to_skip:
                 continue
             acl_attr_names_to_skip.add(acl_attr_name.lower())
-            converted = _oud.FlextLdifConstantsServersOud.ACL_ATTRIBUTE_NAME
+            converted = _oud.FlextLdifServersOudConstants.ACL_ATTRIBUTE_NAME
             original = (
                 original_acl_attr
                 if acl_attr_name.lower() == converted and original_acl_attr is not None

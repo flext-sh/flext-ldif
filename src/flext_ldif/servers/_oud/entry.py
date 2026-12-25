@@ -49,7 +49,7 @@ class FlextLdifServersOudEntry(
             The resulting ``bool``.
 
         """
-        oud_constants = _oud.FlextLdifConstantsServersOud
+        oud_constants = _oud.FlextLdifServersOudConstants
         patterns_config = flext_ldif.m.Ldif.ServerPatternsConfig(
             dn_patterns=oud_constants.DN_DETECTION_PATTERNS,
             attr_prefixes=oud_constants.DETECTION_ATTRIBUTE_PREFIXES,
@@ -244,7 +244,7 @@ class FlextLdifServersOudEntry(
                 entry_data,
                 write_options,
             )
-        if _oud.FlextLdifConstantsServersOud.ACL_NORMALIZE_DNS_IN_VALUES:
+        if _oud.FlextLdifServersOudConstants.ACL_NORMALIZE_DNS_IN_VALUES:
             entry_data = _oud.FlextLdifServersOudHelpers.normalize_acl_dns(entry_data)
         return (
             super()

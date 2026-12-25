@@ -14,32 +14,18 @@ from flext_core.lazy import install_lazy_exports
 if TYPE_CHECKING:
     from tests._utilities.utilities_entries import TestsFlextLdifEntryBuilders
     from tests._utilities.utilities_ldap import TestsFlextLdifLdapClient
-    from tests._utilities.utilities_schema import (
-        PARSE_DISPATCH,
-        TestsFlextLdifSchemaExpectations,
-        TestsSchemaAclAssertionsMixin,
-        assert_field_eq,
-        assert_must_contain,
-    )
+    from tests._utilities.utilities_schema import TestsSchemaAclAssertionsMixin
 
 
 _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
-    "PARSE_DISPATCH": ".utilities_schema",
     "TestsFlextLdifEntryBuilders": ".utilities_entries",
     "TestsFlextLdifLdapClient": ".utilities_ldap",
-    "TestsFlextLdifSchemaExpectations": ".utilities_schema",
     "TestsSchemaAclAssertionsMixin": ".utilities_schema",
-    "assert_field_eq": ".utilities_schema",
-    "assert_must_contain": ".utilities_schema",
 }
 __all__ = (
-    "PARSE_DISPATCH",
     "TestsFlextLdifEntryBuilders",
     "TestsFlextLdifLdapClient",
-    "TestsFlextLdifSchemaExpectations",
     "TestsSchemaAclAssertionsMixin",
-    "assert_field_eq",
-    "assert_must_contain",
 )
 
 install_lazy_exports(__name__, globals(), _LAZY_IMPORTS)

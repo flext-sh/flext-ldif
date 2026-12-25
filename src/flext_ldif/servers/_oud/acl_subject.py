@@ -59,8 +59,8 @@ class FlextLdifServersOudAclSubject(FlextLdifServersRfcAcl):
             acl_data,
         )
         if not subject_type or subject_type == "self":
-            return f'userdn="{_oud.FlextLdifConstantsServersOud.ACL_SELF_SUBJECT}";)'
-        suffix = _oud.FlextLdifConstantsServersOud.ACL_SUBJECT_ATTR_SUFFIXES.get(
+            return f'userdn="{_oud.FlextLdifServersOudConstants.ACL_SELF_SUBJECT}";)'
+        suffix = _oud.FlextLdifServersOudConstants.ACL_SUBJECT_ATTR_SUFFIXES.get(
             subject_type
         )
         if suffix is not None:
@@ -71,10 +71,10 @@ class FlextLdifServersOudAclSubject(FlextLdifServersRfcAcl):
             else subject_value
         )
         bind_operator = (
-            _oud.FlextLdifConstantsServersOud
+            _oud.FlextLdifServersOudConstants
         ).ACL_SUBJECT_BIND_OPERATORS.get(
             subject_type,
-            _oud.FlextLdifConstantsServersOud.ACL_SUBJECT_BIND_OPERATORS[
+            _oud.FlextLdifServersOudConstants.ACL_SUBJECT_BIND_OPERATORS[
                 flext_ldif.c.Ldif.AclSubjectType.USER
             ],
         )
@@ -107,7 +107,7 @@ class FlextLdifServersOudAclSubject(FlextLdifServersRfcAcl):
         ) or "self"
         if (
             subject_type
-            == (_oud.FlextLdifConstantsServersOud).ACL_SUBJECT_TYPE_BIND_RULES
+            == (_oud.FlextLdifServersOudConstants).ACL_SUBJECT_TYPE_BIND_RULES
         ):
             subject_type = self._resolved_bind_rules_subject_type(
                 subject,
@@ -118,7 +118,7 @@ class FlextLdifServersOudAclSubject(FlextLdifServersRfcAcl):
         ) or self._extension_get_str(ext, "acl_original_subject_value")
         if not subject_value:
             subject_value = (
-                _oud.FlextLdifConstantsServersOud.ACL_SELF_SUBJECT
+                _oud.FlextLdifServersOudConstants.ACL_SELF_SUBJECT
                 if subject_type == "self"
                 else ""
             )
@@ -144,12 +144,12 @@ class FlextLdifServersOudAclSubject(FlextLdifServersRfcAcl):
                 return "group"
             case _ if (
                 "group=" in subject_value_lower
-                or _oud.FlextLdifConstantsServersOud.ACL_BIND_RULE_TYPE_GROUPDN
+                or _oud.FlextLdifServersOudConstants.ACL_BIND_RULE_TYPE_GROUPDN
                 in subject_value_lower
             ):
                 return "group"
             case _:
-                return _oud.FlextLdifConstantsServersOud.ACL_SUBJECT_TYPE_BIND_RULES
+                return _oud.FlextLdifServersOudConstants.ACL_SUBJECT_TYPE_BIND_RULES
 
 
 __all__: list[str] = ["FlextLdifServersOudAclSubject"]

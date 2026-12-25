@@ -13,8 +13,8 @@ from flext_ldif import m, p, t
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._base import FlextLdifServersDialectSchema
 from flext_ldif.servers._rfc import (
-    FlextLdifConstantsServersRfc,
     FlextLdifServersRfcAcl,
+    FlextLdifServersRfcConstants,
     FlextLdifServersRfcEntry,
 )
 
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
 class FlextLdifServersApache(FlextLdifServersRfc):
     """Apache Directory Server servers implementation."""
 
-    class Constants(FlextLdifConstantsServersRfc):
+    class Constants(FlextLdifServersRfcConstants):
         """Standardized constants for Apache Directory Server server."""
 
         SERVER_TYPE: ClassVar[str] = "apache"

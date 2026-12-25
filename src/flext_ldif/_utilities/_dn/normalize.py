@@ -120,7 +120,7 @@ class FlextLdifUtilitiesDNNormalize:
 
         """
         if dn is None:
-            return ""
+            return c.DEFAULT_EMPTY_STRING
         result = FlextLdifUtilitiesDNNormalize.norm(dn)
         if result.success:
             normalized_dn: str = result.value

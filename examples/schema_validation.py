@@ -1,7 +1,6 @@
 """Schema validation example with comprehensive error analysis.
 
-Part of Example 5 (Advanced Schema Operations); see
-``examples/schema_operations.py`` for the combined facade.
+Part of Example 5 (Advanced Schema Operations).
 
 Copyright (c) 2025 FLEXT Team. All rights reserved.
 SPDX-License-Identifier: MIT
@@ -162,13 +161,4 @@ class ExamplesFlextLdifSchemaValidation:
         )
 
 
-# Module-level rebinding of the namespace surface: the lazy package export and
-# the schema_operations aggregator import this name as a module attribute.
-parallel_schema_validation = (
-    ExamplesFlextLdifSchemaValidation.parallel_schema_validation
-)
-
-__all__: list[str] = [
-    "ExamplesFlextLdifSchemaValidation",
-    "parallel_schema_validation",
-]
+__all__: list[str] = ["ExamplesFlextLdifSchemaValidation"]

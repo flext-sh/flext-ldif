@@ -16,8 +16,8 @@ from flext_ldif import c, m, p, t
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._base import FlextLdifServersDialectSchema
 from flext_ldif.servers._rfc import (
-    FlextLdifConstantsServersRfc,
     FlextLdifServersRfcAcl,
+    FlextLdifServersRfcConstants,
     FlextLdifServersRfcEntry,
 )
 
@@ -25,7 +25,7 @@ from flext_ldif.servers._rfc import (
 class FlextLdifServersAd(FlextLdifServersRfc):
     """Active Directory server servers implementation."""
 
-    class Constants(FlextLdifConstantsServersRfc):
+    class Constants(FlextLdifServersRfcConstants):
         """Standardized constants for Active Directory server."""
 
         SERVER_TYPE: ClassVar[str] = "ad"
@@ -94,7 +94,7 @@ class FlextLdifServersAd(FlextLdifServersRfc):
             "whenChanged",
         ])
         SUPPORTED_PERMISSIONS: ClassVar[frozenset[str]] = (
-            FlextLdifConstantsServersRfc.SUPPORTED_PERMISSIONS
+            FlextLdifServersRfcConstants.SUPPORTED_PERMISSIONS
             | frozenset(["control_access"])
         )
         DETECTION_OID_PATTERN: ClassVar[str] = "1\\.2\\.840\\.113556\\."

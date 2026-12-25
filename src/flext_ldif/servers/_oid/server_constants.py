@@ -19,13 +19,13 @@ from flext_ldif._constants import (
     FlextLdifConstantsBase,
     FlextLdifConstantsServersOid as _OidConstants,
 )
-from flext_ldif.servers._rfc import FlextLdifConstantsServersRfc as _RfcConstants
+from flext_ldif.servers._rfc import FlextLdifServersRfcConstants as _RfcConstants
 
 if TYPE_CHECKING:
     from flext_ldif import t
 
 
-class FlextLdifConstantsServersOid(
+class FlextLdifServersOidConstants(
     _OidConstants,
     _RfcConstants,
 ):
@@ -309,4 +309,4 @@ class FlextLdifConstantsServersOid(
     "OUD targetattr of every attribute (measured: includes operational, phase B)."
 
 
-__all__: list[str] = ["FlextLdifConstantsServersOid"]
+__all__: list[str] = ["FlextLdifServersOidConstants"]

@@ -22,25 +22,6 @@ rules:
       FlextLdifConstantsServersOud: from flext_ldif._constants.servers_oud import FlextLdifConstantsServersOud
     bindings:
       FlextLdifConstantsServersOud: flext_ldif._constants.servers_oud.FlextLdifConstantsServersOud
-  - id: ldif-helper-internal-oid
-    families: [u]
-    pattern: '${extractor}(${definition})'
-    goal: 'FlextLdifUtilitiesOID.extract_from_definition(${definition}, patterns=(c.Ldif.SCHEMA_OID_LEADING_RE,), empty_error=c.Ldif.SCHEMA_OID_EMPTY_ERROR)'
-    arguments:
-      extractor: name=flext_ldif._utilities._parser_schema_fields.FlextLdifParserSchemaFields.extract_oid
-    imports:
-      FlextLdifUtilitiesOID: from flext_ldif._utilities.oid import FlextLdifUtilitiesOID
-      c: from flext_ldif import c
-    bindings:
-      FlextLdifUtilitiesOID.extract_from_definition: flext_ldif._utilities.oid.FlextLdifUtilitiesOID.extract_from_definition
-  - id: ldif-helper-oid
-    pattern: '${extractor}(${definition})'
-    goal: 'u.Ldif.extract_from_definition(${definition}, patterns=(c.Ldif.SCHEMA_OID_LEADING_RE,), empty_error=c.Ldif.SCHEMA_OID_EMPTY_ERROR)'
-    arguments:
-      extractor: name=flext_ldif._utilities._parser_schema_fields.FlextLdifParserSchemaFields.extract_oid
-    imports: {u: 'from flext_ldif import u', c: 'from flext_ldif import c'}
-    bindings:
-      u.Ldif.extract_from_definition: flext_ldif._utilities.oid.FlextLdifUtilitiesOID.extract_from_definition
   - id: ldif-registry-owner-receiver
     phase: contract-normalization
     pattern: '${service}._server'
@@ -186,4 +167,4 @@ rules:
       splitter: name=flext_ldif.servers.novell.FlextLdifServersNovell.Acl.splitacl_line
     imports: {u: 'from flext_ldif import u'}
     bindings:
-      u.Ldif.split_acl_line: flext_ldif._utilities._acl_format.FlextLdifACLFormatting.split_acl_line
+      u.Ldif.split_acl_line: flext_ldif._utilities._acl.format.FlextLdifUtilitiesACLFormat.split_acl_line
