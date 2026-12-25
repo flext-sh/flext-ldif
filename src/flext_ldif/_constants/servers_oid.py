@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 from flext_ldif._constants import (
     FlextLdifConstantsBase,
     FlextLdifConstantsEnums,
-    FlextLdifConstantsServersRfc,
+    FlextLdifConstantsServersRfcBase,
 )
 
 if TYPE_CHECKING:
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     from flext_ldif import t
 
 
-class FlextLdifConstantsServersOid:
+class FlextLdifConstantsServersOidBase:
     """Oracle Internet Directory (OID) server-profile constants."""
 
     ORCLACI: ClassVar[str] = "orclaci"
@@ -69,7 +69,7 @@ class FlextLdifConstantsServersOid:
     })
 
     OPERATIONAL_ATTRIBUTES: ClassVar[frozenset[str]] = (
-        FlextLdifConstantsServersRfc.OPERATIONAL_ATTRIBUTES
+        FlextLdifConstantsServersRfcBase.OPERATIONAL_ATTRIBUTES
         | frozenset([
             "orclguid",
             "orclobjectguid",
@@ -413,4 +413,4 @@ class FlextLdifConstantsServersOid:
     MAX_LOG_LINE_LENGTH: ClassVar[int] = 200
 
 
-__all__: list[str] = ["FlextLdifConstantsServersOid"]
+__all__: list[str] = ["FlextLdifConstantsServersOidBase"]

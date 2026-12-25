@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from flext_ldif import t
 
 
-class FlextLdifConstantsServersRfc:
+class FlextLdifConstantsServersRfcBase:
     """RFC 4512 baseline server-profile constants."""
 
     DEFAULT_SSL_PORT: ClassVar[int] = 636
@@ -165,4 +165,4 @@ class FlextLdifConstantsServersRfc:
     DEFAULT_PORT: ClassVar[int] = 389
 
 
-__all__: list[str] = ["FlextLdifConstantsServersRfc"]
+__all__: list[str] = ["FlextLdifConstantsServersRfcBase"]

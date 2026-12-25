@@ -6,11 +6,11 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif._constants import FlextLdifConstantsServersRfc as _RfcConstants
+from flext_ldif._constants import FlextLdifConstantsServersRfcBase
 
 
 class FlextLdifConstantsServersRfc(
-    _RfcConstants,
+    FlextLdifConstantsServersRfcBase,
 ):
     """Thin inheritor: declarations live in _constants parts."""
 

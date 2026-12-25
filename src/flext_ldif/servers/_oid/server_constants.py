@@ -17,17 +17,17 @@ from typing import TYPE_CHECKING, ClassVar
 
 from flext_ldif._constants import (
     FlextLdifConstantsBase,
-    FlextLdifConstantsServersOid as _OidConstants,
+    FlextLdifConstantsServersOidBase,
 )
-from flext_ldif.servers._rfc import FlextLdifConstantsServersRfc as _RfcConstants
+from flext_ldif.servers._rfc import FlextLdifConstantsServersRfc
 
 if TYPE_CHECKING:
     from flext_ldif import t
 
 
 class FlextLdifConstantsServersOid(
-    _OidConstants,
-    _RfcConstants,
+    FlextLdifConstantsServersOidBase,
+    FlextLdifConstantsServersRfc,
 ):
     """OID server constants plus the OID→OUD ACL conversion declarations."""
 
