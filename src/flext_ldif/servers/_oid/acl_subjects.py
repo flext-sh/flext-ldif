@@ -35,7 +35,7 @@ class FlextLdifServersOidAclSubject(FlextLdifServersRfcAcl):
         """
         if not content:
             return None
-        const = _oid.FlextLdifConstantsServersOid
+        const = _oid.FlextLdifServersOidConstants
         for pattern_key, (_, subject_type, _) in const.ACL_SUBJECT_PATTERNS.items():
             if pattern_key.lower() in content.lower():
                 detected_subject: str = subject_type
@@ -88,7 +88,7 @@ class FlextLdifServersOidAclSubject(FlextLdifServersRfcAcl):
             The resulting ``str``.
 
         """
-        sc = _oid.FlextLdifConstantsServersOid
+        sc = _oid.FlextLdifServersOidConstants
         if (
             isinstance(source_subject_type, str)
             and source_subject_type
@@ -127,7 +127,7 @@ class FlextLdifServersOidAclSubject(FlextLdifServersRfcAcl):
             The resulting ``tuple[c.Ldif.AclSubjectType, str]``.
 
         """
-        sc = _oid.FlextLdifConstantsServersOid
+        sc = _oid.FlextLdifServersOidConstants
         if oid_subject_type == sc.OidAclSubjectType.SELF:
             result = (c.Ldif.AclSubjectType.SELF, "ldap:///self")
         elif oid_subject_type == sc.OidAclSubjectType.GROUP_DN:
@@ -158,7 +158,7 @@ class FlextLdifServersOidAclSubject(FlextLdifServersRfcAcl):
         rfc_subject_type = str(rfc_subject.subject_type)
         rfc_subject_value = rfc_subject.subject_value
         source_subject_type = self._get_source_subject_type(metadata)
-        sc = _oid.FlextLdifConstantsServersOid
+        sc = _oid.FlextLdifServersOidConstants
         if isinstance(source_subject_type, str) and source_subject_type in {
             sc.OidAclSubjectType.DN_ATTR,
             sc.OidAclSubjectType.GUID_ATTR,
@@ -209,7 +209,7 @@ class FlextLdifServersOidAclSubject(FlextLdifServersRfcAcl):
             The resulting ``str``.
 
         """
-        sc = _oid.FlextLdifConstantsServersOid
+        sc = _oid.FlextLdifServersOidConstants
         if (
             oid_subject_type
             in {

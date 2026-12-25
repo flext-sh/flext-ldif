@@ -32,7 +32,6 @@ if TYPE_CHECKING:
         settings,
     )
     from flext_ldif.servers import (
-        FlextLdifConstantsServersOid,
         FlextLdifServersAd,
         FlextLdifServersApache,
         FlextLdifServersBase,
@@ -45,6 +44,7 @@ if TYPE_CHECKING:
         FlextLdifServersOidAclPipeline,
         FlextLdifServersOidAclRender,
         FlextLdifServersOidAclToOud,
+        FlextLdifServersOidConstants,
         FlextLdifServersOidEntry,
         FlextLdifServersOidSchema,
         FlextLdifServersOpenldap,
@@ -87,7 +87,7 @@ if TYPE_CHECKING:
     from tests.constants import TestsFlextLdifConstants, c
     from tests.constants_ldap import TestsFlextLdifConstantsLdap
     from tests.models import TestsFlextLdifModels, m
-    from tests.protocols import TestsFlextLdifProtocols, TestsFlextLdifProtocolsLdap, p
+    from tests.protocols import TestsFlextLdifProtocols, p
     from tests.settings import TestsFlextLdifSettings
     from tests.typings import TestsFlextLdifTypes, t
     from tests.utilities import TestsFlextLdifUtilities, u
@@ -102,7 +102,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifCategorizationRules": "flext_ldif.services",
     "FlextLdifConfig": "flext_ldif",
     "FlextLdifConstants": "flext_ldif",
-    "FlextLdifConstantsServersOid": "flext_ldif.servers",
     "FlextLdifConversion": "flext_ldif.services",
     "FlextLdifConversionAcl": "flext_ldif.services",
     "FlextLdifConversionAclPreserve": "flext_ldif.services",
@@ -135,6 +134,7 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifServersOidAclPipeline": "flext_ldif.servers",
     "FlextLdifServersOidAclRender": "flext_ldif.servers",
     "FlextLdifServersOidAclToOud": "flext_ldif.servers",
+    "FlextLdifServersOidConstants": "flext_ldif.servers",
     "FlextLdifServersOidEntry": "flext_ldif.servers",
     "FlextLdifServersOidSchema": "flext_ldif.servers",
     "FlextLdifServersOpenldap": "flext_ldif.servers",
@@ -157,7 +157,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "TestsFlextLdifConstantsLdap": ".constants_ldap",
     "TestsFlextLdifModels": ".models",
     "TestsFlextLdifProtocols": ".protocols",
-    "TestsFlextLdifProtocolsLdap": ".protocols",
     "TestsFlextLdifServiceBase": ".base",
     "TestsFlextLdifSettings": ".settings",
     "TestsFlextLdifTypes": ".typings",
@@ -192,7 +191,6 @@ __all__ = (
     "FlextLdifCategorizationRules",
     "FlextLdifConfig",
     "FlextLdifConstants",
-    "FlextLdifConstantsServersOid",
     "FlextLdifConversion",
     "FlextLdifConversionAcl",
     "FlextLdifConversionAclPreserve",
@@ -225,6 +223,7 @@ __all__ = (
     "FlextLdifServersOidAclPipeline",
     "FlextLdifServersOidAclRender",
     "FlextLdifServersOidAclToOud",
+    "FlextLdifServersOidConstants",
     "FlextLdifServersOidEntry",
     "FlextLdifServersOidSchema",
     "FlextLdifServersOpenldap",
@@ -247,7 +246,6 @@ __all__ = (
     "TestsFlextLdifConstantsLdap",
     "TestsFlextLdifModels",
     "TestsFlextLdifProtocols",
-    "TestsFlextLdifProtocolsLdap",
     "TestsFlextLdifServiceBase",
     "TestsFlextLdifSettings",
     "TestsFlextLdifTypes",

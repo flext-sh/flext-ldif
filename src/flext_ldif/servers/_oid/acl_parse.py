@@ -60,7 +60,7 @@ class FlextLdifServersOidAclParse(FlextLdifServersOidAclSubject):
             append_to_all=settings.append_to_all is True,
             bind_ip_filter=settings.bind_ip_filter,
             constrain_to_added_object=settings.constrain_to_added_object,
-            target_key=_oid.FlextLdifConstantsServersOid.OID_ACL_SOURCE_TARGET,
+            target_key=_oid.FlextLdifServersOidConstants.OID_ACL_SOURCE_TARGET,
         )
         json_value_adapter = u.json_value_adapter()
         metadata_dict: t.Ldif.MutableMetadataMapping = {
@@ -86,7 +86,7 @@ class FlextLdifServersOidAclParse(FlextLdifServersOidAclSubject):
         """
         target_dn: str | None = None
         attributes: MutableSequence[str] = []
-        patterns = _oid.FlextLdifConstantsServersOid
+        patterns = _oid.FlextLdifServersOidConstants
         target_match = patterns.ACL_TARGET_DN_EXTRACT_RE.search(content)
         if target_match:
             target_dn = target_match.group(1)
@@ -110,7 +110,7 @@ class FlextLdifServersOidAclParse(FlextLdifServersOidAclSubject):
 
         """
         permissions: t.MutableBoolMapping = {}
-        const = _oid.FlextLdifConstantsServersOid
+        const = _oid.FlextLdifServersOidConstants
         perm_match = const.ACL_PERMS_EXTRACT_OID_RE.search(content)
         if perm_match:
             perms_str = perm_match.group(1)
@@ -150,8 +150,8 @@ class FlextLdifServersOidAclParse(FlextLdifServersOidAclSubject):
         else:
             acl_line_lower = acl_line.strip().lower()
             can_handle = bool(acl_line_lower) and acl_line_lower.startswith((
-                f"{_oid.FlextLdifConstantsServersOid.ORCLACI}:",
-                f"{_oid.FlextLdifConstantsServersOid.ORCLENTRYLEVELACI}:",
+                f"{_oid.FlextLdifServersOidConstants.ORCLACI}:",
+                f"{_oid.FlextLdifServersOidConstants.ORCLENTRYLEVELACI}:",
                 "access to ",
             ))
         return can_handle
@@ -202,7 +202,7 @@ class FlextLdifServersOidAclParse(FlextLdifServersOidAclSubject):
         try:
             return self._parse_oid_specific_acl_core(acl_line)
         except c.Ldif.EXC_LDIF_PARSE as e:
-            max_len = _oid.FlextLdifConstantsServersOid.MAX_LOG_LINE_LENGTH
+            max_len = _oid.FlextLdifServersOidConstants.MAX_LOG_LINE_LENGTH
             acl_preview = acl_line[:max_len] if len(acl_line) > max_len else acl_line
             u.fetch_logger(__name__).debug(
                 "OID ACL parse failed",
@@ -251,7 +251,7 @@ class FlextLdifServersOidAclParse(FlextLdifServersOidAclSubject):
             )
         )
         acl_model = flext_ldif.m.Ldif.Acl.model_validate({
-            "name": _rfc.FlextLdifConstantsServersRfc.ACL_ATTRIBUTE_NAME,
+            "name": _rfc.FlextLdifServersRfcConstants.ACL_ATTRIBUTE_NAME,
             "target": flext_ldif.m.Ldif.AclTarget.model_validate({
                 "target_dn": target_dn,
                 "attributes": target_attrs or [],
@@ -288,17 +288,17 @@ class FlextLdifServersOidAclParse(FlextLdifServersOidAclSubject):
         """
         oid_subject_type = self._detect_oid_subject(acl_line)
         if not oid_subject_type:
-            oid_subject_type = _oid.FlextLdifConstantsServersOid.OidAclSubjectType.SELF
+            oid_subject_type = _oid.FlextLdifServersOidConstants.OidAclSubjectType.SELF
             return (
                 oid_subject_type,
-                _oid.FlextLdifConstantsServersOid.OidAclSubjectType.SELF,
+                _oid.FlextLdifServersOidConstants.OidAclSubjectType.SELF,
             )
         subject_value: str | None = None
         for (
             regex,
             subj_type,
             _,
-        ) in _oid.FlextLdifConstantsServersOid.ACL_SUBJECT_PATTERNS.values():
+        ) in _oid.FlextLdifServersOidConstants.ACL_SUBJECT_PATTERNS.values():
             if subj_type == oid_subject_type and regex:
                 subject_value = u.Ldif.extract_component(
                     acl_line,
@@ -309,7 +309,7 @@ class FlextLdifServersOidAclParse(FlextLdifServersOidAclSubject):
                     break
         return oid_subject_type, (
             subject_value
-            or (_oid.FlextLdifConstantsServersOid).OidAclSubjectType.ANONYMOUS
+            or (_oid.FlextLdifServersOidConstants).OidAclSubjectType.ANONYMOUS
         )
 
     @staticmethod
@@ -324,7 +324,7 @@ class FlextLdifServersOidAclParse(FlextLdifServersOidAclSubject):
 
         """
         extract = u.Ldif.extract_component
-        kls = _oid.FlextLdifConstantsServersOid
+        kls = _oid.FlextLdifServersOidConstants
         return {
             "acl_filter": extract(acl_line, kls.ACL_FILTER_PATTERN, group=1) or "",
             "acl_constraint": extract(
@@ -374,7 +374,7 @@ class FlextLdifServersOidAclParse(FlextLdifServersOidAclSubject):
 
         """
         del _acl_line
-        server_type = _oid.FlextLdifConstantsServersOid.SERVER_TYPE
+        server_type = _oid.FlextLdifServersOidConstants.SERVER_TYPE
         updated_metadata = (
             acl_data.metadata.model_copy(update={"server_type": server_type})
             if acl_data.metadata

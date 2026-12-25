@@ -899,6 +899,13 @@ class TestsFlextLdifConstants(
             "cn: user2\n"
         )
 
+        # ── Server parse dispatch ────────────────────────────────────────
+        PARSE_DISPATCH: ClassVar[Mapping[t.Tests.ParseMethod, str]] = MappingProxyType({
+            "parse_attribute": "parse_attribute",
+            "parse_objectclass": "parse_objectclass",
+            "parse_input": "parse_input",
+        })
+
         # ── Migration pipeline constants ─────────────────────────────────
         MIGRATION_INPUT_FILENAME: ClassVar[str] = "mig_input.ldif"
         MIGRATION_SINGLE_ENTRY_LDIF: ClassVar[str] = (

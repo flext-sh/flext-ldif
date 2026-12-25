@@ -1,0 +1,18 @@
+dn: cn=Legacy User1,ou=People,dc=example,dc=com
+objectClass: person
+cn: Legacy User1
+sn: User1
+mail: legacy1@example.com
+
+dn: cn=Legacy Group,ou=Groups,dc=example,dc=com
+objectClass: groupOfUniqueNames
+cn: Legacy Group
+uniquemember: cn=Legacy User1,ou=People,dc=example,dc=com
+
+dn: cn=Modern User,ou=People,dc=example,dc=com
+objectClass: person
+objectClass: inetOrgPerson
+cn: Modern User
+sn: Modern
+mail: modern@example.com
+

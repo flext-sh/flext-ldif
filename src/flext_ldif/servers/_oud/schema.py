@@ -224,7 +224,7 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
         original_substr = fixed_substr
         fixed_substr = flext_ldif.u.Ldif.replace_invalid_substr_rule(
             fixed_substr,
-            _oud.FlextLdifConstantsServersOud.INVALID_SUBSTR_RULES,
+            _oud.FlextLdifServersOudConstants.INVALID_SUBSTR_RULES,
         )
         if fixed_substr != original_substr:
             flext_ldif.u.fetch_logger(__name__).warning(
@@ -335,16 +335,16 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             flext_ldif.u.Ldif.normalize_matching_rules(
                 attr.equality,
                 attr.substr,
-                replacements=_oud.FlextLdifConstantsServersOud.MATCHING_RULE_TO_RFC,
+                replacements=_oud.FlextLdifServersOudConstants.MATCHING_RULE_TO_RFC,
                 normalized_substr_values=(
-                    _oud.FlextLdifConstantsServersOud
+                    _oud.FlextLdifServersOudConstants
                 ).MATCHING_RULE_TO_RFC,
             )
         )
         normalized_ordering = attr.ordering
         if attr.ordering:
             normalized_ordering = (
-                _oud.FlextLdifConstantsServersOud
+                _oud.FlextLdifServersOudConstants
             ).MATCHING_RULE_TO_RFC.get(
                 attr.ordering,
                 attr.ordering,
@@ -476,7 +476,7 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             fixed_name = stripped_name
         is_boolean = flext_ldif.u.Ldif.boolean_attribute(
             fixed_name,
-            set(_oud.FlextLdifConstantsServersOud.BOOLEAN_ATTRIBUTES),
+            set(_oud.FlextLdifServersOudConstants.BOOLEAN_ATTRIBUTES),
         )
         if is_boolean:
             flext_ldif.u.fetch_logger(__name__).debug(

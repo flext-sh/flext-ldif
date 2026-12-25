@@ -83,7 +83,7 @@ class FlextLdifUtilitiesACLFormat:
             ascii_min = rfc_format.ASCII_PRINTABLE_MIN
             ascii_max = rfc_format.ASCII_PRINTABLE_MAX
             if char_ord < ascii_min or char_ord > ascii_max or char == '"':
-                return " "
+                return rfc_format.VALUE_FILL
             return char
 
         sanitized_chars: MutableSequence[str] = [sanitize_char(ch) for ch in raw_name]

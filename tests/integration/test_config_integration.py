@@ -18,7 +18,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import flext_infra
 
@@ -28,21 +28,7 @@ from tests import c, p
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-
-if TYPE_CHECKING:
     from tests import TestsFlextLdifSettings
-
-# Expected DN observable in CONFIG_BASIC_ENTRY.
-_BASIC_DN = "cn=Test,dc=example,dc=com"
-
-# Server type -> label used to build CONFIG_SERVER_CONTENT, so the expected DN
-# is a function of the label (see tests.constants.CONFIG_SERVER_CONTENT).
-_SERVER_TYPE_LABELS: tuple[tuple[str, str], ...] = (
-    (c.Tests.RFC, "RFC"),
-    (c.Tests.OID, "OID"),
-    (c.Tests.OUD, "OUD"),
-    (c.Tests.OPENLDAP, "OpenLDAP"),
-)
 
 
 class TestsFlextLdifConfigIntegration:
@@ -50,6 +36,18 @@ class TestsFlextLdifConfigIntegration:
 
     Real implementations only; no mocks and no patching of the unit under test.
     """
+
+    # Expected DN observable in CONFIG_BASIC_ENTRY.
+    _BASIC_DN: ClassVar[str] = "cn=Test,dc=example,dc=com"
+
+    # Server type -> label used to build CONFIG_SERVER_CONTENT, so the expected DN
+    # is a function of the label (see tests.constants.CONFIG_SERVER_CONTENT).
+    _SERVER_TYPE_LABELS: ClassVar[tuple[tuple[str, str], ...]] = (
+        (c.Tests.RFC, "RFC"),
+        (c.Tests.OID, "OID"),
+        (c.Tests.OUD, "OUD"),
+        (c.Tests.OPENLDAP, "OpenLDAP"),
+    )
 
     @staticmethod
     def create_settings() -> TestsFlextLdifSettings:
@@ -73,7 +71,7 @@ class TestsFlextLdifConfigIntegration:
         )
 
         tests.tm.that(len(parsed.entries), eq=1)
-        tests.tm.that(self.dn_values(parsed.entries)[0], eq=_BASIC_DN)
+        tests.tm.that(self.dn_values(parsed.entries)[0], eq=self._BASIC_DN)
 
     def test_custom_settings_expose_default_ldif_contract(self) -> None:
         """Cloned settings expose the documented public Ldif field defaults."""
@@ -111,7 +109,7 @@ class TestsFlextLdifConfigIntegration:
         )
 
         tests.tm.that(len(parsed.entries), eq=1)
-        tests.tm.that(self.dn_values(parsed.entries)[0], eq=_BASIC_DN)
+        tests.tm.that(self.dn_values(parsed.entries)[0], eq=self._BASIC_DN)
 
     @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
         ("server_type", "label"), _SERVER_TYPE_LABELS
@@ -151,7 +149,7 @@ class TestsFlextLdifConfigIntegration:
         )
 
         oid_dn = self.dn_values(parsed_oid.entries)[0]
-        tests.tm.that(oid_dn, eq=_BASIC_DN)
+        tests.tm.that(oid_dn, eq=self._BASIC_DN)
         tests.tm.that(self.dn_values(parsed_openldap.entries)[0], eq=oid_dn)
 
     def test_repeated_parses_are_idempotent(self) -> None:
@@ -166,7 +164,7 @@ class TestsFlextLdifConfigIntegration:
         )
 
         first_dn = self.dn_values(first.entries)[0]
-        tests.tm.that(first_dn, eq=_BASIC_DN)
+        tests.tm.that(first_dn, eq=self._BASIC_DN)
         tests.tm.that(self.dn_values(second.entries)[0], eq=first_dn)
 
     def test_distinct_contents_parsed_independently(self) -> None:
@@ -214,7 +212,3 @@ class TestsFlextLdifConfigIntegration:
         parsed: p.Ldif.ParseResponse = tests.tm.ok(api.parse_ldif(""))
 
         tests.tm.that(len(parsed.entries), eq=0)
-
-
-if __name__ == "__main__":
-    flext_infra.FlextInfraTestRunner.nodes.main([__file__, "-v"])

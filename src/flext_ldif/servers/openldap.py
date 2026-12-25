@@ -15,8 +15,8 @@ import flext_ldif
 from flext_ldif import c, p, t, u
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._rfc import (
-    FlextLdifConstantsServersRfc,
     FlextLdifServersRfcAcl,
+    FlextLdifServersRfcConstants,
     FlextLdifServersRfcEntry,
     FlextLdifServersRfcSchema,
 )
@@ -25,7 +25,7 @@ from flext_ldif.servers._rfc import (
 class FlextLdifServersOpenldap(FlextLdifServersRfc):
     """OpenLDAP 2.x Servers - Complete Implementation."""
 
-    class Constants(FlextLdifConstantsServersRfc):
+    class Constants(FlextLdifServersRfcConstants):
         """Standardized constants for OpenLDAP 2.x server."""
 
         SERVER_TYPE: ClassVar[str] = "openldap2"
@@ -84,11 +84,11 @@ class FlextLdifServersOpenldap(FlextLdifServersRfc):
             "olcSchemaConfig",
         ])
         OPERATIONAL_ATTRIBUTES: ClassVar[frozenset[str]] = (
-            FlextLdifConstantsServersRfc.OPERATIONAL_ATTRIBUTES
+            FlextLdifServersRfcConstants.OPERATIONAL_ATTRIBUTES
             | frozenset(["entryUUID", "entryCSN", "contextCSN", "hasSubordinates"])
         )
         SUPPORTED_PERMISSIONS: ClassVar[frozenset[str]] = (
-            FlextLdifConstantsServersRfc.SUPPORTED_PERMISSIONS | frozenset(["auth"])
+            FlextLdifServersRfcConstants.SUPPORTED_PERMISSIONS | frozenset(["auth"])
         )
         ATTRIBUTE_FIELDS: ClassVar[frozenset[str]] = frozenset(["x_origin", "ordering"])
         OBJECTCLASS_REQUIREMENTS: ClassVar[t.BoolMapping] = MappingProxyType({

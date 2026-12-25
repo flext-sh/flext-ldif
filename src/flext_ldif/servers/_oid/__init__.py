@@ -36,11 +36,10 @@ if TYPE_CHECKING:
     from flext_ldif.servers._oid.schema_normalize import (
         FlextLdifServersOidSchemaNormalize,
     )
-    from flext_ldif.servers._oid.server_constants import FlextLdifConstantsServersOid
+    from flext_ldif.servers._oid.server_constants import FlextLdifServersOidConstants
 
 
 _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
-    "FlextLdifConstantsServersOid": ".server_constants",
     "FlextLdifServersOidAcl": ".acl",
     "FlextLdifServersOidAclAssemble": ".acl_assemble",
     "FlextLdifServersOidAclConvert": ".acl_convert",
@@ -53,6 +52,7 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifServersOidAclSubject": ".acl_subjects",
     "FlextLdifServersOidAclToOud": ".acl_convert_oud",
     "FlextLdifServersOidAclWrite": ".acl_write",
+    "FlextLdifServersOidConstants": ".server_constants",
     "FlextLdifServersOidEntry": ".entry",
     "FlextLdifServersOidEntryBoolean": ".entry_boolean",
     "FlextLdifServersOidEntryMetadata": ".entry_metadata",
@@ -63,7 +63,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifServersOidSchemaNormalize": ".schema_normalize",
 }
 __all__ = (
-    "FlextLdifConstantsServersOid",
     "FlextLdifServersOidAcl",
     "FlextLdifServersOidAclAssemble",
     "FlextLdifServersOidAclConvert",
@@ -76,6 +75,7 @@ __all__ = (
     "FlextLdifServersOidAclSubject",
     "FlextLdifServersOidAclToOud",
     "FlextLdifServersOidAclWrite",
+    "FlextLdifServersOidConstants",
     "FlextLdifServersOidEntry",
     "FlextLdifServersOidEntryBoolean",
     "FlextLdifServersOidEntryMetadata",

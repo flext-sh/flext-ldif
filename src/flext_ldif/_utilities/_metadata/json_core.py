@@ -32,7 +32,7 @@ class FlextLdifUtilitiesMetadataJsonCore:
 
         """
         if value is None:
-            return ""
+            return flext_ldif.c.DEFAULT_EMPTY_STRING
         payload_json: str = flext_ldif.FlextLdifModels.Cli.CliNormalizedJson(
             u.Cli.JSON_VALUE_ADAPTER.validate_python(u.to_jsonable_python(value)),
         ).model_dump_json()
@@ -47,7 +47,7 @@ class FlextLdifUtilitiesMetadataJsonCore:
 
         """
         if not value:
-            return ""
+            return flext_ldif.c.DEFAULT_EMPTY_STRING
         dumped: str = FlextLdifUtilitiesMetadataJsonCore.dump_json_payload(dict(value))
         return dumped
 

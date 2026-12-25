@@ -199,8 +199,4 @@ class ExamplesFlextLdifAclProcessing:
         ExamplesFlextLdifAclProcessing.acl_pipeline()
 
 
-# Module-level rebinding of the namespace surface: the ``__main__`` entry
-# point resolves the runner as a module attribute.
-main = ExamplesFlextLdifAclProcessing.main
-
-__all__: list[str] = ["ExamplesFlextLdifAclProcessing", "main"]
+__all__: list[str] = ["ExamplesFlextLdifAclProcessing"]

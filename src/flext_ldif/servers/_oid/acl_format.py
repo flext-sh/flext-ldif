@@ -37,7 +37,7 @@ class FlextLdifServersOidAclFormat(FlextLdifServersRfcAcl):
         for perm, allowed in permissions.items():
             if allowed:
                 oid_perm_name = (
-                    _oid.FlextLdifConstantsServersOid
+                    _oid.FlextLdifServersOidConstants
                 ).ACL_PERMISSION_NAMES.get(
                     perm,
                     perm,
@@ -58,7 +58,7 @@ class FlextLdifServersOidAclFormat(FlextLdifServersRfcAcl):
         clean_value = FlextLdifServersOidAclFormat.clean_subject_value(
             subject_value,
         )
-        sc = _oid.FlextLdifConstantsServersOid
+        sc = _oid.FlextLdifServersOidConstants
         match subject_type.lower():
             case sc.OidAclSubjectType.SELF:
                 result = sc.OidAclSubjectType.SELF

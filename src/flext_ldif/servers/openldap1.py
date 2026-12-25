@@ -14,8 +14,8 @@ import flext_ldif
 from flext_ldif import c, p, t
 from flext_ldif.servers import FlextLdifServersOpenldap1Entry, FlextLdifServersRfc
 from flext_ldif.servers._rfc import (
-    FlextLdifConstantsServersRfc,
     FlextLdifServersRfcAcl,
+    FlextLdifServersRfcConstants,
     FlextLdifServersRfcSchema,
 )
 
@@ -26,7 +26,7 @@ if TYPE_CHECKING:
 class FlextLdifServersOpenldap1(FlextLdifServersRfc):
     """OpenLDAP 1.x Legacy Servers - Complete Implementation."""
 
-    class Constants(FlextLdifConstantsServersRfc):
+    class Constants(FlextLdifServersRfcConstants):
         """Standardized constants for OpenLDAP 1.x server."""
 
         SERVER_TYPE: ClassVar[str] = c.Ldif.ServerTypes.OPENLDAP1
@@ -53,7 +53,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
         ACL_ATTRIBUTE_NAME: ClassVar[str] = "access"
         ACL_PERMISSION_AUTH: ClassVar[str] = "auth"
         SUPPORTED_PERMISSIONS: ClassVar[frozenset[str]] = (
-            FlextLdifConstantsServersRfc.SUPPORTED_PERMISSIONS
+            FlextLdifServersRfcConstants.SUPPORTED_PERMISSIONS
             | frozenset([ACL_PERMISSION_AUTH])
         )
         OPENLDAP_1_ATTRIBUTES: ClassVar[frozenset[str]] = frozenset([
@@ -523,8 +523,8 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
                 Validated ACL permissions derived from the token.
 
             """
-            read_perm = FlextLdifConstantsServersRfc.PERMISSION_READ
-            write_perm = FlextLdifConstantsServersRfc.PERMISSION_WRITE
+            read_perm = FlextLdifServersRfcConstants.PERMISSION_READ
+            write_perm = FlextLdifServersRfcConstants.PERMISSION_WRITE
             auth_perm = FlextLdifServersOpenldap1.Constants.ACL_PERMISSION_AUTH
             return flext_ldif.m.Ldif.AclPermissions(
                 read=read_perm in first_access or write_perm in first_access,

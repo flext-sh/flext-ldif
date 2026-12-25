@@ -313,7 +313,7 @@ class FlextLdifServersOidSchema(
         original_substr = fixed_substr
         fixed_substr = flext_ldif.u.Ldif.replace_invalid_substr_rule(
             fixed_substr,
-            _oid.FlextLdifConstantsServersOid.INVALID_SUBSTR_RULES,
+            _oid.FlextLdifServersOidConstants.INVALID_SUBSTR_RULES,
         )
         if fixed_substr != original_substr:
             flext_ldif.u.fetch_logger(__name__).debug(
@@ -325,7 +325,7 @@ class FlextLdifServersOidSchema(
             )
         is_boolean = flext_ldif.u.Ldif.boolean_attribute(
             fixed_name,
-            set(_oid.FlextLdifConstantsServersOid.BOOLEAN_ATTRIBUTES),
+            set(_oid.FlextLdifServersOidConstants.BOOLEAN_ATTRIBUTES),
         )
         if is_boolean:
             flext_ldif.u.fetch_logger(__name__).debug(
@@ -360,14 +360,14 @@ class FlextLdifServersOidSchema(
         oid_equality, oid_substr = flext_ldif.u.Ldif.normalize_matching_rules(
             attr_copy.equality,
             attr_copy.substr,
-            replacements=_oid.FlextLdifConstantsServersOid.MATCHING_RULE_RFC_TO_OID,
+            replacements=_oid.FlextLdifServersOidConstants.MATCHING_RULE_RFC_TO_OID,
             normalized_substr_values=(
-                _oid.FlextLdifConstantsServersOid
+                _oid.FlextLdifServersOidConstants
             ).MATCHING_RULE_RFC_TO_OID,
         )
         oid_ordering = attr_copy.ordering
         if attr_copy.ordering:
-            mapped = _oid.FlextLdifConstantsServersOid.MATCHING_RULE_RFC_TO_OID.get(
+            mapped = _oid.FlextLdifServersOidConstants.MATCHING_RULE_RFC_TO_OID.get(
                 attr_copy.ordering,
             )
             if mapped:

@@ -1,7 +1,6 @@
 """Batched schema operation example with per-batch validation.
 
-Part of Example 5 (Advanced Schema Operations); see
-``examples/schema_operations.py`` for the combined facade.
+Part of Example 5 (Advanced Schema Operations).
 
 Copyright (c) 2025 FLEXT Team. All rights reserved.
 SPDX-License-Identifier: MIT
@@ -94,7 +93,9 @@ class ExamplesFlextLdifSchemaBatches:
                 ["description", "businessCategory"],
             ),
         ]
-        return examples.object_class_entries(oc_definitions)
+        return examples.ExamplesFlextLdifSchemaBuilding.object_class_entries(
+            oc_definitions,
+        )
 
     @staticmethod
     def _validated_batch_results(
@@ -162,11 +163,4 @@ class ExamplesFlextLdifSchemaBatches:
         )
 
 
-# Module-level rebinding of the namespace surface: the lazy package export and
-# the schema_operations aggregator import this name as a module attribute.
-batch_schema_operations = ExamplesFlextLdifSchemaBatches.batch_schema_operations
-
-__all__: list[str] = [
-    "ExamplesFlextLdifSchemaBatches",
-    "batch_schema_operations",
-]
+__all__: list[str] = ["ExamplesFlextLdifSchemaBatches"]

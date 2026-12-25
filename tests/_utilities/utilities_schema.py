@@ -10,122 +10,61 @@ SPDX-License-Identifier: MIT
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from typing import TYPE_CHECKING, Annotated, ClassVar, Final, cast
+from typing import TYPE_CHECKING, cast
 
 import flext_ldif
 import tests
-from flext_ldif import FlextLdifModels
 from tests import m, p, t
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 
-class TestsFlextLdifSchemaExpectations(FlextLdifModels.BaseModel):
-    """Expected observable properties of one parsed schema definition.
-
-    Carries the domain meaning "what the parsed schema node must look like";
-    fields left as ``None`` are not asserted.
-    """
-
-    model_config: ClassVar[FlextLdifModels.ConfigDict] = FlextLdifModels.ConfigDict(
-        frozen=True,
-    )
-
-    oid: Annotated[
-        str | None,
-        FlextLdifModels.Field(description="Expected parsed OID"),
-    ] = None
-    name: Annotated[
-        str | None,
-        FlextLdifModels.Field(description="Expected parsed NAME"),
-    ] = None
-    desc: Annotated[
-        str | None,
-        FlextLdifModels.Field(description="Expected parsed DESC"),
-    ] = None
-    syntax: Annotated[
-        str | None,
-        FlextLdifModels.Field(description="Expected attribute SYNTAX"),
-    ] = None
-    single_value: Annotated[
-        bool | None,
-        FlextLdifModels.Field(description="Expected attribute SINGLE-VALUE flag"),
-    ] = None
-    length: Annotated[
-        int | None,
-        FlextLdifModels.Field(description="Expected attribute syntax length"),
-    ] = None
-    kind: Annotated[
-        str | None,
-        FlextLdifModels.Field(description="Expected objectClass KIND"),
-    ] = None
-    sup: Annotated[
-        str | None,
-        FlextLdifModels.Field(description="Expected objectClass SUP"),
-    ] = None
-    must: Annotated[
-        Sequence[str] | None,
-        FlextLdifModels.Field(description="Expected objectClass MUST attributes"),
-    ] = None
-    may: Annotated[
-        Sequence[str] | None,
-        FlextLdifModels.Field(description="Expected objectClass MAY attributes"),
-    ] = None
-
-
-PARSE_DISPATCH: Final[Mapping[t.Tests.ParseMethod, str]] = {
-    "parse_attribute": "parse_attribute",
-    "parse_objectclass": "parse_objectclass",
-    "parse_input": "parse_input",
-}
-
-
-def assert_field_eq(
-    value: object,
-    field: str,
-    expected: t.JsonValue,
-    label: str,
-) -> None:
-    """Assert ``getattr(value, field) == expected`` with consistent diagnostic.
-
-    Args:
-        value: Model carrying the field under assertion.
-        field: Field name to compare.
-        expected: Expected value; None skips the assertion.
-        label: Human-readable field label used in the failure message.
-
-    """
-    if expected is None:
-        return
-    actual = getattr(value, field, None)
-    if isinstance(expected, list) and actual is not None:
-        expected_items = cast("list[object]", expected)
-        if list(actual) != expected_items:
-            msg = f"Expected {label} {expected}, got {actual}"
-            tests.tm.reject(msg)
-        return
-    if actual != expected:
-        msg = f"Expected {label} '{expected}', got {actual}"
-        tests.tm.reject(msg)
-
-
-def assert_must_contain(serialized: str, must_contain: Sequence[str]) -> None:
-    """Assert every fragment in ``must_contain`` appears in ``serialized``.
-
-    Args:
-        serialized: Serialized output text to inspect.
-        must_contain: Fragments required to be present.
-
-    """
-    for fragment in must_contain:
-        if fragment not in serialized:
-            msg = f"'{fragment}' not found in output: {serialized[:200]}..."
-            tests.tm.reject(msg)
-
-
 class TestsSchemaAclAssertionsMixin:
     """Parse/write assertion helpers for schema and ACL servers."""
+
+    @staticmethod
+    def assert_field_eq(
+        value: p.Ldif.SchemaAttribute | p.Ldif.SchemaObjectClass,
+        field: str,
+        expected: t.JsonValue,
+        label: str,
+    ) -> None:
+        """Assert ``getattr(value, field) == expected`` with consistent diagnostic.
+
+        Args:
+            value: Model carrying the field under assertion.
+            field: Field name to compare.
+            expected: Expected value; None skips the assertion.
+            label: Human-readable field label used in the failure message.
+
+        """
+        if expected is None:
+            return
+        actual = getattr(value, field, None)
+        if isinstance(expected, list) and actual is not None:
+            expected_items = cast("list[object]", expected)
+            if list(actual) != expected_items:
+                msg = f"Expected {label} {expected}, got {actual}"
+                tests.tm.reject(msg)
+            return
+        if actual != expected:
+            msg = f"Expected {label} '{expected}', got {actual}"
+            tests.tm.reject(msg)
+
+    @staticmethod
+    def assert_must_contain(serialized: str, must_contain: Sequence[str]) -> None:
+        """Assert every fragment in ``must_contain`` appears in ``serialized``.
+
+        Args:
+            serialized: Serialized output text to inspect.
+            must_contain: Fragments required to be present.
+
+        """
+        for fragment in must_contain:
+            if fragment not in serialized:
+                msg = f"'{fragment}' not found in output: {serialized[:200]}..."
+                tests.tm.reject(msg)
 
     @staticmethod
     def _schema_definition_is_objectclass(schema_def: str) -> bool:
@@ -175,7 +114,7 @@ class TestsSchemaAclAssertionsMixin:
     @staticmethod
     def _assert_common_expectations(
         value: p.Ldif.SchemaAttribute | p.Ldif.SchemaObjectClass,
-        expectations: TestsFlextLdifSchemaExpectations,
+        expectations: p.Tests.SchemaExpectations,
     ) -> None:
         """Assert the OID/NAME/DESC fields shared by both schema kinds."""
         common_checks: tuple[tuple[str, t.JsonValue, str], ...] = (
@@ -184,12 +123,12 @@ class TestsSchemaAclAssertionsMixin:
             ("desc", expectations.desc, "DESC"),
         )
         for field, expected, label in common_checks:
-            assert_field_eq(value, field, expected, label)
+            TestsSchemaAclAssertionsMixin.assert_field_eq(value, field, expected, label)
 
     @staticmethod
     def _assert_attribute_expectations(
         value: p.Ldif.SchemaAttribute,
-        expectations: TestsFlextLdifSchemaExpectations,
+        expectations: p.Tests.SchemaExpectations,
     ) -> None:
         """Assert the attribute-only SYNTAX/SINGLE-VALUE/length fields."""
         attr_checks: tuple[tuple[str, t.JsonValue, str], ...] = (
@@ -198,12 +137,12 @@ class TestsSchemaAclAssertionsMixin:
             ("length", expectations.length, "length"),
         )
         for field, expected, label in attr_checks:
-            assert_field_eq(value, field, expected, label)
+            TestsSchemaAclAssertionsMixin.assert_field_eq(value, field, expected, label)
 
     @staticmethod
     def _assert_objectclass_expectations(
         value: p.Ldif.SchemaObjectClass,
-        expectations: TestsFlextLdifSchemaExpectations,
+        expectations: p.Tests.SchemaExpectations,
     ) -> None:
         """Assert the objectClass-only KIND/SUP/MUST/MAY fields."""
         oc_checks: tuple[tuple[str, t.JsonValue, str], ...] = (
@@ -221,7 +160,7 @@ class TestsSchemaAclAssertionsMixin:
             ),
         )
         for field, expected, label in oc_checks:
-            assert_field_eq(value, field, expected, label)
+            TestsSchemaAclAssertionsMixin.assert_field_eq(value, field, expected, label)
 
     @classmethod
     def assert_server_schema_parse_and_properties(
@@ -229,7 +168,7 @@ class TestsSchemaAclAssertionsMixin:
         server: p.Ldif.SchemaServer,
         schema_def: str,
         *,
-        expectations: TestsFlextLdifSchemaExpectations,
+        expectations: p.Tests.SchemaExpectations,
     ) -> p.Ldif.SchemaAttribute | p.Ldif.SchemaObjectClass:
         """Parse schema content and assert the expected properties.
 
@@ -277,7 +216,7 @@ class TestsSchemaAclAssertionsMixin:
             TypeError: If the parsed value does not match ``expected_type``.
 
         """
-        method_name = PARSE_DISPATCH.get(parse_method)
+        method_name = tests.c.Tests.PARSE_DISPATCH.get(parse_method)
         if method_name is None or not callable(getattr(server, method_name, None)):
             msg = f"{parse_method} is not supported by this server"
             tests.tm.reject(msg)
@@ -459,7 +398,7 @@ class TestsSchemaAclAssertionsMixin:
             tests.tm.reject(message or f"Write failed: {result.error}")
         serialized: str = result.unwrap()
         if must_contain is not None:
-            assert_must_contain(serialized, must_contain)
+            TestsSchemaAclAssertionsMixin.assert_must_contain(serialized, must_contain)
         return serialized
 
     @staticmethod
@@ -486,20 +425,8 @@ class TestsSchemaAclAssertionsMixin:
             tests.tm.reject(message or f"Write failed: {result.error}")
         serialized: str = result.unwrap()
         if must_contain is not None:
-            assert_must_contain(serialized, must_contain)
+            TestsSchemaAclAssertionsMixin.assert_must_contain(serialized, must_contain)
         return serialized
 
-    # Re-exported last so the class attribute never shadows the module-level
-    # type for the annotations above (mypy: variable-not-a-type).
-    SchemaExpectations: ClassVar[type[TestsFlextLdifSchemaExpectations]] = (
-        TestsFlextLdifSchemaExpectations
-    )
 
-
-__all__: list[str] = [
-    "PARSE_DISPATCH",
-    "TestsFlextLdifSchemaExpectations",
-    "TestsSchemaAclAssertionsMixin",
-    "assert_field_eq",
-    "assert_must_contain",
-]
+__all__: list[str] = ["TestsSchemaAclAssertionsMixin"]

@@ -74,7 +74,7 @@ class FlextLdifServersOidAclToOud:
     def depth_below(anchor: str, key: str) -> int:
         """Return the RDN count of ``key`` below its ancestor-or-self ``anchor``."""
         if anchor == key:
-            return 0
+            return c.ZERO
         if not anchor:
             return key.count(",") + 1
         return key.count(",") - anchor.count(",")
@@ -154,7 +154,7 @@ class FlextLdifServersOidAclToOud:
     @classmethod
     def _filter_end(cls, text: str, start: int) -> int:
         """Return the index after the RFC 4515 filter at ``start``, or ``-1``."""
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         if start >= len(text) or text[start] != "(":
             return -1
         operator = text[start + 1 : start + 2]
@@ -200,7 +200,7 @@ class FlextLdifServersOidAclToOud:
                 f"OID ACL filter {value!r} is not one RFC 4515 LDAP filter "
                 "(manual review required)",
             )
-        if _oid.FlextLdifConstantsServersOid.OUD_ACI_QUOTE in text:
+        if _oid.FlextLdifServersOidConstants.OUD_ACI_QUOTE in text:
             return flext_ldif.r[str].fail(
                 f"OID ACL filter {value!r} carries a quote, which an OUD "
                 "targetfilter cannot hold (manual review required)",
@@ -294,7 +294,7 @@ class FlextLdifServersOidAclToOud:
             The unescaped, case-folded value.
 
         """
-        parts = _oid.FlextLdifConstantsServersOid.LDAP_FILTER_ESCAPE_RE.split(raw)
+        parts = _oid.FlextLdifServersOidConstants.LDAP_FILTER_ESCAPE_RE.split(raw)
         decoded = b"".join(
             bytes.fromhex(part.decode()) if index % 2 else part
             for index, part in enumerate(parts)
@@ -371,7 +371,7 @@ class FlextLdifServersOidAclToOud:
         if body == c.Ldif.ACL_WILDCARD:
             return flext_ldif.r[bool].ok(value=True)
         names = [name.strip() for name in body.split(",")]
-        descriptor = _oid.FlextLdifConstantsServersOid.OID_ATTR_DESCRIPTOR_RE
+        descriptor = _oid.FlextLdifServersOidConstants.OID_ATTR_DESCRIPTOR_RE
         if not all(descriptor.match(name) for name in names):
             return flext_ldif.r[bool].fail(
                 f"OID attribute target {rule.target_attrs!r} is not '*' or a "
@@ -393,7 +393,7 @@ class FlextLdifServersOidAclToOud:
             The typed source directory.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         names: dict[str, str] = {}
         values_by_entry: dict[str, dict[str, tuple[str, ...]]] = {}
         found: dict[str, tuple[frozenset[str], frozenset[str], bool]] = {}
@@ -466,7 +466,7 @@ class FlextLdifServersOidAclToOud:
             nested = cls._group_defect(directory, member, seen | {key})
             if nested:
                 return nested
-        return ""
+        return c.DEFAULT_EMPTY_STRING
 
     @classmethod
     def _group_leaf(
@@ -486,7 +486,7 @@ class FlextLdifServersOidAclToOud:
             group without a security class; or the failure for an inexact group.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         result = flext_ldif.r[tuple[p.Ldif.AclBindLeaf | None, str]]
         dn = cls.normalize_dn(value)
         key = dn.lower()
@@ -519,7 +519,7 @@ class FlextLdifServersOidAclToOud:
             The user or strict-subtree leaf, or the failure.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         result = flext_ldif.r[tuple[p.Ldif.AclBindLeaf | None, str]]
         dn = cls.normalize_dn(value)
         if match := constants.OID_PREFIX_WILDCARD_RE.match(dn):
@@ -587,7 +587,7 @@ class FlextLdifServersOidAclToOud:
             The leaf (None for no session) and its rule, or the failure.
 
         """
-        constants = _oid.FlextLdifConstantsServersOid
+        constants = _oid.FlextLdifServersOidConstants
         kinds = c.Ldif.OidSubjectKind
         leaves = constants.AclLeafKind
         result = flext_ldif.r[tuple[p.Ldif.AclBindLeaf | None, str]]
@@ -661,7 +661,7 @@ class FlextLdifServersOidAclToOud:
 
         True for ``anyone``, the same subject, or a user inside a subtree.
         """
-        kinds = _oid.FlextLdifConstantsServersOid.AclLeafKind
+        kinds = _oid.FlextLdifServersOidConstants.AclLeafKind
         if outer.kind == kinds.ANYONE or (outer.kind, outer.key) == (
             inner.kind,
             inner.key,
@@ -681,7 +681,7 @@ class FlextLdifServersOidAclToOud:
         Group membership, ``self`` and ``userattr`` are not decidable at
         conversion time, so they overlap every subject.
         """
-        kinds = _oid.FlextLdifConstantsServersOid.AclLeafKind
+        kinds = _oid.FlextLdifServersOidConstants.AclLeafKind
         users = {kinds.USER, kinds.USER_SUBTREE, kinds.USER_TREE}
         if left.kind not in users or right.kind not in users:
             return False

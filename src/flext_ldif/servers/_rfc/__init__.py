@@ -18,12 +18,12 @@ if TYPE_CHECKING:
     from flext_ldif.servers._rfc.schema_parse import FlextLdifServersRfcSchemaParse
     from flext_ldif.servers._rfc.schema_values import FlextLdifServersRfcSchemaValues
     from flext_ldif.servers._rfc.schema_write import FlextLdifServersRfcSchemaWrite
-    from flext_ldif.servers._rfc.server_constants import FlextLdifConstantsServersRfc
+    from flext_ldif.servers._rfc.server_constants import FlextLdifServersRfcConstants
 
 
 _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
-    "FlextLdifConstantsServersRfc": ".server_constants",
     "FlextLdifServersRfcAcl": ".acl",
+    "FlextLdifServersRfcConstants": ".server_constants",
     "FlextLdifServersRfcEntry": ".entry",
     "FlextLdifServersRfcSchema": ".schema",
     "FlextLdifServersRfcSchemaParse": ".schema_parse",
@@ -31,8 +31,8 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifServersRfcSchemaWrite": ".schema_write",
 }
 __all__ = (
-    "FlextLdifConstantsServersRfc",
     "FlextLdifServersRfcAcl",
+    "FlextLdifServersRfcConstants",
     "FlextLdifServersRfcEntry",
     "FlextLdifServersRfcSchema",
     "FlextLdifServersRfcSchemaParse",

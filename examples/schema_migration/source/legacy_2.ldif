@@ -1,0 +1,6 @@
+dn: cn=Modern User,ou=People,dc=example,dc=com
+objectClass: person
+objectClass: inetOrgPerson
+cn: Modern User
+sn: Modern
+mail: modern@example.com

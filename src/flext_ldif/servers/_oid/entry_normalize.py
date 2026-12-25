@@ -106,12 +106,12 @@ class FlextLdifServersOidEntryNormalize(FlextLdifServersRfcEntry):
         )
         new_value, _ = mixin.apply_matching_rule_tokens(
             new_value,
-            _oid.FlextLdifConstantsServersOid.MATCHING_RULE_TO_RFC,
+            _oid.FlextLdifServersOidConstants.MATCHING_RULE_TO_RFC,
             "SUBSTR",
         )
         new_value, _ = mixin.apply_syntax_tokens(
             new_value,
-            _oid.FlextLdifConstantsServersOid.SYNTAX_OID_TO_RFC,
+            _oid.FlextLdifServersOidConstants.SYNTAX_OID_TO_RFC,
         )
         if attr_name_lower in {"objectclasses", "attributetypes"}:
             new_value, _ = mixin.unquote_sup_value(new_value)

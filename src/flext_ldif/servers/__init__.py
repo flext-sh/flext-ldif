@@ -18,13 +18,13 @@ if TYPE_CHECKING:
     from flext_ldif.servers.ds389 import FlextLdifServersDs389
     from flext_ldif.servers.novell import FlextLdifServersNovell
     from flext_ldif.servers.oid import (
-        FlextLdifConstantsServersOid,
         FlextLdifServersOid,
         FlextLdifServersOidAclAssemble,
         FlextLdifServersOidAclConvert,
         FlextLdifServersOidAclPipeline,
         FlextLdifServersOidAclRender,
         FlextLdifServersOidAclToOud,
+        FlextLdifServersOidConstants,
         FlextLdifServersOidEntry,
         FlextLdifServersOidSchema,
     )
@@ -37,7 +37,6 @@ if TYPE_CHECKING:
 
 
 _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
-    "FlextLdifConstantsServersOid": ".oid",
     "FlextLdifServersAd": ".ad",
     "FlextLdifServersApache": ".apache",
     "FlextLdifServersBase": ".base",
@@ -50,6 +49,7 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifServersOidAclPipeline": ".oid",
     "FlextLdifServersOidAclRender": ".oid",
     "FlextLdifServersOidAclToOud": ".oid",
+    "FlextLdifServersOidConstants": ".oid",
     "FlextLdifServersOidEntry": ".oid",
     "FlextLdifServersOidSchema": ".oid",
     "FlextLdifServersOpenldap": ".openldap",
@@ -60,7 +60,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifServersTivoli": ".tivoli",
 }
 __all__ = (
-    "FlextLdifConstantsServersOid",
     "FlextLdifServersAd",
     "FlextLdifServersApache",
     "FlextLdifServersBase",
@@ -73,6 +72,7 @@ __all__ = (
     "FlextLdifServersOidAclPipeline",
     "FlextLdifServersOidAclRender",
     "FlextLdifServersOidAclToOud",
+    "FlextLdifServersOidConstants",
     "FlextLdifServersOidEntry",
     "FlextLdifServersOidSchema",
     "FlextLdifServersOpenldap",
