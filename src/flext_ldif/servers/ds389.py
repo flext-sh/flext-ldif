@@ -15,8 +15,8 @@ from flext_ldif import c, m, p, t
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._base import FlextLdifServersDialectSchema
 from flext_ldif.servers._rfc import (
-    FlextLdifConstantsServersRfc,
     FlextLdifServersRfcAcl,
+    FlextLdifServersRfcConstants,
     FlextLdifServersRfcEntry,
 )
 
@@ -24,7 +24,7 @@ from flext_ldif.servers._rfc import (
 class FlextLdifServersDs389(FlextLdifServersRfc):
     """389 Directory Server servers implementation."""
 
-    class Constants(FlextLdifConstantsServersRfc):
+    class Constants(FlextLdifServersRfcConstants):
         """Standardized constants for 389 Directory Server server."""
 
         SERVER_TYPE: ClassVar[str] = "ds389"
@@ -49,7 +49,7 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
             "nsds5ReplConflict",
         ])
         SUPPORTED_PERMISSIONS: ClassVar[frozenset[str]] = (
-            FlextLdifConstantsServersRfc.SUPPORTED_PERMISSIONS
+            FlextLdifServersRfcConstants.SUPPORTED_PERMISSIONS
             | frozenset(["proxy", "all"])
         )
         DETECTION_OID_PATTERN: ClassVar[str] = "2\\.16\\.840\\.1\\.113730\\."

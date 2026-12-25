@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 import flext_ldif
 from flext_ldif import p
 from flext_ldif.servers import _oid
-from flext_ldif.servers._oid import FlextLdifConstantsServersOid
+from flext_ldif.servers._oid import FlextLdifServersOidConstants
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -75,7 +75,7 @@ class FlextLdifServersOidAclAssemble:
 
         """
         dn, level, index = origin
-        constants = FlextLdifConstantsServersOid
+        constants = FlextLdifServersOidConstants
         result = flext_ldif.r[
             tuple[p.Ldif.AclClause, tuple[p.Ldif.AclConversionEvent, ...]]
         ]
@@ -185,7 +185,7 @@ class FlextLdifServersOidAclAssemble:
         if rule.deny_group_override:
             events.append(
                 cls._event(
-                    FlextLdifConstantsServersOid.AclRule.E3,
+                    FlextLdifServersOidConstants.AclRule.E3,
                     "DenyGroupOverride also blocks the OID superuser; OUD "
                     "bypass-acl holders skip every ACI",
                     dn=dn,
@@ -320,7 +320,7 @@ class FlextLdifServersOidAclAssemble:
             )
             events.extend(
                 cls._event(
-                    FlextLdifConstantsServersOid.AclRule.R6B,
+                    FlextLdifServersOidConstants.AclRule.R6B,
                     f"object identical to {member.level} position {target}: its "
                     "clauses join that ACI, whose statements carry origin_index "
                     f"{target}",
@@ -354,7 +354,7 @@ class FlextLdifServersOidAclAssemble:
             The resolutions of the rule's clauses.
 
         """
-        constants = FlextLdifConstantsServersOid
+        constants = FlextLdifServersOidConstants
         anyone = {constants.AclLeafKind.ANYONE, constants.AclLeafKind.ALL}
         specific = [
             clause

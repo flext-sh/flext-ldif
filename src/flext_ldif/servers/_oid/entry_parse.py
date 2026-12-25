@@ -272,7 +272,7 @@ class FlextLdifServersOidEntryParse(
         normalized_dn = cleaned_dn
         if (
             cleaned_dn.lower()
-            == (_oid.FlextLdifConstantsServersOid).SCHEMA_DN_SERVER.lower()
+            == (_oid.FlextLdifServersOidConstants).SCHEMA_DN_SERVER.lower()
         ):
             normalized_dn = flext_ldif.c.Ldif.RFC_SCHEMA_DN
             u.debug(
@@ -306,7 +306,7 @@ class FlextLdifServersOidEntryParse(
         extensions = (
             acl_model.metadata.extensions if acl_model.metadata is not None else {}
         )
-        for key in _oid.FlextLdifConstantsServersOid.ACL_ENTRY_EXTENSION_KEYS:
+        for key in _oid.FlextLdifServersOidConstants.ACL_ENTRY_EXTENSION_KEYS:
             if key in extensions and not current_extensions.get(key):
                 current_extensions[key] = extensions[key]
         return flext_ldif.r[t.Ldif.MutableMetadataMapping].ok(current_extensions)

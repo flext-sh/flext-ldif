@@ -162,6 +162,54 @@ class TestsFlextLdifModels(flext_tests_m, m):
                 ),
             ] = ()
 
+        class SchemaExpectations(_Frozen):
+            """Expected observable properties of one parsed schema definition.
+
+            Carries the domain meaning "what the parsed schema node must look like";
+            fields left as ``None`` are not asserted.
+            """
+
+            oid: Annotated[
+                str | None,
+                m.Field(description="Expected parsed OID"),
+            ] = None
+            name: Annotated[
+                str | None,
+                m.Field(description="Expected parsed NAME"),
+            ] = None
+            desc: Annotated[
+                str | None,
+                m.Field(description="Expected parsed DESC"),
+            ] = None
+            syntax: Annotated[
+                str | None,
+                m.Field(description="Expected attribute SYNTAX"),
+            ] = None
+            single_value: Annotated[
+                bool | None,
+                m.Field(description="Expected attribute SINGLE-VALUE flag"),
+            ] = None
+            length: Annotated[
+                int | None,
+                m.Field(description="Expected attribute syntax length"),
+            ] = None
+            kind: Annotated[
+                str | None,
+                m.Field(description="Expected objectClass KIND"),
+            ] = None
+            sup: Annotated[
+                str | None,
+                m.Field(description="Expected objectClass SUP"),
+            ] = None
+            must: Annotated[
+                Sequence[str] | None,
+                m.Field(description="Expected objectClass MUST attributes"),
+            ] = None
+            may: Annotated[
+                Sequence[str] | None,
+                m.Field(description="Expected objectClass MAY attributes"),
+            ] = None
+
         class AclTestCase(_Frozen):
             """Unified test case for ACL handling."""
 

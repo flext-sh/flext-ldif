@@ -1,7 +1,6 @@
 """Railway-oriented schema pipeline example with integrated validation.
 
-Part of Example 5 (Advanced Schema Operations); see
-``examples/schema_operations.py`` for the combined facade.
+Part of Example 5 (Advanced Schema Operations).
 
 Copyright (c) 2025 FLEXT Team. All rights reserved.
 SPDX-License-Identifier: MIT
@@ -13,8 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import examples
-from examples import create_entry_or_none, p, t
-from examples.schema_building import intelligent_schema_building
+from examples import p, t
 
 
 class ExamplesFlextLdifSchemaPipeline:
@@ -32,7 +30,7 @@ class ExamplesFlextLdifSchemaPipeline:
             entry
             for i in range(10)
             if (
-                entry := create_entry_or_none(
+                entry := examples.ExamplesFlextLdifSchemaBuilding.create_entry_or_none(
                     dn=(
                         f"cn=Schema Test User{i},ou=People,dc=example,dc=com"
                         if i % 2 == 0
@@ -73,7 +71,8 @@ class ExamplesFlextLdifSchemaPipeline:
         api = examples.ldif()
         test_entries = ExamplesFlextLdifSchemaPipeline._pipeline_test_entries()
         validated_pipeline = (
-            intelligent_schema_building()
+            examples.ExamplesFlextLdifSchemaBuilding
+            .intelligent_schema_building()
             .map_error(lambda error: f"Schema building failed: {error}")
             .flat_map(
                 lambda schema_entries: (
@@ -141,11 +140,4 @@ class ExamplesFlextLdifSchemaPipeline:
         )
 
 
-# Module-level rebinding of the namespace surface: the lazy package export and
-# the schema_operations aggregator import this name as a module attribute.
-railway_schema_pipeline = ExamplesFlextLdifSchemaPipeline.railway_schema_pipeline
-
-__all__: list[str] = [
-    "ExamplesFlextLdifSchemaPipeline",
-    "railway_schema_pipeline",
-]
+__all__: list[str] = ["ExamplesFlextLdifSchemaPipeline"]

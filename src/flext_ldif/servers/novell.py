@@ -14,8 +14,8 @@ from flext_ldif import c, m, p, t
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._base import FlextLdifServersDialectSchema
 from flext_ldif.servers._rfc import (
-    FlextLdifConstantsServersRfc,
     FlextLdifServersRfcAcl,
+    FlextLdifServersRfcConstants,
     FlextLdifServersRfcEntry,
 )
 
@@ -23,7 +23,7 @@ from flext_ldif.servers._rfc import (
 class FlextLdifServersNovell(FlextLdifServersRfc):
     """Novell eDirectory servers implementation."""
 
-    class Constants(FlextLdifConstantsServersRfc):
+    class Constants(FlextLdifServersRfcConstants):
         """Standardized constants for Novell eDirectory server."""
 
         SERVER_TYPE: ClassVar[str] = "novell"

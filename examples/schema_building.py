@@ -1,7 +1,6 @@
 """Schema building example with automatic type detection and validation.
 
-Part of Example 5 (Advanced Schema Operations); see
-``examples/schema_operations.py`` for the combined facade.
+Part of Example 5 (Advanced Schema Operations).
 
 Copyright (c) 2025 FLEXT Team. All rights reserved.
 SPDX-License-Identifier: MIT
@@ -131,17 +130,4 @@ class ExamplesFlextLdifSchemaBuilding:
         return examples.r[MutableSequence[p.Ldif.Entry]].ok(schema_entries)
 
 
-# Module-level rebinding of the namespace surface: the lazy package export and
-# the schema_operations aggregator import these names as module attributes.
-create_entry_or_none = ExamplesFlextLdifSchemaBuilding.create_entry_or_none
-object_class_entries = ExamplesFlextLdifSchemaBuilding.object_class_entries
-intelligent_schema_building = (
-    ExamplesFlextLdifSchemaBuilding.intelligent_schema_building
-)
-
-__all__: list[str] = [
-    "ExamplesFlextLdifSchemaBuilding",
-    "create_entry_or_none",
-    "intelligent_schema_building",
-    "object_class_entries",
-]
+__all__: list[str] = ["ExamplesFlextLdifSchemaBuilding"]

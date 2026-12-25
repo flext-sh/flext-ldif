@@ -1,7 +1,6 @@
 """Schema-aware migration pipeline example with pre/post validation.
 
-Part of Example 5 (Advanced Schema Operations); see
-``examples/schema_operations.py`` for the combined facade.
+Part of Example 5 (Advanced Schema Operations).
 
 Copyright (c) 2025 FLEXT Team. All rights reserved.
 SPDX-License-Identifier: MIT
@@ -12,7 +11,7 @@ from __future__ import annotations
 
 from collections.abc import MutableMapping
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import examples
 from examples import p, t
@@ -20,27 +19,27 @@ from examples import p, t
 if TYPE_CHECKING:
     from flext_ldif import FlextLdif
 
-_LEGACY_LDIF_FIXTURES: tuple[str, ...] = (
-    (
-        "dn: cn=Legacy User1,ou=People,dc=example,dc=com\n"
-        "objectClass: person\ncn: "
-        "Legacy User1\nsn: User1\nemailAddress: legacy1@example.com\n"
-    ),
-    (
-        "dn: cn=Legacy Group,ou=Groups,dc=example,dc=com\nobjectClass: "
-        "groupOfUniqueNames\ncn: Legacy Group\n"
-        "uniquemember: cn=Legacy User1,ou=People,dc=example,dc=com\n"
-    ),
-    (
-        "dn: cn=Modern User,ou=People,dc=example,dc=com\nobjectClass: "
-        "person\nobjectClass: inetOrgPerson\ncn: Modern User\nsn: Modern\n"
-        "mail: modern@example.com\n"
-    ),
-)
-
 
 class ExamplesFlextLdifSchemaMigration:
     """Schema-aware migration pipeline example namespace."""
+
+    _LEGACY_LDIF_FIXTURES: ClassVar[tuple[str, ...]] = (
+        (
+            "dn: cn=Legacy User1,ou=People,dc=example,dc=com\n"
+            "objectClass: person\ncn: "
+            "Legacy User1\nsn: User1\nemailAddress: legacy1@example.com\n"
+        ),
+        (
+            "dn: cn=Legacy Group,ou=Groups,dc=example,dc=com\nobjectClass: "
+            "groupOfUniqueNames\ncn: Legacy Group\n"
+            "uniquemember: cn=Legacy User1,ou=People,dc=example,dc=com\n"
+        ),
+        (
+            "dn: cn=Modern User,ou=People,dc=example,dc=com\nobjectClass: "
+            "person\nobjectClass: inetOrgPerson\ncn: Modern User\nsn: Modern\n"
+            "mail: modern@example.com\n"
+        ),
+    )
 
     @staticmethod
     def _prepare_migration_dirs() -> tuple[Path, Path]:
@@ -61,7 +60,9 @@ class ExamplesFlextLdifSchemaMigration:
     @staticmethod
     def _write_legacy_fixtures(source_dir: Path) -> None:
         """Write the legacy LDIF fixtures consumed by the migration demo."""
-        for i, entry_text in enumerate(_LEGACY_LDIF_FIXTURES):
+        for i, entry_text in enumerate(
+            ExamplesFlextLdifSchemaMigration._LEGACY_LDIF_FIXTURES,
+        ):
             (source_dir / f"legacy_{i}.ldif").write_text(entry_text)
 
     @staticmethod
@@ -90,7 +91,7 @@ class ExamplesFlextLdifSchemaMigration:
         """
         entry_dn = ldif_entry.dn
         if entry_dn is None:
-            return ""
+            return examples.c.DEFAULT_EMPTY_STRING
         return entry_dn.value if hasattr(entry_dn, "value") else str(entry_dn)
 
     @staticmethod
@@ -108,7 +109,7 @@ class ExamplesFlextLdifSchemaMigration:
                     attrs_dict["mail"] = attr_values
                 else:
                     attrs_dict[attr_name] = attr_values
-        return examples.create_entry_or_none(
+        return examples.ExamplesFlextLdifSchemaBuilding.create_entry_or_none(
             dn=ExamplesFlextLdifSchemaMigration._migrated_dn(ldif_entry),
             attributes=attrs_dict,
         )
@@ -181,11 +182,4 @@ class ExamplesFlextLdifSchemaMigration:
         )
 
 
-# Module-level rebinding of the namespace surface: the lazy package export and
-# the schema_operations aggregator import this name as a module attribute.
-schema_migration_pipeline = ExamplesFlextLdifSchemaMigration.schema_migration_pipeline
-
-__all__: list[str] = [
-    "ExamplesFlextLdifSchemaMigration",
-    "schema_migration_pipeline",
-]
+__all__: list[str] = ["ExamplesFlextLdifSchemaMigration"]

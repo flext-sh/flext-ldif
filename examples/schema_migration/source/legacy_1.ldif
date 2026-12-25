@@ -1,0 +1,4 @@
+dn: cn=Legacy Group,ou=Groups,dc=example,dc=com
+objectClass: groupOfUniqueNames
+cn: Legacy Group
+uniquemember: cn=Legacy User1,ou=People,dc=example,dc=com

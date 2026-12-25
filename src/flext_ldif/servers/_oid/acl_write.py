@@ -41,7 +41,7 @@ class FlextLdifServersOidAclWrite(
         """
         return [
             *flext_ldif.c.Ldif.RFC_ACL_ATTRIBUTES,
-            *_oid.FlextLdifConstantsServersOid.OID_ACL_ATTRIBUTES,
+            *_oid.FlextLdifServersOidConstants.OID_ACL_ATTRIBUTES,
         ]
 
     def _authorize_write_permissions(
@@ -98,12 +98,12 @@ class FlextLdifServersOidAclWrite(
         """
         del _format_option
         if acl_data.raw_acl and acl_data.raw_acl.startswith(
-            _oid.FlextLdifConstantsServersOid.ORCLACI + ":",
+            _oid.FlextLdifServersOidConstants.ORCLACI + ":",
         ):
             return flext_ldif.r[str].ok(acl_data.raw_acl)
         acl_parts = [
-            _oid.FlextLdifConstantsServersOid.ORCLACI + ":",
-            _oid.FlextLdifConstantsServersOid.ACL_ACCESS_TO,
+            _oid.FlextLdifServersOidConstants.ORCLACI + ":",
+            _oid.FlextLdifServersOidConstants.ACL_ACCESS_TO,
         ]
         if acl_data.target:
             target_public = flext_ldif.m.Ldif.AclTarget.model_validate(
@@ -137,7 +137,7 @@ class FlextLdifServersOidAclWrite(
                 metadata_public,
             )
             acl_parts.extend([
-                _oid.FlextLdifConstantsServersOid.ACL_BY,
+                _oid.FlextLdifServersOidConstants.ACL_BY,
                 subject_clause,
                 permissions_clause,
             ])

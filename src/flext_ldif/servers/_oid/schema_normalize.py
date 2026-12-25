@@ -33,9 +33,9 @@ class FlextLdifServersOidSchemaNormalize(FlextLdifServersRfcSchema):
             flext_ldif.u.Ldif.normalize_matching_rules(
                 attr.equality,
                 attr.substr,
-                replacements=_oid.FlextLdifConstantsServersOid.MATCHING_RULE_TO_RFC,
+                replacements=_oid.FlextLdifServersOidConstants.MATCHING_RULE_TO_RFC,
                 normalized_substr_values=(
-                    _oid.FlextLdifConstantsServersOid
+                    _oid.FlextLdifServersOidConstants
                 ).MATCHING_RULE_TO_RFC,
             )
         )
@@ -45,7 +45,7 @@ class FlextLdifServersOidSchemaNormalize(FlextLdifServersRfcSchema):
             attr.substr = normalized_substr
         if attr.ordering:
             normalized_ordering = (
-                _oid.FlextLdifConstantsServersOid
+                _oid.FlextLdifServersOidConstants
             ).MATCHING_RULE_TO_RFC.get(
                 attr.ordering,
             )
@@ -54,7 +54,7 @@ class FlextLdifServersOidSchemaNormalize(FlextLdifServersRfcSchema):
         if attr.syntax:
             attr.syntax = flext_ldif.u.Ldif.normalize_syntax_oid(
                 attr.syntax,
-                replacements=_oid.FlextLdifConstantsServersOid.SYNTAX_OID_TO_RFC,
+                replacements=_oid.FlextLdifServersOidConstants.SYNTAX_OID_TO_RFC,
             )
         return self._transform_case_ignore_substrings(attr)
 
@@ -111,7 +111,7 @@ class FlextLdifServersOidSchemaNormalize(FlextLdifServersRfcSchema):
         """
         if not attr_list:
             return attr_list
-        case_map = _oid.FlextLdifConstantsServersOid.ATTR_NAME_CASE_MAP
+        case_map = _oid.FlextLdifServersOidConstants.ATTR_NAME_CASE_MAP
         return [case_map.get(attr_name.lower(), attr_name) for attr_name in attr_list]
 
     @staticmethod
@@ -142,7 +142,7 @@ class FlextLdifServersOidSchemaNormalize(FlextLdifServersRfcSchema):
                     objectclass_name=oc_data.name,
                     objectclass_oid=oc_data.oid,
                     original_format_preview=fmt[
-                        : _oid.FlextLdifConstantsServersOid.MAX_LOG_LINE_LENGTH
+                        : _oid.FlextLdifServersOidConstants.MAX_LOG_LINE_LENGTH
                     ],
                 )
                 return "AUXILIARY"
@@ -200,7 +200,7 @@ class FlextLdifServersOidSchemaNormalize(FlextLdifServersRfcSchema):
                 flext_ldif.u.fetch_logger(__name__).debug(
                     "OID→RFC transform: SUP normalization (from original_format)",
                     original_format_preview=s[
-                        : _oid.FlextLdifConstantsServersOid.MAX_LOG_LINE_LENGTH
+                        : _oid.FlextLdifServersOidConstants.MAX_LOG_LINE_LENGTH
                     ],
                 )
                 return "top"

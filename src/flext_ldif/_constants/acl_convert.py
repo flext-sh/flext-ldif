@@ -114,7 +114,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.SUBJ_SUPERUSER_RE -> "
-                "FlextLdifConstantsServersOid.OID_SUBJ_SUPERUSER_RE; "
+                "FlextLdifServersOidConstants.OID_SUBJ_SUPERUSER_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]
@@ -127,7 +127,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.SUBJ_GROUP_RE -> "
-                "FlextLdifConstantsServersOid.OID_SUBJ_GROUP_RE; "
+                "FlextLdifServersOidConstants.OID_SUBJ_GROUP_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]
@@ -141,7 +141,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.SUBJ_DN_RE -> "
-                "FlextLdifConstantsServersOid.OID_SUBJ_DN_RE; "
+                "FlextLdifServersOidConstants.OID_SUBJ_DN_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]
@@ -155,7 +155,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.SUBJ_QUOTED_DN_RE -> "
-                "FlextLdifConstantsServersOid.OID_SUBJ_QUOTED_DN_RE; "
+                "FlextLdifServersOidConstants.OID_SUBJ_QUOTED_DN_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]
@@ -169,7 +169,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.SUBJ_SELF_RE -> "
-                "FlextLdifConstantsServersOid.OID_SUBJ_SELF_RE; "
+                "FlextLdifServersOidConstants.OID_SUBJ_SELF_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]
@@ -182,7 +182,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.SUBJ_ANYONE_RE -> "
-                "FlextLdifConstantsServersOid.OID_SUBJ_ANYONE_RE; "
+                "FlextLdifServersOidConstants.OID_SUBJ_ANYONE_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]
@@ -195,7 +195,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.SUBJ_DNATTR_RE -> "
-                "FlextLdifConstantsServersOid.OID_SUBJ_DNATTR_RE; "
+                "FlextLdifServersOidConstants.OID_SUBJ_DNATTR_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]
@@ -208,7 +208,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.SUBJ_GROUPATTR_RE -> "
-                "FlextLdifConstantsServersOid.OID_SUBJ_GROUPATTR_RE; "
+                "FlextLdifServersOidConstants.OID_SUBJ_GROUPATTR_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]
@@ -221,7 +221,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.SUBJ_GUIDATTR_RE -> "
-                "FlextLdifConstantsServersOid.OID_SUBJ_GUIDATTR_RE; "
+                "FlextLdifServersOidConstants.OID_SUBJ_GUIDATTR_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]
@@ -235,7 +235,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.BY_CLAUSE_RE -> "
-                "FlextLdifConstantsServersOid.OID_BY_CLAUSE_RE; "
+                "FlextLdifServersOidConstants.OID_BY_CLAUSE_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]
@@ -259,7 +259,7 @@ class FlextLdifConstantsAclConvert:
             t.RegexPattern,
             deprecated(
                 "compat: c.Ldif.SUBJ_MODIFIER_RE -> "
-                "FlextLdifConstantsServersOid.OID_SUBJ_MODIFIER_RE; "
+                "FlextLdifServersOidConstants.OID_SUBJ_MODIFIER_RE; "
                 "fix: read the OID dialect grammar",
             ),
         ]

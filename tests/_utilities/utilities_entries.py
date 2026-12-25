@@ -30,7 +30,7 @@ class TestsFlextLdifEntryBuilders(FlextTestsUtilitiesFixturesDSL):
     _FIXTURES_ROOT: ClassVar[Path | None] = c.Tests.FIXTURES_DIR
     _FILE_EXTENSION: ClassVar[str] = ".ldif"
     _fixture_metadata_cache: ClassVar[
-        MutableMapping[Path, m.Tests.FixtureMetadata]
+        MutableMapping[Path, p.Tests.FixtureMetadata]
     ] = {}
 
     @staticmethod
