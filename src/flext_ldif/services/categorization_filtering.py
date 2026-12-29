@@ -12,8 +12,7 @@ from __future__ import annotations
 from collections.abc import MutableSequence, Sequence
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import c, m, p, u
+from flext_ldif import c, m, p, r, u
 from flext_ldif.services import FlextLdifCategorizationRules, FlextLdifFilters
 
 if TYPE_CHECKING:
@@ -230,7 +229,7 @@ class FlextLdifCategorizationFiltering(FlextLdifCategorizationRules):
         """
         sw_rules = self._whitelist_rules_with_oid_filters()
         if sw_rules is None:
-            return flext_ldif.r[MutableSequence[p.Ldif.Entry]].ok(schema_entries)
+            return r[MutableSequence[p.Ldif.Entry]].ok(schema_entries)
         result = FlextLdifFilters.filter_schema_by_oids(
             entries=schema_entries,
             allowed_oids=sw_rules,
@@ -245,9 +244,9 @@ class FlextLdifCategorizationFiltering(FlextLdifCategorizationRules):
                     filtered_entries=u.count(filtered),
                     removed_entries=u.count(schema_entries) - u.count(filtered),
                 )
-                return flext_ldif.r[MutableSequence[p.Ldif.Entry]].ok(filtered)
+                return r[MutableSequence[p.Ldif.Entry]].ok(filtered)
         error_msg = result.error or c.Ldif.ERR_FAILED_FILTER_ENTRIES
-        return flext_ldif.r[MutableSequence[p.Ldif.Entry]].fail(error_msg)
+        return r[MutableSequence[p.Ldif.Entry]].fail(error_msg)
 
     @staticmethod
     def _update_metadata_for_filtered_entries(

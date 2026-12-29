@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 class FlextLdifUtilitiesWriterFold:
     """Fold long LDIF lines into continuation lines without splitting tokens."""
 
-    class Fold:
+    class _Fold:
         """Folding cursor: where the walk stands in the raw byte line."""
 
         def __init__(
@@ -51,7 +51,7 @@ class FlextLdifUtilitiesWriterFold:
             self.is_first = False
 
     @classmethod
-    def _initial_chunk_end(cls, fold: Fold, width: int) -> int:
+    def _initial_chunk_end(cls, fold: _Fold, width: int) -> int:
         """Compute the byte end of the next chunk before whitespace preference.
 
         Returns:
@@ -62,7 +62,7 @@ class FlextLdifUtilitiesWriterFold:
         return min(fold.pos + span, len(fold.line_bytes))
 
     @classmethod
-    def _decode_chunk(cls, fold: Fold) -> tuple[str, int]:
+    def _decode_chunk(cls, fold: _Fold) -> tuple[str, int]:
         """Decode the widest valid character chunk at the cursor.
 
         Shrinks the chunk on ``UnicodeDecodeError`` until it decodes; when no
@@ -160,7 +160,7 @@ class FlextLdifUtilitiesWriterFold:
     @classmethod
     def _prefer_whitespace_split(
         cls,
-        fold: Fold,
+        fold: _Fold,
         chunk: str,
     ) -> tuple[str, int]:
         """Adjust the chunk to fold at whitespace instead of splitting tokens.
@@ -205,7 +205,7 @@ class FlextLdifUtilitiesWriterFold:
         if len(line_bytes) <= width:
             return [line]
         folded: MutableSequence[str] = []
-        fold = cls.Fold(line_bytes)
+        fold = cls._Fold(line_bytes)
         while fold.pos < len(line_bytes):
             fold.chunk_end = cls._initial_chunk_end(fold, width)
             chunk, chunk_end = cls._decode_chunk(fold)

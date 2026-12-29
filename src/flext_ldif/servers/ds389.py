@@ -10,8 +10,7 @@ import re
 from collections.abc import MutableSequence
 from typing import ClassVar, override
 
-import flext_ldif
-from flext_ldif import c, m, p, t
+from flext_ldif import c, m, p, r, t, u
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._base import FlextLdifServersDialectSchema
 from flext_ldif.servers._rfc import (
@@ -280,7 +279,7 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
                 if acl_content
                 else FlextLdifServersDs389.Constants.ACL_ACI_PREFIX
             )
-            return flext_ldif.r[str].ok(acl_str)
+            return r[str].ok(acl_str)
 
         @staticmethod
         def _extract_acl_permissions(
@@ -356,7 +355,7 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
                 Typed result carrying the parsed ACL model.
 
             """
-            attr_name, content = flext_ldif.u.Ldif.split_acl_line(acl_line)
+            attr_name, content = u.Ldif.split_acl_line(acl_line)
             _ = attr_name
             acl_name_match = FlextLdifServersDs389.Constants.ACL_NAME_RE.search(content)
             permissions_match = FlextLdifServersDs389.Constants.ACL_ALLOW_RE.search(
@@ -375,7 +374,7 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
             target_attributes = self._parse_target_attributes(content)
             target_dn = self._parse_target_dn(content)
             metadata = m.Ldif.ServerMetadata.model_validate(
-                flext_ldif.u.Ldif.server_metadata_for(self._get_server_type()),
+                u.Ldif.server_metadata_for(self._get_server_type()),
             )
             metadata.extensions["original_format"] = acl_line.strip()
             acl_name = (
@@ -405,7 +404,7 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
                 metadata=metadata,
                 raw_acl=acl_line,
             )
-            return flext_ldif.r[p.Ldif.Acl].ok(acl)
+            return r[p.Ldif.Acl].ok(acl)
 
         @staticmethod
         def _parse_target_attributes(content: str) -> MutableSequence[str]:
@@ -485,7 +484,7 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
                     f"{FlextLdifServersDs389.Constants.ACL_ACI_PREFIX} "
                     f"{acl_data.raw_acl}"
                 )
-                return flext_ldif.r[str].ok(acl_str)
+                return r[str].ok(acl_str)
             acl_name = acl_data.name or FlextLdifServersDs389.Constants.ACL_DEFAULT_NAME
             permissions = self._extract_acl_permissions(acl_data.permissions)
             targetattr = self._resolve_acl_targetattr(acl_data.target)
@@ -513,7 +512,7 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
 
             """
             constants = FlextLdifServersDs389.Constants
-            return flext_ldif.u.Ldif.entry_carries_markers(
+            return u.Ldif.entry_carries_markers(
                 entry_dn, attributes, constants.ENTRY_DETECTION
             )
 
@@ -530,7 +529,7 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
             try:
                 return self._process_ds389_entry(entry)
             except c.EXC_BASIC_TYPE as exc:
-                return flext_ldif.r[p.Ldif.Entry].fail(
+                return r[p.Ldif.Entry].fail(
                     FlextLdifServersDs389.Constants.ERROR_ENTRY_PROCESSING_FAILED.format(
                         exc=exc,
                     ),
@@ -548,7 +547,7 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
 
             """
             if not entry.attributes or not entry.dn:
-                return flext_ldif.r[p.Ldif.Entry].ok(entry)
+                return r[p.Ldif.Entry].ok(entry)
             attributes: t.MutableStrSequenceMapping = {**entry.attributes.attributes}
             dn_lower = entry.dn.value.lower()
             metadata = entry.metadata or m.Ldif.ServerMetadata(
@@ -566,7 +565,7 @@ class FlextLdifServersDs389(FlextLdifServersRfc):
                     "metadata": metadata,
                 },
             )
-            return flext_ldif.r[p.Ldif.Entry].ok(processed_entry)
+            return r[p.Ldif.Entry].ok(processed_entry)
 
     # The 389DS dialect schema settings are owned by ``Constants`` and bound
     # here in the owner class body: a nested class body cannot reference the

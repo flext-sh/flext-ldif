@@ -9,8 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import p
+from flext_ldif import m, p, r, u
 from flext_ldif.services import FlextLdifServer
 
 if TYPE_CHECKING:
@@ -39,9 +38,7 @@ class FlextLdifWriter(FlextLdifServer):
         """
         batch = (
             entries.entries
-            if isinstance(
-                entries, (flext_ldif.m.Ldif.ParseResponse, p.Ldif.ParseResponse)
-            )
+            if isinstance(entries, (m.Ldif.ParseResponse, p.Ldif.ParseResponse))
             else entries
         )
         content_result = self.write_to_string(
@@ -50,13 +47,13 @@ class FlextLdifWriter(FlextLdifServer):
             format_options=format_options,
         )
         if content_result.failure:
-            return flext_ldif.r[p.Ldif.WriteResponse].from_failure(content_result)
-        return flext_ldif.r[p.Ldif.WriteResponse].ok(
-            flext_ldif.m.Ldif.WriteResponse(
+            return r[p.Ldif.WriteResponse].from_failure(content_result)
+        return r[p.Ldif.WriteResponse].ok(
+            m.Ldif.WriteResponse(
                 content=content_result.value,
-                statistics=flext_ldif.m.Ldif.Statistics(
-                    total_entries=flext_ldif.u.count(batch),
-                    processed_entries=flext_ldif.u.count(batch),
+                statistics=m.Ldif.Statistics(
+                    total_entries=u.count(batch),
+                    processed_entries=u.count(batch),
                 ),
             ),
         )
@@ -79,9 +76,7 @@ class FlextLdifWriter(FlextLdifServer):
         """
         batch = (
             entries.entries
-            if isinstance(
-                entries, (flext_ldif.m.Ldif.ParseResponse, p.Ldif.ParseResponse)
-            )
+            if isinstance(entries, (m.Ldif.ParseResponse, p.Ldif.ParseResponse))
             else entries
         )
         content_result = self.write_to_string(
@@ -90,20 +85,18 @@ class FlextLdifWriter(FlextLdifServer):
             format_options=format_options,
         )
         if content_result.failure:
-            return flext_ldif.r[p.Ldif.WriteResponse].from_failure(content_result)
+            return r[p.Ldif.WriteResponse].from_failure(content_result)
         ldif_content = content_result.value
-        write = flext_ldif.u.Cli.atomic_write_text_file(
-            Path(path).absolute(), ldif_content
-        )
+        write = u.Cli.atomic_write_text_file(Path(path).absolute(), ldif_content)
         if write.failure:
-            return flext_ldif.r[p.Ldif.WriteResponse].from_failure(write)
-        return flext_ldif.r[p.Ldif.WriteResponse].ok(
-            flext_ldif.m.Ldif.WriteResponse(
+            return r[p.Ldif.WriteResponse].from_failure(write)
+        return r[p.Ldif.WriteResponse].ok(
+            m.Ldif.WriteResponse(
                 content=ldif_content,
                 output_path=str(path),
-                statistics=flext_ldif.m.Ldif.Statistics(
-                    total_entries=flext_ldif.u.count(batch),
-                    processed_entries=flext_ldif.u.count(batch),
+                statistics=m.Ldif.Statistics(
+                    total_entries=u.count(batch),
+                    processed_entries=u.count(batch),
                 ),
             ),
         )
@@ -127,12 +120,10 @@ class FlextLdifWriter(FlextLdifServer):
         )
         batch = (
             entries.entries
-            if isinstance(
-                entries, (flext_ldif.m.Ldif.ParseResponse, p.Ldif.ParseResponse)
-            )
+            if isinstance(entries, (m.Ldif.ParseResponse, p.Ldif.ParseResponse))
             else entries
         )
-        request = flext_ldif.m.Ldif.WriteRequest(
+        request = m.Ldif.WriteRequest(
             entries=list(batch),
             format_options=format_options,
         )

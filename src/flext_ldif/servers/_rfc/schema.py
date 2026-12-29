@@ -8,10 +8,8 @@ from __future__ import annotations
 
 from typing import ClassVar, Self, cast, overload, override
 
-import flext_ldif
-from flext_ldif import p, t, u
-from flext_ldif.servers import _base
-from flext_ldif.servers._base import FlextLdifServersBaseSchema
+from flext_ldif import c, m, p, r, t, u
+from flext_ldif.servers._base import FlextLdifServerMethods, FlextLdifServersBaseSchema
 from flext_ldif.servers._rfc import (
     FlextLdifServersRfcSchemaParse,
     FlextLdifServersRfcSchemaValues,
@@ -89,10 +87,10 @@ class FlextLdifServersRfcSchema(
             return self.configure_runtime(
                 server=server, settings=settings, registry=registry, **fields
             )
-        configured = _base.FlextLdifServerMethods.dispatch_builder(
+        configured = FlextLdifServerMethods.dispatch_builder(
             super().__call__,
             fields,
-            frozenset({"data", flext_ldif.c.ContextScope.OPERATION}),
+            frozenset({"data", c.ContextScope.OPERATION}),
             server,
             settings,
         )
@@ -104,8 +102,8 @@ class FlextLdifServersRfcSchema(
                 data,
                 (
                     str,
-                    flext_ldif.m.Ldif.SchemaAttribute,
-                    flext_ldif.m.Ldif.SchemaObjectClass,
+                    m.Ldif.SchemaAttribute,
+                    m.Ldif.SchemaObjectClass,
                 ),
             )
             or data is None
@@ -121,8 +119,8 @@ class FlextLdifServersRfcSchema(
             value,
             (
                 str,
-                flext_ldif.m.Ldif.SchemaAttribute,
-                flext_ldif.m.Ldif.SchemaObjectClass,
+                m.Ldif.SchemaAttribute,
+                m.Ldif.SchemaObjectClass,
             ),
         ):
             return value
@@ -170,10 +168,10 @@ class FlextLdifServersRfcSchema(
         """
         server_type_value = self._get_server_type()
         all_extensions: t.MutableJsonMapping = {}
-        all_extensions[flext_ldif.c.Ldif.ACL_ORIGINAL_FORMAT] = original_format
+        all_extensions[c.Ldif.ACL_ORIGINAL_FORMAT] = original_format
         if extensions:
             all_extensions.update(extensions)
-        return flext_ldif.m.Ldif.ServerMetadata(
+        return m.Ldif.ServerMetadata(
             server_type=server_type_value,
             extensions=all_extensions,
         )
@@ -213,7 +211,7 @@ class FlextLdifServersRfcSchema(
             The resulting ``p.Result[p.Ldif.SchemaAttribute]``.
 
         """
-        return flext_ldif.r[p.Ldif.SchemaAttribute].ok(attr)
+        return r[p.Ldif.SchemaAttribute].ok(attr)
 
     @override
     def _parse_attribute(
@@ -242,7 +240,7 @@ class FlextLdifServersRfcSchema(
             parse_parts_hook=parse_parts_hook,
         )
         if parse_result_raw.failure:
-            return flext_ldif.r[p.Ldif.SchemaAttribute].from_failure(parse_result_raw)
+            return r[p.Ldif.SchemaAttribute].from_failure(parse_result_raw)
         parsed_raw = parse_result_raw.value
         parsed: t.Ldif.MutableMetadataMapping = dict(parsed_raw)
         syntax = parsed.get("syntax")
@@ -260,7 +258,7 @@ class FlextLdifServersRfcSchema(
         attr_name = self._to_optional_str(parsed.get("name"))
         if attr_name is None:
             attr_name = self._to_required_value(parsed.get("oid"))
-        attr_model = flext_ldif.m.Ldif.SchemaAttribute.model_validate({
+        attr_model = m.Ldif.SchemaAttribute.model_validate({
             "oid": self._to_required_value(parsed.get("oid")),
             "name": attr_name,
             "desc": self._to_optional_str(parsed.get("desc")),

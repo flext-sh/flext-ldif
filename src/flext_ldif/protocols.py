@@ -10,12 +10,6 @@ from __future__ import annotations
 from flext_cli import FlextCliProtocols
 
 from flext_ldif._protocols import (
-    FlextLdifLdifProtocolsGeneratedModelsAclEntryConversion,
-    FlextLdifLdifProtocolsGeneratedModelsEntryDetectionMarkers,
-    FlextLdifLdifProtocolsGeneratedModelsEntryStatistics,
-    FlextLdifLdifProtocolsGeneratedModelsSchemaElement,
-    FlextLdifLdifProtocolsGeneratedModelsServerMetadata,
-    FlextLdifLdifProtocolsGeneratedModelsValidationMetadata,
     FlextLdifProtocolsAclConvert,
     FlextLdifProtocolsBase,
     FlextLdifProtocolsClient,
@@ -65,12 +59,6 @@ class FlextLdifProtocols(FlextCliProtocols):
         FlextLdifProtocolsDomainSchema,
         FlextLdifProtocolsElements,
         FlextLdifProtocolsEvents,
-        FlextLdifLdifProtocolsGeneratedModelsAclEntryConversion,
-        FlextLdifLdifProtocolsGeneratedModelsEntryDetectionMarkers,
-        FlextLdifLdifProtocolsGeneratedModelsEntryStatistics,
-        FlextLdifLdifProtocolsGeneratedModelsSchemaElement,
-        FlextLdifLdifProtocolsGeneratedModelsServerMetadata,
-        FlextLdifLdifProtocolsGeneratedModelsValidationMetadata,
         FlextLdifProtocolsLdap3,
         FlextLdifProtocolsProcessing,
         FlextLdifProtocolsResults,

@@ -9,9 +9,8 @@ from __future__ import annotations
 from collections.abc import Mapping, MutableMapping, MutableSequence
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import t, u
-from flext_ldif.servers import _oid
+from flext_ldif import c, t, u
+from flext_ldif.servers._oid import FlextLdifConstantsServersOid
 from flext_ldif.servers._rfc import FlextLdifServersRfcEntry
 
 if TYPE_CHECKING:
@@ -29,35 +28,35 @@ class FlextLdifServersOidEntryMetadata(FlextLdifServersRfcEntry):
         """Extract OID-specific ACL metadata from ACL string."""
         bindmode = u.Ldif.extract_component(
             acl_value,
-            _oid.FlextLdifConstantsServersOid.ACL_BINDMODE_PATTERN,
+            FlextLdifConstantsServersOid.ACL_BINDMODE_PATTERN,
             group=1,
         )
         if bindmode:
-            current_extensions[flext_ldif.c.Ldif.ACL_BINDMODE] = bindmode
+            current_extensions[c.Ldif.ACL_BINDMODE] = bindmode
         if u.Ldif.extract_component(
             acl_value,
-            _oid.FlextLdifConstantsServersOid.ACL_DENY_GROUP_OVERRIDE_PATTERN,
+            FlextLdifConstantsServersOid.ACL_DENY_GROUP_OVERRIDE_PATTERN,
         ):
-            current_extensions[flext_ldif.c.Ldif.ACL_DENY_GROUP_OVERRIDE] = True
+            current_extensions[c.Ldif.ACL_DENY_GROUP_OVERRIDE] = True
         if u.Ldif.extract_component(
             acl_value,
-            _oid.FlextLdifConstantsServersOid.ACL_APPEND_TO_ALL_PATTERN,
+            FlextLdifConstantsServersOid.ACL_APPEND_TO_ALL_PATTERN,
         ):
-            current_extensions[flext_ldif.c.Ldif.ACL_APPEND_TO_ALL] = True
+            current_extensions[c.Ldif.ACL_APPEND_TO_ALL] = True
         bind_ip_filter = u.Ldif.extract_component(
             acl_value,
-            _oid.FlextLdifConstantsServersOid.ACL_BIND_IP_FILTER_PATTERN,
+            FlextLdifConstantsServersOid.ACL_BIND_IP_FILTER_PATTERN,
             group=1,
         )
         if bind_ip_filter:
-            current_extensions[flext_ldif.c.Ldif.ACL_BIND_IP_FILTER] = bind_ip_filter
+            current_extensions[c.Ldif.ACL_BIND_IP_FILTER] = bind_ip_filter
         constrain_to_added = u.Ldif.extract_component(
             acl_value,
-            _oid.FlextLdifConstantsServersOid.ACL_CONSTRAIN_TO_ADDED_PATTERN,
+            FlextLdifConstantsServersOid.ACL_CONSTRAIN_TO_ADDED_PATTERN,
             group=1,
         )
         if constrain_to_added:
-            current_extensions[flext_ldif.c.Ldif.ACL_CONSTRAIN_TO_ADDED_OBJECT] = (
+            current_extensions[c.Ldif.ACL_CONSTRAIN_TO_ADDED_OBJECT] = (
                 constrain_to_added
             )
 
@@ -71,7 +70,7 @@ class FlextLdifServersOidEntryMetadata(FlextLdifServersRfcEntry):
             The resulting ``t.MutableJsonMapping | None``.
 
         """
-        mk = flext_ldif.c.Ldif
+        mk = c.Ldif
         if not (entry_data.metadata and entry_data.metadata.extensions):
             return None
         converted_attrs_data = entry_data.metadata.extensions.get(

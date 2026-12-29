@@ -11,8 +11,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar, Self, override
 
 from flext_cli import m, r
 
-import flext_ldif
-from flext_ldif import t
+from flext_ldif import c, t
 
 if TYPE_CHECKING:
     from flext_ldif import p
@@ -194,7 +193,7 @@ class FlextLdifModelsDomainDN:
             if current.strip():
                 components.append(current.strip())
             for component in components:
-                if not flext_ldif.c.Ldif.DN_COMPONENT_RE.match(component):
+                if not c.Ldif.DN_COMPONENT_RE.match(component):
                     msg = (
                         f"RFC 4514 § 2.3: invalid DN component {component!r} in DN "
                         f"{value!r}"

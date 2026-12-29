@@ -42,6 +42,8 @@ class FlextLdifUtilitiesCollectionLdif:
                     return elem
             return None
 
+    find = Search.find
+
     @staticmethod
     def deduplicate_preserve_order(
         items: MutableSequence[str],

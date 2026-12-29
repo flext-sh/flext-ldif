@@ -9,8 +9,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif.servers import _oid
+from flext_ldif import c
+from flext_ldif.servers._oid import FlextLdifConstantsServersOid
 from flext_ldif.servers._rfc import FlextLdifServersRfcEntry
 
 if TYPE_CHECKING:
@@ -76,9 +76,7 @@ class FlextLdifServersOidEntryNormalize(FlextLdifServersRfcEntry):
             The resulting ``tuple[str, bool]``.
 
         """
-        sup_quoted = flext_ldif.c.Ldif.compile_pattern(
-            r"SUP\s+'([^']+)'", ignorecase=False
-        ).sub(
+        sup_quoted = c.Ldif.compile_pattern(r"SUP\s+'([^']+)'", ignorecase=False).sub(
             r"SUP \1",
             value,
         )
@@ -106,12 +104,12 @@ class FlextLdifServersOidEntryNormalize(FlextLdifServersRfcEntry):
         )
         new_value, _ = mixin.apply_matching_rule_tokens(
             new_value,
-            _oid.FlextLdifConstantsServersOid.MATCHING_RULE_TO_RFC,
+            FlextLdifConstantsServersOid.MATCHING_RULE_TO_RFC,
             "SUBSTR",
         )
         new_value, _ = mixin.apply_syntax_tokens(
             new_value,
-            _oid.FlextLdifConstantsServersOid.SYNTAX_OID_TO_RFC,
+            FlextLdifConstantsServersOid.SYNTAX_OID_TO_RFC,
         )
         if attr_name_lower in {"objectclasses", "attributetypes"}:
             new_value, _ = mixin.unquote_sup_value(new_value)

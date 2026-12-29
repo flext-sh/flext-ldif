@@ -16,13 +16,13 @@ from flext_ldif import c, p, t
 from flext_ldif._models import (
     FlextLdifModelsDomainAttributes,
     FlextLdifModelsDomainDN,
-    FlextLdifModelsDomainEntryChangeOperation as ChangeOp,
+    FlextLdifModelsDomainEntryChangeOperation,
     FlextLdifModelsDomainEntryControl,
     FlextLdifModelsDomainMetadata,
 )
 
 
-class FlextLdifModelsDomainEntry(ChangeOp):
+class FlextLdifModelsDomainEntry(FlextLdifModelsDomainEntryChangeOperation):
     """Namespace for LDIF entry domain models."""
 
     class Entry(m.Entity, m.DynamicModel):
@@ -80,7 +80,7 @@ class FlextLdifModelsDomainEntry(ChangeOp):
             m.Field(description="RFC 2849 control lines associated with the record"),
         ] = m.Field(default_factory=tuple)
         change_operations: Annotated[
-            MutableSequence[ChangeOp.ChangeOperation],
+            MutableSequence[FlextLdifModelsDomainEntryChangeOperation.ChangeOperation],
             m.Field(
                 description="Structured modify operation blocks for changetype=modify",
             ),

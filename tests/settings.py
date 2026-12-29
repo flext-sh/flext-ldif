@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from flext_tests import FlextTestsSettings
 
-from flext_ldif import FlextLdifSettings
+from tests import FlextLdifSettings
 
 
 class TestsFlextLdifSettings(FlextLdifSettings, FlextTestsSettings):

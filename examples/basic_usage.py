@@ -26,8 +26,7 @@ from typing import TYPE_CHECKING
 
 from flext_core import FlextContext
 
-import examples
-from examples import c, p
+from examples import c, ldif, m, p, r
 
 if TYPE_CHECKING:
     from typing import Final
@@ -66,9 +65,9 @@ class ExamplesFlextLdifBasicUsage:
             The resulting ``m.Ldif.Entry``.
 
         """
-        return examples.m.Ldif.Entry(
-            dn=examples.m.Ldif.DN(value=f"cn=User{index},{cls.BASE_DN}"),
-            attributes=examples.m.Ldif.Attributes(
+        return m.Ldif.Entry(
+            dn=m.Ldif.DN(value=f"cn=User{index},{cls.BASE_DN}"),
+            attributes=m.Ldif.Attributes(
                 attributes={
                     "objectClass": [*cls.OBJECT_CLASSES],
                     "cn": [f"User{index}"],
@@ -89,11 +88,9 @@ class ExamplesFlextLdifBasicUsage:
         """
         match source:
             case Path() as path:
-                result = examples.ldif.resolve_effective_server_type(ldif_path=path)
+                result = ldif.resolve_effective_server_type(ldif_path=path)
             case _:
-                result = examples.ldif.resolve_effective_server_type(
-                    ldif_content=source
-                )
+                result = ldif.resolve_effective_server_type(ldif_content=source)
         return result.map(lambda server_type: server_type or cls.DEFAULT_SERVER_TYPE)
 
     @classmethod
@@ -111,15 +108,15 @@ class ExamplesFlextLdifBasicUsage:
         """
         match source:
             case Path() as path:
-                parse_result = examples.ldif.parse_ldif_file(
+                parse_result = ldif.parse_ldif_file(
                     path,
                     server_type=server_type,
                     encoding=cls.DEFAULT_ENCODING,
                 )
             case _:
-                parse_result = examples.ldif.parse_ldif(source, server_type=server_type)
+                parse_result = ldif.parse_ldif(source, server_type=server_type)
         return parse_result.flat_map(
-            lambda response: examples.ldif.validate_entries(response).map(
+            lambda response: ldif.validate_entries(response).map(
                 lambda _: list(response.entries),
             ),
         )
@@ -133,7 +130,7 @@ class ExamplesFlextLdifBasicUsage:
 
         """
         entries: list[p.Ldif.Entry] = [cls._build_entry(index) for index in range(10)]
-        return examples.ldif.validate_entries(entries).map(lambda _: entries)
+        return ldif.validate_entries(entries).map(lambda _: entries)
 
     @classmethod
     def file_pipeline(cls) -> p.Result[str]:
@@ -144,7 +141,7 @@ class ExamplesFlextLdifBasicUsage:
 
         """
         if not cls.SAMPLE_INPUT_PATH.exists():
-            return examples.r[str].fail_op(
+            return r[str].fail_op(
                 "load sample ldif",
                 f"Sample file not found: {cls.SAMPLE_INPUT_PATH}",
             )
@@ -153,7 +150,7 @@ class ExamplesFlextLdifBasicUsage:
                 cls.SAMPLE_INPUT_PATH,
                 server_type=server_type,
             ).flat_map(
-                lambda entries: examples.ldif.write_ldif_file(
+                lambda entries: ldif.write_ldif_file(
                     entries,
                     cls.SAMPLE_OUTPUT_PATH,
                     server_type=server_type,

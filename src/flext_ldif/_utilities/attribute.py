@@ -7,12 +7,27 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from flext_ldif._utilities._attribute import FlextLdifUtilitiesAttributeValidation
+
+class _FlextLdifUtilitiesAttributeValidation:
+    """Calls to ``FlextLdifUtilitiesAttributeValidation``."""
+
+    @staticmethod
+    def validate_attribute_name(attribute_name: str) -> bool:
+        """Validate base attribute name against RFC 4512 § 2.5.
+
+        Returns:
+            The result of the part.
+
+        """
+        from flext_ldif._utilities._attribute import (
+            FlextLdifUtilitiesAttributeValidation,
+        )
+
+        part = FlextLdifUtilitiesAttributeValidation
+        return part.validate_attribute_name(attribute_name)
 
 
-class FlextLdifUtilitiesAttribute(
-    FlextLdifUtilitiesAttributeValidation,
-):
+class FlextLdifUtilitiesAttribute(_FlextLdifUtilitiesAttributeValidation):
     """Facade for attribute utilities."""
 
 

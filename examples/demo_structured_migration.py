@@ -16,8 +16,7 @@ from __future__ import annotations
 import tempfile
 from pathlib import Path
 
-import examples
-from examples import p
+from examples import ldif, p
 
 
 def main() -> None:
@@ -45,7 +44,7 @@ def main() -> None:
         "dn: cn=app-data,dc=example,dc=com\nobjectClass: applicationProcess\n"
         "cn: app-data\ndescription: Application data entry\n"
     )
-    api: p.Ldif.LdifClient = examples.ldif()
+    api: p.Ldif.LdifClient = ldif()
     with tempfile.TemporaryDirectory() as tmpdir:
         input_dir = Path(tmpdir) / "input"
         output_dir = Path(tmpdir) / "output"

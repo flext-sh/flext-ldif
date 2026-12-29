@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import c
+from flext_ldif import FlextLdifShared, c, m
 
 if TYPE_CHECKING:
     from collections.abc import MutableSequence
@@ -28,7 +27,7 @@ class FlextLdifUtilitiesServerConfig:
             The resulting ``c.Ldif.ServerTypes``.
 
         """
-        return flext_ldif.FlextLdifShared.normalize_server_type(server_type)
+        return FlextLdifShared.normalize_server_type(server_type)
 
     @staticmethod
     def resolve_all_server_types() -> MutableSequence[str]:
@@ -115,7 +114,7 @@ class FlextLdifUtilitiesServerConfig:
             normalized_server_type,
             frozenset(),
         )
-        return flext_ldif.m.Ldif.ServerValidationRules(
+        return m.Ldif.ServerValidationRules(
             requires_objectclass="requires_objectclass" in validation_capabilities,
             requires_naming_attr="requires_naming_attr" in validation_capabilities,
             requires_binary_option="requires_binary_option" in validation_capabilities,
