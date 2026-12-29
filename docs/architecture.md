@@ -125,6 +125,11 @@ it inherits the common read interface of `m.AttributeMap` (`get`, `keys`, `items
 `AttributeMap`, `AttributeRule`, `EntryCatalog` and `EntryView`; this package adds no
 generic entry machinery of its own.
 
+`Attributes.items()` returns a live view of the attribute mapping. Iterate the
+view directly or convert it to a `dict` when a mapping is needed. Use
+`list(attributes.items())` when a caller needs a separate list of pairs for
+indexing or reordering.
+
 Server-profile constants live in each server package (`servers/_rfc/server_constants.py`,
 `servers/_oid/server_constants.py`, `servers/_oud/server_constants.py` and
 `servers/_base/server_constants.py`); the shared `c.Ldif` keeps only the common and
