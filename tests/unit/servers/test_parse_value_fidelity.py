@@ -11,10 +11,9 @@ from __future__ import annotations
 import base64
 from typing import TYPE_CHECKING
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from tests import c
+from tests import c, ldif, m, tm
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -49,14 +48,14 @@ class TestsFlextLdifParseValueFidelity:
             The written ``description`` lines.
 
         """
-        entry = tests.m.Ldif.Entry(
-            dn=tests.m.Ldif.DN(value=TestsFlextLdifParseValueFidelity.DN),
-            attributes=tests.m.Ldif.Attributes(
+        entry = m.Ldif.Entry(
+            dn=m.Ldif.DN(value=TestsFlextLdifParseValueFidelity.DN),
+            attributes=m.Ldif.Attributes(
                 attributes={"objectClass": ["top"], "description": [value]},
             ),
         )
-        content = tests.tm.not_none(
-            tests.tm.ok(tests.ldif().write([entry], server_type=server_type)).content,
+        content = tm.not_none(
+            tm.ok(ldif().write([entry], server_type=server_type)).content,
         )
         return [line for line in content.split("\n") if line.startswith("description")]
 
@@ -68,16 +67,12 @@ class TestsFlextLdifParseValueFidelity:
             The record's ``description`` values.
 
         """
-        entry = tests.tm.ok(
-            tests.ldif().parse_ldif(content, server_type=server_type)
-        ).entries[0]
-        return list(tests.tm.not_none(entry.attributes).attributes["description"])
+        entry = tm.ok(ldif().parse_ldif(content, server_type=server_type)).entries[0]
+        return list(tm.not_none(entry.attributes).attributes["description"])
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "server_type", SERVER_TYPES
-    )
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize("server_type", SERVER_TYPES)
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("first", "second"),
         [("objectclass", "objectClass"), ("objectClass", "objectclass")],
         ids=["lower_then_camel", "camel_then_lower"],
@@ -89,39 +84,33 @@ class TestsFlextLdifParseValueFidelity:
     ) -> None:
         """Both spellings' values are kept, in order, under one attribute."""
         content = f"dn: cn=a,dc=example\n{first}: top\n{second}: person\ncn: a\nCN: b\n"
-        entry = tests.tm.ok(
-            tests.ldif().parse_ldif(content, server_type=server_type)
-        ).entries[0]
-        attributes = tests.tm.not_none(entry.attributes).attributes
+        entry = tm.ok(ldif().parse_ldif(content, server_type=server_type)).entries[0]
+        attributes = tm.not_none(entry.attributes).attributes
         by_lower = {name.lower(): values for name, values in attributes.items()}
-        tests.tm.that(len(attributes), eq=len(by_lower))
-        tests.tm.that(by_lower["objectclass"], eq=["top", "person"])
-        tests.tm.that(by_lower["cn"], eq=["a", "b"])
+        tm.that(len(attributes), eq=len(by_lower))
+        tm.that(by_lower["objectclass"], eq=["top", "person"])
+        tm.that(by_lower["cn"], eq=["a", "b"])
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "server_type", SERVER_TYPES
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("server_type", SERVER_TYPES)
     def test_non_utf8_base64_value_stays_bytes_through_parse_and_write(
         server_type: str,
     ) -> None:
         """A binary payload is never decoded with replacement characters."""
         cls = TestsFlextLdifParseValueFidelity
-        tests.tm.that(base64.b64decode(cls.BINARY_B64), eq=cls.BINARY)
+        tm.that(base64.b64decode(cls.BINARY_B64), eq=cls.BINARY)
         content = f"dn: {cls.DN}\nobjectClass: top\ndescription:: {cls.BINARY_B64}\n"
         value = cls.parsed_description(content, server_type)[0]
-        tests.tm.that(value, lacks=cls.REPLACEMENT)
-        tests.tm.that(cls.value_bytes(value), eq=cls.BINARY)
-        tests.tm.that(
+        tm.that(value, lacks=cls.REPLACEMENT)
+        tm.that(cls.value_bytes(value), eq=cls.BINARY)
+        tm.that(
             cls.written_lines(value, server_type),
             eq=[f"description:: {cls.BINARY_B64}"],
         )
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "server_type", SERVER_TYPES
-    )
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize("server_type", SERVER_TYPES)
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "payload",
         ["abc", "YW*j", "YWJj ZA=="],
         ids=["bad_length", "outside_alphabet", "inner_space"],
@@ -135,15 +124,13 @@ class TestsFlextLdifParseValueFidelity:
             f"dn: {TestsFlextLdifParseValueFidelity.DN}\nobjectClass: top\n"
             f"description:: {payload}\n"
         )
-        error = tests.tm.fail(tests.ldif().parse_ldif(content, server_type=server_type))
-        tests.tm.that(error, has="line 3")
-        tests.tm.that(error, has="base64")
+        error = tm.fail(ldif().parse_ldif(content, server_type=server_type))
+        tm.that(error, has="line 3")
+        tm.that(error, has="base64")
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "server_type", SERVER_TYPES
-    )
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize("server_type", SERVER_TYPES)
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("value_spec", "expected"),
         [
             (" abc  ", "abc  "),
@@ -170,13 +157,11 @@ class TestsFlextLdifParseValueFidelity:
         """Only the FILL spaces after the colon are dropped from a plain value."""
         cls = TestsFlextLdifParseValueFidelity
         content = f"dn: {cls.DN}\nobjectClass: top\ndescription:{value_spec}\n"
-        tests.tm.that(cls.parsed_description(content, server_type), eq=[expected])
+        tm.that(cls.parsed_description(content, server_type), eq=[expected])
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "server_type", SERVER_TYPES
-    )
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize("server_type", SERVER_TYPES)
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "value",
         ["\tabc", "abc\t", "abc ", " abc", "abc\x0b", f"abc{NBSP}", "a\tb"],
         ids=[
@@ -194,25 +179,21 @@ class TestsFlextLdifParseValueFidelity:
         cls = TestsFlextLdifParseValueFidelity
         lines = cls.written_lines(value, server_type)
         content = f"dn: {cls.DN}\nobjectClass: top\n" + "\n".join(lines) + "\n"
-        tests.tm.that(cls.parsed_description(content, server_type), eq=[value])
+        tm.that(cls.parsed_description(content, server_type), eq=[value])
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "server_type", SERVER_TYPES
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("server_type", SERVER_TYPES)
     def test_crlf_separated_folded_value_is_unfolded_exactly(server_type: str) -> None:
         """A CRLF line separator never leaks into a folded value."""
         cls = TestsFlextLdifParseValueFidelity
         content = (
             f"dn: {cls.DN}\r\nobjectClass: top\r\ndescription: abc\r\n def\r\n\r\n"
         )
-        tests.tm.that(cls.parsed_description(content, server_type), eq=["abcdef"])
+        tm.that(cls.parsed_description(content, server_type), eq=["abcdef"])
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "server_type", SERVER_TYPES
-    )
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize("server_type", SERVER_TYPES)
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("flag", "expected"),
         [("1", True), ("0", False)],
         ids=["delete", "keep"],
@@ -228,22 +209,18 @@ class TestsFlextLdifParseValueFidelity:
             f"dn: {TestsFlextLdifParseValueFidelity.DN}\nchangetype: modrdn\n"
             f"newrdn: cn=b\ndeleteoldrdn: {flag}\n"
         )
-        entry = tests.tm.ok(
-            tests.ldif().parse_ldif(content, server_type=server_type)
-        ).entries[0]
-        tests.tm.that(entry.deleteoldrdn, eq=expected)
+        entry = tm.ok(ldif().parse_ldif(content, server_type=server_type)).entries[0]
+        tm.that(entry.deleteoldrdn, eq=expected)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "server_type", SERVER_TYPES
-    )
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize("server_type", SERVER_TYPES)
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "value", ["\tabc", "abc\t"], ids=["leading", "trailing"]
     )
     def test_edge_tab_is_written_base64(server_type: str, value: str) -> None:
         """A TAB at a value edge is never left to a reader's whitespace rules."""
         encoded = base64.b64encode(value.encode()).decode("ascii")
-        tests.tm.that(
+        tm.that(
             TestsFlextLdifParseValueFidelity.written_lines(value, server_type),
             eq=[f"description:: {encoded}"],
         )

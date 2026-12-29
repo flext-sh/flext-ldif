@@ -9,10 +9,9 @@ from __future__ import annotations
 from collections.abc import MutableMapping, MutableSequence
 from typing import ClassVar, Self, cast, overload, override
 
-import flext_ldif
-from flext_ldif import c, m, p, s, t
-from flext_ldif.servers import _base
+from flext_ldif import c, m, p, r, s, t, u
 from flext_ldif.servers._base import (
+    FlextLdifServerMethods,
     FlextLdifServersBaseEntry,
     FlextLdifServersBaseExecuteParams,
     FlextLdifServersBaseIo,
@@ -189,7 +188,7 @@ class FlextLdifServersBase(
                 "registry": registry,
                 "runtime_settings": self.settings if settings is None else settings,
             })
-        configured = _base.FlextLdifServerMethods.dispatch_builder(
+        configured = FlextLdifServerMethods.dispatch_builder(
             super().__call__,
             fields,
             frozenset({"ldif_text", "entries", c.ContextScope.OPERATION}),
@@ -204,28 +203,22 @@ class FlextLdifServersBase(
         ] = {}
         ldif_text_raw = fields.get("ldif_text")
         if ldif_text_raw is not None:
-            validated_ldif_text: str = flext_ldif.u.str_adapter().validate_python(
-                ldif_text_raw
-            )
+            validated_ldif_text: str = u.str_adapter().validate_python(ldif_text_raw)
             execute_kwargs["ldif_text"] = validated_ldif_text
         entries_raw = fields.get("entries")
         if entries_raw is not None:
-            validated_entries: MutableSequence[p.Ldif.Entry] = (
-                flext_ldif.u.Ldif.as_entries(
-                    entries_raw,
-                )
+            validated_entries: MutableSequence[p.Ldif.Entry] = u.Ldif.as_entries(
+                entries_raw,
             )
             execute_kwargs["entries"] = validated_entries
         operation_raw = fields.get(c.ContextScope.OPERATION)
         if operation_raw is not None:
-            validated_operation: str = flext_ldif.u.str_adapter().validate_python(
-                operation_raw
-            )
+            validated_operation: str = u.str_adapter().validate_python(operation_raw)
             execute_kwargs[c.ContextScope.OPERATION] = validated_operation
         self._absorb_positional_args(args, execute_kwargs)
         ldif_text, entries, operation = self._extract_execute_params(execute_kwargs)
         result = self.execute(ldif_text=ldif_text, entries=entries, operation=operation)
-        as_entry: p.Ldif.Entry = flext_ldif.u.Ldif.as_entry(result.unwrap())
+        as_entry: p.Ldif.Entry = u.Ldif.as_entry(result.unwrap())
         return as_entry
 
     @staticmethod
@@ -242,9 +235,9 @@ class FlextLdifServersBase(
                 case 0 if "ldif_text" not in execute_kwargs and isinstance(value, str):
                     execute_kwargs["ldif_text"] = value
                 case 0 if "entries" not in execute_kwargs and value is not None:
-                    execute_kwargs["entries"] = flext_ldif.u.Ldif.as_entries(value)
+                    execute_kwargs["entries"] = u.Ldif.as_entries(value)
                 case 1 if "entries" not in execute_kwargs and value is not None:
-                    execute_kwargs["entries"] = flext_ldif.u.Ldif.as_entries(value)
+                    execute_kwargs["entries"] = u.Ldif.as_entries(value)
                 case 2 if c.ContextScope.OPERATION not in execute_kwargs and isinstance(
                     value, str
                 ):
@@ -269,25 +262,21 @@ class FlextLdifServersBase(
         result: p.Result[p.Ldif.Entry]
         if operation == "parse":
             if ldif_text is None:
-                result = flext_ldif.r[p.Ldif.Entry].fail(
-                    "Parse operation requires ldif_text"
-                )
+                result = r[p.Ldif.Entry].fail("Parse operation requires ldif_text")
             else:
                 result = self._execute_parse(ldif_text)
         elif operation == "write":
             if not entries:
-                result = flext_ldif.r[p.Ldif.Entry].fail(
-                    "Write operation requires entries"
-                )
+                result = r[p.Ldif.Entry].fail("Write operation requires entries")
             else:
-                result = flext_ldif.r[p.Ldif.Entry].ok(entries[0])
+                result = r[p.Ldif.Entry].ok(entries[0])
         elif ldif_text is not None:
             result = self._execute_parse(ldif_text)
         elif entries:
             first_entry = entries[0]
-            result = flext_ldif.r[p.Ldif.Entry].ok(first_entry)
+            result = r[p.Ldif.Entry].ok(first_entry)
         else:
-            result = flext_ldif.r[p.Ldif.Entry].fail("No valid parameters")
+            result = r[p.Ldif.Entry].fail("No valid parameters")
         return result
 
     Acl: ClassVar[type[FlextLdifServersBaseSchemaAcl]]

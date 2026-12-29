@@ -10,8 +10,7 @@ import struct
 from collections.abc import MutableSequence
 from typing import Annotated
 
-import flext_ldif
-from flext_ldif import m, p, s
+from flext_ldif import c, m, p, r, s, u
 
 
 class FlextLdifValidation(s[p.Ldif.Response]):
@@ -44,11 +43,11 @@ class FlextLdifValidation(s[p.Ldif.Response]):
             The resulting ``p.Result[bool]``.
 
         """
-        return flext_ldif.r[bool].from_result(
-            flext_ldif.u.try_(
-                lambda: flext_ldif.u.Ldif.Rfc.is_valid_rfc4512_descriptor(name),
+        return r[bool].from_result(
+            u.try_(
+                lambda: u.Ldif.Rfc.is_valid_rfc4512_descriptor(name),
                 catch=(
-                    flext_ldif.c.ValidationError,
+                    c.ValidationError,
                     ValueError,
                     KeyError,
                     AttributeError,

@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import tests
+from tests import tm, u
 
 if TYPE_CHECKING:
     from typing import ClassVar
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from flext_ldif import p
+    from tests import p
 
 
 class TestsFlextLdifOidOudAclFilteredOverride:
@@ -48,11 +48,11 @@ class TestsFlextLdifOidOudAclFilteredOverride:
 
     @staticmethod
     def _migrate(tmp_path: Path, content: str) -> p.Result[object]:
-        return tests.u.Tests.migrate_oid_to_oud(tmp_path, content)
+        return u.Tests.migrate_oid_to_oud(tmp_path, content)
 
     def test_denial_splits_by_the_farther_filter(self, tmp_path: Path) -> None:
         """Browse and delete are denied to the group only outside the filter."""
-        tests.tm.ok(self._migrate(tmp_path, self.INPUT))
+        tm.ok(self._migrate(tmp_path, self.INPUT))
         acis = [
             line.removeprefix("aci: ")
             for line in (tmp_path / "output" / "acls.ldif")
@@ -60,7 +60,7 @@ class TestsFlextLdifOidOudAclFilteredOverride:
             .splitlines()
             if line.startswith("aci: ") and "R5" in line
         ]
-        tests.tm.that(
+        tm.that(
             acis,
             has=(
                 '(targetattr="*")(targetfilter="(!(objectclass=organizationalUnit))")'
@@ -68,7 +68,7 @@ class TestsFlextLdifOidOudAclFilteredOverride:
                 'userdn="ldap:///anyone";)'
             ),
         )
-        tests.tm.that(
+        tm.that(
             acis,
             has=(
                 '(targetattr="*")(targetfilter="(objectclass=organizationalUnit)")'
@@ -76,7 +76,7 @@ class TestsFlextLdifOidOudAclFilteredOverride:
                 '(userdn="ldap:///anyone" and not groupdn="ldap:///cn=g,dc=ctbc");)'
             ),
         )
-        tests.tm.that(
+        tm.that(
             acis,
             has=(
                 '(targetattr="*")(targetscope="subordinate")(version 3.0; acl '
@@ -87,7 +87,5 @@ class TestsFlextLdifOidOudAclFilteredOverride:
     def test_add_override_on_an_existing_parent_fails(self, tmp_path: Path) -> None:
         """A parent the filter matches inside the add denial has no OUD form."""
         result = self._migrate(tmp_path, self.INPUT + self.MATCHING_PARENT)
-        tests.tm.that(result.failure, eq=True)
-        tests.tm.that(
-            result.error or "", has="override the denial at cn=p,cn=z,dc=ctbc"
-        )
+        tm.that(result.failure, eq=True)
+        tm.that(result.error or "", has="override the denial at cn=p,cn=z,dc=ctbc")

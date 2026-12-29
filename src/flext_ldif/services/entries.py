@@ -9,8 +9,7 @@ from __future__ import annotations
 from collections.abc import MutableMapping, MutableSequence
 from typing import TYPE_CHECKING, Annotated, cast
 
-import flext_ldif
-from flext_ldif import m, p, s, t
+from flext_ldif import c, m, p, r, s, t, u
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -53,38 +52,38 @@ class FlextLdifEntries(s[p.Ldif.Response]):
     def _extract_dn_from_dict(entry: t.MutableAttributeMapping) -> p.Result[str]:
         dn_value = entry.get("dn")
         if dn_value is None:
-            return flext_ldif.r[str].fail("Dict entry missing 'dn' key")
+            return r[str].fail("Dict entry missing 'dn' key")
         if isinstance(dn_value, str):
-            return flext_ldif.r[str].ok(dn_value)
+            return r[str].ok(dn_value)
         if isinstance(dn_value, list):
-            return flext_ldif.r[str].ok(dn_value[0] if dn_value else "")
-        return flext_ldif.r[str].fail("Dict entry has unsupported 'dn' value type")
+            return r[str].ok(dn_value[0] if dn_value else "")
+        return r[str].fail("Dict entry has unsupported 'dn' value type")
 
     @staticmethod
     def _extract_dn_from_object(entry: t.JsonValue | p.Ldif.Entry) -> p.Result[str]:
         dn_value = getattr(entry, "dn", None)
         if dn_value is None:
-            return flext_ldif.r[str].fail("Entry missing DN (dn is None)")
+            return r[str].fail("Entry missing DN (dn is None)")
         if isinstance(dn_value, m.Ldif.DN):
-            return flext_ldif.r[str].ok(str(dn_value))
+            return r[str].ok(str(dn_value))
         if isinstance(dn_value, str):
-            return flext_ldif.r[str].ok(dn_value)
+            return r[str].ok(dn_value)
         if isinstance(dn_value, list):
-            return flext_ldif.r[str].ok(cast("str", dn_value[0] if dn_value else ""))
-        return flext_ldif.r[str].fail("Invalid DN value type")
+            return r[str].ok(cast("str", dn_value[0] if dn_value else ""))
+        return r[str].fail("Invalid DN value type")
 
     @staticmethod
     def _normalize_list_value(value: MutableSequence[str]) -> p.Result[str]:
         if not value:
-            return flext_ldif.r[str].fail("Cannot normalize empty list")
+            return r[str].fail("Cannot normalize empty list")
         return FlextLdifEntries._normalize_string_value(value[0])
 
     @staticmethod
     def _normalize_string_value(value: str) -> p.Result[str]:
         stripped = value.strip()
         if not stripped:
-            return flext_ldif.r[str].fail("Cannot normalize empty string")
-        return flext_ldif.r[str].ok(stripped)
+            return r[str].fail("Cannot normalize empty string")
+        return r[str].ok(stripped)
 
     @staticmethod
     def create_entry(
@@ -98,11 +97,11 @@ class FlextLdifEntries(s[p.Ldif.Response]):
             The resulting ``p.Result[p.Ldif.Entry]``.
 
         """
-        if not flext_ldif.u.Ldif.validate_dn(dn):
-            return flext_ldif.r[p.Ldif.Entry].fail(f"Invalid DN: {dn}")
+        if not u.Ldif.validate_dn(dn):
+            return r[p.Ldif.Entry].fail(f"Invalid DN: {dn}")
         final_attrs = dict(attributes)
         if objectclasses:
-            final_attrs[flext_ldif.c.Ldif.DictKeys.OBJECTCLASS] = objectclasses
+            final_attrs[c.Ldif.DictKeys.OBJECTCLASS] = objectclasses
         return m.Ldif.Entry.create(dn=dn, attributes=final_attrs)
 
     @staticmethod
@@ -120,13 +119,13 @@ class FlextLdifEntries(s[p.Ldif.Response]):
         """
         match attribute:
             case str() as value:
-                return flext_ldif.r[MutableSequence[str]].ok([value])
+                return r[MutableSequence[str]].ok([value])
             case list() as values:
-                return flext_ldif.r[MutableSequence[str]].ok(values)
+                return r[MutableSequence[str]].ok(values)
             case tuple() | set() | frozenset() as values:
-                return flext_ldif.r[MutableSequence[str]].ok(list(values))
+                return r[MutableSequence[str]].ok(list(values))
             case _:
-                return flext_ldif.r[MutableSequence[str]].fail(
+                return r[MutableSequence[str]].fail(
                     "Unsupported attribute input type",
                 )
 
@@ -141,11 +140,9 @@ class FlextLdifEntries(s[p.Ldif.Response]):
 
         """
         if entry.attributes is None:
-            return flext_ldif.r[t.MutableStrSequenceMapping].fail(
-                "Entry has no attributes"
-            )
+            return r[t.MutableStrSequenceMapping].fail("Entry has no attributes")
         attrs: t.MutableStrSequenceMapping = dict(entry.attributes.attributes)
-        return flext_ldif.r[t.MutableStrSequenceMapping].ok(attrs)
+        return r[t.MutableStrSequenceMapping].ok(attrs)
 
     @staticmethod
     def resolve_entry_dn(
@@ -173,14 +170,14 @@ class FlextLdifEntries(s[p.Ldif.Response]):
         """
         attributes_result = FlextLdifEntries.resolve_entry_attributes(entry)
         if attributes_result.failure:
-            return flext_ldif.r[MutableSequence[str]].fail(
+            return r[MutableSequence[str]].fail(
                 f"Failed to get entry attributes: {attributes_result.error}",
             )
         attributes: t.MutableStrSequenceMapping = {
             attr_name: list(attr_values)
             for attr_name, attr_values in attributes_result.value.items()
         }
-        objectclass_key = flext_ldif.c.Ldif.DictKeys.OBJECTCLASS.lower()
+        objectclass_key = c.Ldif.DictKeys.OBJECTCLASS.lower()
         objectclasses = next(
             (
                 list(attr_values)
@@ -190,8 +187,8 @@ class FlextLdifEntries(s[p.Ldif.Response]):
             None,
         )
         if objectclasses is not None:
-            return flext_ldif.r[MutableSequence[str]].ok(objectclasses)
-        return flext_ldif.r[MutableSequence[str]].fail(
+            return r[MutableSequence[str]].ok(objectclasses)
+        return r[MutableSequence[str]].fail(
             "Entry is missing objectClass attribute",
         )
 
@@ -207,7 +204,7 @@ class FlextLdifEntries(s[p.Ldif.Response]):
 
         """
         if entry.attributes is None:
-            return flext_ldif.r[p.Ldif.Entry].ok(entry)
+            return r[p.Ldif.Entry].ok(entry)
         attrs_to_remove_lower = {attr.lower() for attr in attributes_to_remove}
         new_attrs: t.MutableAttributeMapping = {
             k: v
@@ -233,12 +230,10 @@ class FlextLdifEntries(s[p.Ldif.Response]):
 
         """
         if not self.operation:
-            return flext_ldif.r[MutableSequence[p.Ldif.Entry]].fail(
-                "No operation specified"
-            )
-        if self.operation == flext_ldif.c.Ldif.ENTRY_OPERATION_REMOVE_ATTRIBUTES:
+            return r[MutableSequence[p.Ldif.Entry]].fail("No operation specified")
+        if self.operation == c.Ldif.ENTRY_OPERATION_REMOVE_ATTRIBUTES:
             if not self.attributes_to_remove:
-                return flext_ldif.r[MutableSequence[p.Ldif.Entry]].fail(
+                return r[MutableSequence[p.Ldif.Entry]].fail(
                     "No attributes_to_remove specified for remove-attributes operation",
                 )
             results: MutableSequence[p.Ldif.Entry] = []
@@ -246,8 +241,8 @@ class FlextLdifEntries(s[p.Ldif.Response]):
                 result = self.remove_attributes(entry, self.attributes_to_remove)
                 if result.success:
                     results.append(result.value)
-            return flext_ldif.r[MutableSequence[p.Ldif.Entry]].ok(results)
-        return flext_ldif.r[MutableSequence[p.Ldif.Entry]].fail(
+            return r[MutableSequence[p.Ldif.Entry]].ok(results)
+        return r[MutableSequence[p.Ldif.Entry]].fail(
             f"Unknown operation: {self.operation}",
         )
 

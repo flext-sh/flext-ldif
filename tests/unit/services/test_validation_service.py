@@ -8,10 +8,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from tests import c, p
+from tests import c, p, tm, u
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -28,16 +27,16 @@ def _assert_descriptor(
 ) -> None:
     """Assert one public descriptor check returns the expected verdict."""
     result = validate(name)
-    is_valid_result = tests.u.Tests.assert_success(result)
+    is_valid_result = u.Tests.assert_success(result)
 
-    tests.tm.that(is_valid_result, eq=is_valid)
+    tm.that(is_valid_result, eq=is_valid)
 
 
 class TestsFlextLdifValidationService:
     """Cover descriptor validation through the public facade only."""
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         c.Tests.VALIDATION_VALID_OC_NAMES,
         ids=c.Tests.VALIDATION_VALID_OC_NAMES,
@@ -50,7 +49,7 @@ class TestsFlextLdifValidationService:
         _assert_descriptor(api.validate_attribute_name, name, is_valid=True)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         _INVALID_DESCRIPTORS,
         ids=("named", "empty", "space", "embedded-space"),
@@ -63,7 +62,7 @@ class TestsFlextLdifValidationService:
         _assert_descriptor(api.validate_attribute_name, name, is_valid=False)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         c.Tests.VALIDATION_VALID_OC_NAMES,
         ids=c.Tests.VALIDATION_VALID_OC_NAMES,
@@ -76,7 +75,7 @@ class TestsFlextLdifValidationService:
         _assert_descriptor(api.validate_objectclass_name, name, is_valid=True)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         _INVALID_DESCRIPTORS,
         ids=("named", "empty", "space", "embedded-space"),
@@ -89,7 +88,7 @@ class TestsFlextLdifValidationService:
         _assert_descriptor(api.validate_objectclass_name, name, is_valid=False)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         [*c.Tests.VALIDATION_VALID_OC_NAMES, *_INVALID_DESCRIPTORS],
     )
@@ -98,17 +97,15 @@ class TestsFlextLdifValidationService:
         name: str,
     ) -> None:
         """Both public descriptor checks share one RFC 4512 verdict."""
-        attribute_verdict = tests.u.Tests.assert_success(
-            api.validate_attribute_name(name)
-        )
-        objectclass_verdict = tests.u.Tests.assert_success(
+        attribute_verdict = u.Tests.assert_success(api.validate_attribute_name(name))
+        objectclass_verdict = u.Tests.assert_success(
             api.validate_objectclass_name(name),
         )
 
-        tests.tm.that(objectclass_verdict, eq=attribute_verdict)
+        tm.that(objectclass_verdict, eq=attribute_verdict)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "name",
         [c.Tests.VALIDATION_VALID_OC_NAMES[0], c.Tests.VALIDATION_INVALID_DESCRIPTOR],
     )
@@ -117,7 +114,7 @@ class TestsFlextLdifValidationService:
         name: str,
     ) -> None:
         """Repeated validation of the same descriptor is stable."""
-        first = tests.u.Tests.assert_success(api.validate_attribute_name(name))
-        second = tests.u.Tests.assert_success(api.validate_attribute_name(name))
+        first = u.Tests.assert_success(api.validate_attribute_name(name))
+        second = u.Tests.assert_success(api.validate_attribute_name(name))
 
-        tests.tm.that(second, eq=first)
+        tm.that(second, eq=first)

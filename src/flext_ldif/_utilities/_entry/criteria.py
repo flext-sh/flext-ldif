@@ -9,9 +9,12 @@ from __future__ import annotations
 from collections.abc import MutableSequence, Sequence
 from typing import TYPE_CHECKING
 
-import flext_ldif
+from flext_ldif import c
 from flext_ldif._models import FlextLdifModelsSettings
-from flext_ldif._utilities import _entry
+from flext_ldif._utilities._entry import (
+    FlextLdifUtilitiesEntryAccess,
+    FlextLdifUtilitiesEntryMatching,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -57,7 +60,7 @@ class FlextLdifUtilitiesEntryCriteria:
         """
         if resolved_config.is_schema is None:
             return None
-        return _entry.FlextLdifUtilitiesEntryMatching.detects_schema_entry(entry) == (
+        return FlextLdifUtilitiesEntryMatching.detects_schema_entry(entry) == (
             resolved_config.is_schema
         )
 
@@ -76,7 +79,7 @@ class FlextLdifUtilitiesEntryCriteria:
         if not resolved_config.objectclasses:
             return None
         entry_ocs: Sequence[str] = (
-            _entry.FlextLdifUtilitiesEntryAccess.resolve_objectclass_names(entry)
+            FlextLdifUtilitiesEntryAccess.resolve_objectclass_names(entry)
         )
         matched = cls._membership_criterion(
             resolved_config.objectclasses,
@@ -162,7 +165,7 @@ class FlextLdifUtilitiesEntryCriteria:
             return None
         dn_value = str(entry.dn) if entry.dn else ""
         return bool(
-            flext_ldif.c.Ldif.compile_pattern(
+            c.Ldif.compile_pattern(
                 resolved_config.dn_pattern,
                 ignorecase=True,
             ).search(dn_value),

@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Annotated
 
-import flext_ldif
-from flext_ldif import c, m, p
+from flext_ldif import FlextLdifShared, c, m, p, r
 from flext_ldif.services import FlextLdifConversion
 
 if TYPE_CHECKING:
@@ -48,7 +47,7 @@ class FlextLdifTransformer(FlextLdifConversion):
         """
         if isinstance(server_type, c.Ldif.ServerTypes):
             return server_type
-        return flext_ldif.FlextLdifShared.normalize_server_type(server_type)
+        return FlextLdifShared.normalize_server_type(server_type)
 
     def apply(self, item: p.Ldif.Entry) -> p.Result[p.Ldif.Entry]:
         """Apply server-specific transformation.
@@ -66,8 +65,8 @@ class FlextLdifTransformer(FlextLdifConversion):
 
         def ensure_entry(converted: t.Ldif.ConvertedModel) -> p.Result[p.Ldif.Entry]:
             if isinstance(converted, m.Ldif.Entry):
-                return flext_ldif.r[p.Ldif.Entry].ok(converted)
-            return flext_ldif.r[p.Ldif.Entry].fail(
+                return r[p.Ldif.Entry].ok(converted)
+            return r[p.Ldif.Entry].fail(
                 f"Conversion returned unexpected type: {type(converted).__name__}",
             )
 

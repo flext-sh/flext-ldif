@@ -16,17 +16,22 @@ from collections.abc import Sequence
 from pathlib import PurePath
 from typing import TYPE_CHECKING
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import flext_ldif
-import tests
-from flext_ldif import services
-from tests import c, p
+from tests import (
+    FlextLdif,
+    FlextLdifMigrationPipeline,
+    FlextLdifProcessingPipeline,
+    c,
+    m,
+    p,
+    t,
+    tm,
+    u,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-from tests import t
 
 _BASIC_RFC_ENTRY_LDIF = "dn: cn=test,dc=example,dc=com\nobjectClass: person\ncn: test\n"
 
@@ -48,24 +53,24 @@ class TestsFlextLdifMigrationPipeline:
         migration_dirs: tuple[Path, Path],
     ) -> None:
         """The fixture exposes real migration operations through one protocol."""
-        entry = tests.u.Tests.create_real_entry(
+        entry = u.Tests.create_real_entry(
             dn=c.Tests.DN_TEST,
             attributes={"objectClass": ["person"], "cn": ["sequence"]},
         )
-        tests.tm.ok(migration_pipeline.migrate_entries((entry,)))
+        tm.ok(migration_pipeline.migrate_entries((entry,)))
         input_dir, output_dir = migration_dirs
         input_file = input_dir / "protocol.ldif"
         output_file = output_dir / "protocol.ldif"
         input_file.write_text(c.Tests.RFC_SAMPLE_LDIF_BASIC)
-        outcome = tests.tm.ok(
+        outcome = tm.ok(
             migration_pipeline.migrate_file(
                 PurePath(input_file),
                 PurePath(output_file),
             )
         )
-        tests.tm.that(output_file.exists())
-        tests.tm.that(outcome.output_files, eq=[str(output_file)])
-        tests.tm.that(outcome.stats.processed_entries, eq=len(outcome.entries))
+        tm.that(output_file.exists())
+        tm.that(outcome.output_files, eq=[str(output_file)])
+        tm.that(outcome.stats.processed_entries, eq=len(outcome.entries))
 
     @staticmethod
     def test_initialization_exposes_supplied_configuration(
@@ -74,33 +79,29 @@ class TestsFlextLdifMigrationPipeline:
     ) -> None:
         """Supplied directories and server types surface on public fields."""
         input_dir, output_dir = migration_dirs
-        pipeline = services.FlextLdifMigrationPipeline(
+        pipeline = FlextLdifMigrationPipeline(
             registry=server.registry,
             input_dir=input_dir,
             output_dir=output_dir,
             source_server_type=c.Ldif.ServerTypes.OID,
             target_server_type=c.Ldif.ServerTypes.OUD,
         )
-        tests.tm.that(pipeline.input_dir, eq=input_dir)
-        tests.tm.that(pipeline.output_dir, eq=output_dir)
-        tests.tm.that(pipeline.source_server_type, eq=c.Ldif.ServerTypes.OID)
-        tests.tm.that(pipeline.target_server_type, eq=c.Ldif.ServerTypes.OUD)
+        tm.that(pipeline.input_dir, eq=input_dir)
+        tm.that(pipeline.output_dir, eq=output_dir)
+        tm.that(pipeline.source_server_type, eq=c.Ldif.ServerTypes.OID)
+        tm.that(pipeline.target_server_type, eq=c.Ldif.ServerTypes.OUD)
 
     @staticmethod
     def test_initialization_uses_model_owned_server_defaults(
         migration_pipeline: p.Ldif.MigrationPipeline,
     ) -> None:
         """Omitted selectors use their declaration owner's defaults."""
-        defaults = tests.m.Ldif.MigrationPipelineOptions()
-        tests.tm.that(
-            migration_pipeline.source_server_type, eq=defaults.source_server_type
-        )
-        tests.tm.that(
-            migration_pipeline.target_server_type, eq=defaults.target_server_type
-        )
+        defaults = m.Ldif.MigrationPipelineOptions()
+        tm.that(migration_pipeline.source_server_type, eq=defaults.source_server_type)
+        tm.that(migration_pipeline.target_server_type, eq=defaults.target_server_type)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("source", "target"),
         [
             (c.Ldif.ServerTypes.OID, c.Ldif.ServerTypes.OUD),
@@ -117,7 +118,7 @@ class TestsFlextLdifMigrationPipeline:
         server: p.Ldif.ServerRegistry,
     ) -> None:
         """Each known source/target pair round-trips onto the public fields."""
-        pipeline = services.FlextLdifMigrationPipeline(
+        pipeline = FlextLdifMigrationPipeline(
             registry=server.registry,
             source_server_type=source,
             target_server_type=target,
@@ -129,11 +130,11 @@ class TestsFlextLdifMigrationPipeline:
         def is_target(value: c.Ldif.ServerTypes) -> bool:
             return value is target
 
-        tests.tm.that(pipeline.source_server_type, where=is_source)
-        tests.tm.that(pipeline.target_server_type, where=is_target)
+        tm.that(pipeline.source_server_type, where=is_source)
+        tm.that(pipeline.target_server_type, where=is_target)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("raw_server", "expected_server"),
         list(_KNOWN_COERCE_CASES.values()),
         ids=list(_KNOWN_COERCE_CASES.keys()),
@@ -144,20 +145,16 @@ class TestsFlextLdifMigrationPipeline:
         server: p.Ldif.ServerRegistry,
     ) -> None:
         """The configuration boundary parses aliases once and retains enum identity."""
-        configuration = tests.m.Ldif.TransformConfig.servers(
+        configuration = m.Ldif.TransformConfig.servers(
             source_server=raw_server,
             target_server=raw_server,
         )
-        process = tests.tm.not_none(configuration.process_config)
-        pipeline = flext_ldif.FlextLdif(registry=server.registry).migration_pipeline(
+        process = tm.not_none(configuration.process_config)
+        pipeline = FlextLdif(registry=server.registry).migration_pipeline(
             settings=configuration,
         )
-        tests.tm.that(
-            pipeline.source_server_type, eq=c.Ldif.ServerTypes(expected_server)
-        )
-        tests.tm.that(
-            pipeline.target_server_type, eq=c.Ldif.ServerTypes(expected_server)
-        )
+        tm.that(pipeline.source_server_type, eq=c.Ldif.ServerTypes(expected_server))
+        tm.that(pipeline.target_server_type, eq=c.Ldif.ServerTypes(expected_server))
 
         def is_source(value: c.Ldif.ServerTypes) -> bool:
             return value is process.source_server
@@ -165,35 +162,35 @@ class TestsFlextLdifMigrationPipeline:
         def is_target(value: c.Ldif.ServerTypes) -> bool:
             return value is process.target_server
 
-        tests.tm.that(pipeline.source_server_type, where=is_source)
-        tests.tm.that(pipeline.target_server_type, where=is_target)
+        tm.that(pipeline.source_server_type, where=is_source)
+        tm.that(pipeline.target_server_type, where=is_target)
 
     @staticmethod
     def test_unknown_server_type_input_is_rejected_at_configuration() -> None:
         """Invalid external selectors fail before the service is constructed."""
-        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
-            tests.m.Ldif.ProcessConfig.model_validate({
+        with FlextInfraTestRunner.nodes.raises(m.ValidationError):
+            m.Ldif.ProcessConfig.model_validate({
                 "source_server": c.Tests.MIGRATION_UNKNOWN_SERVER,
                 "target_server": c.Tests.MIGRATION_UNKNOWN_SERVER,
             })
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("value", [True, 1, [], {}])
+    @FlextInfraTestRunner.nodes.mark.parametrize("value", [True, 1, [], {}])
     def test_configuration_rejects_non_string_server_inputs(value: t.JsonValue) -> None:
         """The input boundary rejects values outside the server selector contract."""
-        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
-            tests.m.Ldif.ProcessConfig.model_validate({"source_server": value})
+        with FlextInfraTestRunner.nodes.raises(m.ValidationError):
+            m.Ldif.ProcessConfig.model_validate({"source_server": value})
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "field", ["source_server_type", "target_server_type"]
     )
     def test_pipeline_rejects_explicit_null_selectors(
         field: str, server: p.Ldif.ServerRegistry
     ) -> None:
         """Omission uses a model default, while an explicit null is invalid."""
-        with flext_infra.FlextInfraTestRunner.nodes.raises(tests.m.ValidationError):
-            services.FlextLdifMigrationPipeline.model_validate({
+        with FlextInfraTestRunner.nodes.raises(m.ValidationError):
+            FlextLdifMigrationPipeline.model_validate({
                 "registry": server.registry,
                 field: None,
             })
@@ -207,8 +204,8 @@ class TestsFlextLdifMigrationPipelineExecution:
     @staticmethod
     def test_execute_fails_without_input_dir(server: p.Ldif.ServerRegistry) -> None:
         """execute() returns failure naming input_dir when none was configured."""
-        pipeline = services.FlextLdifMigrationPipeline(registry=server.registry)
-        tests.tm.fail(pipeline.execute(), has="input_dir")
+        pipeline = FlextLdifMigrationPipeline(registry=server.registry)
+        tm.fail(pipeline.execute(), has="input_dir")
 
     @staticmethod
     def test_execute_fails_without_output_dir(
@@ -217,11 +214,11 @@ class TestsFlextLdifMigrationPipelineExecution:
     ) -> None:
         """execute() returns failure naming output_dir when none was configured."""
         input_dir, _ = migration_dirs
-        pipeline = services.FlextLdifMigrationPipeline(
+        pipeline = FlextLdifMigrationPipeline(
             registry=server.registry,
             input_dir=input_dir,
         )
-        tests.tm.fail(pipeline.execute(), has="output_dir")
+        tm.fail(pipeline.execute(), has="output_dir")
 
     @staticmethod
     def test_execute_fails_when_input_dir_missing(
@@ -229,8 +226,8 @@ class TestsFlextLdifMigrationPipelineExecution:
         tmp_path: Path,
     ) -> None:
         """execute() reports 'not found' when the input directory is absent."""
-        tests.tm.fail(
-            services.FlextLdifMigrationPipeline(
+        tm.fail(
+            FlextLdifMigrationPipeline(
                 registry=server.registry,
                 input_dir=tmp_path / "nonexistent",
                 output_dir=tmp_path,
@@ -248,23 +245,23 @@ class TestsFlextLdifMigrationPipelineExecution:
         input_dir, _ = migration_dirs
         nonexistent_output = tmp_path / "nonexistent"
         (input_dir / "test.ldif").write_text(_BASIC_RFC_ENTRY_LDIF)
-        pipeline = services.FlextLdifMigrationPipeline(
+        pipeline = FlextLdifMigrationPipeline(
             registry=server.registry,
             input_dir=input_dir,
             output_dir=nonexistent_output,
         )
-        tests.tm.ok(pipeline.execute())
-        tests.tm.that(nonexistent_output.exists())
+        tm.ok(pipeline.execute())
+        tm.that(nonexistent_output.exists())
 
     @staticmethod
     def test_execute_with_empty_input_reports_zero_entries(
         migration_pipeline: p.Ldif.MigrationPipeline,
     ) -> None:
         """An empty input directory succeeds with zero total entries."""
-        migration_result: p.Ldif.MigrationPipelineResult = tests.tm.ok(
+        migration_result: p.Ldif.MigrationPipelineResult = tm.ok(
             migration_pipeline.execute(),
         )
-        tests.tm.that(migration_result.stats.total_entries, eq=0)
+        tm.that(migration_result.stats.total_entries, eq=0)
 
     @staticmethod
     def test_execute_rfc_to_rfc_processes_entries(
@@ -274,10 +271,10 @@ class TestsFlextLdifMigrationPipelineExecution:
         """An RFC-to-RFC run reports at least one processed entry."""
         input_dir, _ = migration_dirs
         (input_dir / "test.ldif").write_text(c.Tests.RFC_SAMPLE_LDIF_BASIC)
-        migration_result: p.Ldif.MigrationPipelineResult = tests.tm.ok(
+        migration_result: p.Ldif.MigrationPipelineResult = tm.ok(
             migration_pipeline.execute(),
         )
-        tests.tm.that(migration_result.stats.processed_entries, gte=1)
+        tm.that(migration_result.stats.processed_entries, gte=1)
 
     @staticmethod
     def test_execute_aggregates_across_multiple_files(
@@ -290,10 +287,10 @@ class TestsFlextLdifMigrationPipelineExecution:
             "dn: cn=schema\nobjectClass: top\ncn: schema\n",
         )
         (input_dir / "data.ldif").write_text(_BASIC_RFC_ENTRY_LDIF)
-        migration_result: p.Ldif.MigrationPipelineResult = tests.tm.ok(
+        migration_result: p.Ldif.MigrationPipelineResult = tm.ok(
             migration_pipeline.execute(),
         )
-        tests.tm.that(migration_result.stats.total_entries, gte=2)
+        tm.that(migration_result.stats.total_entries, gte=2)
 
     @staticmethod
     def test_execute_propagates_the_first_file_failure(
@@ -303,7 +300,7 @@ class TestsFlextLdifMigrationPipelineExecution:
         """An unreadable input fails the directory instead of faking a zero result."""
         input_dir, _ = migration_dirs
         (input_dir / "bad.ldif").write_bytes(c.Tests.WRITER_INVALID_UTF8_BYTES)
-        tests.tm.fail(migration_pipeline.execute())
+        tm.fail(migration_pipeline.execute())
 
     # ── migrate_entries() fallible outcomes ──────────────────────────────
 
@@ -313,28 +310,28 @@ class TestsFlextLdifMigrationPipelineExecution:
     ) -> None:
         """migrate_entries() yields one output entry per input entry."""
         entries = [
-            tests.m.Ldif.Entry(
-                dn=tests.m.Ldif.DN(value=c.Tests.DN_TEST),
-                attributes=tests.m.Ldif.Attributes(
+            m.Ldif.Entry(
+                dn=m.Ldif.DN(value=c.Tests.DN_TEST),
+                attributes=m.Ldif.Attributes(
                     attributes={"cn": ["test"], "objectClass": ["person"]},
                     attribute_metadata={},
                 ),
             ),
         ]
-        migrated: Sequence[p.Ldif.Entry] = tests.tm.ok(
+        migrated: Sequence[p.Ldif.Entry] = tm.ok(
             migration_pipeline.migrate_entries(entries),
         )
-        tests.tm.that(len(migrated), eq=1)
+        tm.that(len(migrated), eq=1)
 
     @staticmethod
     def test_migrate_entries_with_empty_list_returns_empty(
         migration_pipeline: p.Ldif.MigrationPipeline,
     ) -> None:
         """migrate_entries([]) succeeds with an empty result."""
-        migrated: Sequence[p.Ldif.Entry] = tests.tm.ok(
+        migrated: Sequence[p.Ldif.Entry] = tm.ok(
             migration_pipeline.migrate_entries([]),
         )
-        tests.tm.that(migrated, empty=True)
+        tm.that(migrated, empty=True)
 
     @staticmethod
     def test_migrate_entries_base_dn_filters_out_of_scope_acl_bind_dn(
@@ -345,24 +342,24 @@ class TestsFlextLdifMigrationPipelineExecution:
         Observable contract: the migrated entry's public ``aci`` attribute retains
         only the in-scope ACL clause and is rewritten to OUD syntax.
         """
-        entry = tests.u.Tests.orclaci_base_dn_entry(dn="cn=users,dc=ctbc")
-        pipeline = services.FlextLdifMigrationPipeline(
+        entry = u.Tests.orclaci_base_dn_entry(dn="cn=users,dc=ctbc")
+        pipeline = FlextLdifMigrationPipeline(
             registry=server.registry,
             source_server_type=c.Ldif.ServerTypes.OID,
             target_server_type=c.Ldif.ServerTypes.OUD,
             base_dn="dc=ctbc",
         )
 
-        migrated = tests.tm.ok(
+        migrated = tm.ok(
             pipeline.migrate_entries([
                 entry,
-                tests.u.Tests.oid_security_group_entry("cn=a,dc=ctbc"),
+                u.Tests.oid_security_group_entry("cn=a,dc=ctbc"),
             ]),
         )
-        acis = tests.tm.not_none(migrated[0].attributes).attributes["aci"]
-        tests.tm.that(acis, length=1)
-        tests.tm.that(acis[0], has='groupdn="ldap:///cn=a,dc=ctbc"')
-        tests.tm.that(acis[0], lacks="cn=x,dc=other")
+        acis = tm.not_none(migrated[0].attributes).attributes["aci"]
+        tm.that(acis, length=1)
+        tm.that(acis[0], has='groupdn="ldap:///cn=a,dc=ctbc"')
+        tm.that(acis[0], lacks="cn=x,dc=other")
 
     # ── migrate_file() fallible outcomes and result state ────────────────
 
@@ -375,10 +372,10 @@ class TestsFlextLdifMigrationPipelineExecution:
         input_dir, _ = migration_dirs
         input_file = input_dir / "test.ldif"
         input_file.write_text(c.Tests.CONFIG_BASIC_ENTRY)
-        migration_result: p.Ldif.MigrationPipelineResult = tests.tm.ok(
+        migration_result: p.Ldif.MigrationPipelineResult = tm.ok(
             migration_pipeline.migrate_file(input_file),
         )
-        tests.tm.that(migration_result.stats.total_entries, gte=1)
+        tm.that(migration_result.stats.total_entries, gte=1)
 
     @staticmethod
     def test_migrate_file_fails_when_file_missing(
@@ -387,7 +384,7 @@ class TestsFlextLdifMigrationPipelineExecution:
     ) -> None:
         """migrate_file() on an absent path returns a 'not found' failure."""
         input_dir, _ = migration_dirs
-        tests.tm.fail(
+        tm.fail(
             migration_pipeline.migrate_file(input_dir / "nonexistent.ldif"),
             has="not found",
         )
@@ -403,7 +400,7 @@ class TestsFlextLdifMigrationPipelineExecution:
         input_file.write_text(c.Tests.MIGRATION_SINGLE_ENTRY_LDIF)
         output_as_directory = output_dir / "existing_dir"
         output_as_directory.mkdir()
-        tests.tm.fail(
+        tm.fail(
             migration_pipeline.migrate_file(
                 input_file,
                 output_file=output_as_directory,
@@ -420,13 +417,11 @@ class TestsFlextLdifMigrationPipelineExecution:
         input_dir, _ = migration_dirs
         input_file = input_dir / c.Tests.MIGRATION_INPUT_FILENAME
         input_file.write_bytes(c.Tests.WRITER_INVALID_UTF8_BYTES)
-        reader_failure = tests.u.Cli.files_read_text(input_file)
-        tests.tm.fail(reader_failure)
+        reader_failure = u.Cli.files_read_text(input_file)
+        tm.fail(reader_failure)
         migration_failure = migration_pipeline.migrate_file(input_file)
-        tests.tm.fail(migration_failure)
-        tests.tm.that(
-            migration_failure.error, eq=tests.tm.not_none(reader_failure.error)
-        )
+        tm.fail(migration_failure)
+        tm.that(migration_failure.error, eq=tm.not_none(reader_failure.error))
 
 
 class TestsFlextLdifMigrationPipelineFileAndProcessing:
@@ -441,8 +436,8 @@ class TestsFlextLdifMigrationPipelineFileAndProcessing:
         input_dir, _ = migration_dirs
         input_file = input_dir / "test.ldif"
         input_file.write_text(c.Tests.RFC_SAMPLE_LDIF_BASIC)
-        pipeline = services.FlextLdifMigrationPipeline(registry=server.registry)
-        tests.tm.fail(pipeline.migrate_file(input_file, output_file=None))
+        pipeline = FlextLdifMigrationPipeline(registry=server.registry)
+        tm.fail(pipeline.migrate_file(input_file, output_file=None))
 
     # ── FlextLdifProcessingPipeline (delegate) public contract ───────────
 
@@ -451,8 +446,8 @@ class TestsFlextLdifMigrationPipelineFileAndProcessing:
         server: p.Ldif.ServerRegistry,
     ) -> None:
         """Processing execute() fails when no entry batch was provided."""
-        tests.tm.fail(
-            services.FlextLdifProcessingPipeline(
+        tm.fail(
+            FlextLdifProcessingPipeline(
                 registry=server.registry, transform_config=None
             ).execute(),
             has="No entries provided",
@@ -463,12 +458,12 @@ class TestsFlextLdifMigrationPipelineFileAndProcessing:
         server: p.Ldif.ServerRegistry,
     ) -> None:
         """Processing execute() succeeds when an entry batch is supplied."""
-        entry = tests.m.Ldif.Entry(
-            dn=tests.m.Ldif.DN(value=c.Tests.ANALYSIS_DN_VALID),
-            attributes=tests.m.Ldif.Attributes(attributes={}),
+        entry = m.Ldif.Entry(
+            dn=m.Ldif.DN(value=c.Tests.ANALYSIS_DN_VALID),
+            attributes=m.Ldif.Attributes(attributes={}),
         )
-        tests.tm.ok(
-            services.FlextLdifProcessingPipeline(
+        tm.ok(
+            FlextLdifProcessingPipeline(
                 registry=server.registry,
                 transform_config=None,
                 entries_input=[entry],
@@ -476,7 +471,7 @@ class TestsFlextLdifMigrationPipelineFileAndProcessing:
         )
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "field", ["normalize_dns", "normalize_attrs"]
     )
     def test_processing_execute_succeeds_with_normalization_config(
@@ -484,12 +479,12 @@ class TestsFlextLdifMigrationPipelineFileAndProcessing:
         server: p.Ldif.ServerRegistry,
     ) -> None:
         """Normalization flags with a process_config execute successfully."""
-        transform_config = tests.m.Ldif.TransformConfig.model_validate({
+        transform_config = m.Ldif.TransformConfig.model_validate({
             field: True,
-            "process_config": tests.m.Ldif.ProcessConfig(),
+            "process_config": m.Ldif.ProcessConfig(),
         })
-        tests.tm.ok(
-            services.FlextLdifProcessingPipeline(
+        tm.ok(
+            FlextLdifProcessingPipeline(
                 registry=server.registry,
                 transform_config=transform_config,
                 entries_input=[],

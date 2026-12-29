@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 class FlextLdifUtilitiesLazyTree:
     """Own the lazy ``Ldif`` mixin tree of the LDIF utilities facade."""
 
-    class LazyNamespace:
+    class _LazyNamespace:
         """Assemble the ``Ldif`` tree on first access through the owning class.
 
         A nested class, not a facade part (root ADR-018 stand-in composition
@@ -56,7 +56,7 @@ class FlextLdifUtilitiesLazyTree:
         def __get__(
             self,
             instance: object,
-            owner: type[FlextLdifUtilitiesLazyTree.LazyNamespace.Builder],
+            owner: type[FlextLdifUtilitiesLazyTree._LazyNamespace.Builder],
         ) -> type:
             """Return the ``Ldif`` namespace class of the owning facade.
 
@@ -158,7 +158,7 @@ class FlextLdifUtilitiesLazyTree:
             """Static view of the LDIF-specific utility namespace."""
 
     else:
-        Ldif: ClassVar[LazyNamespace] = LazyNamespace()
+        Ldif: ClassVar[_LazyNamespace] = _LazyNamespace()
 
 
 __all__: list[str] = ["FlextLdifUtilitiesLazyTree"]

@@ -11,8 +11,8 @@ from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-import flext_ldif
-from flext_ldif._utilities import _dn
+from flext_ldif import c
+from flext_ldif._utilities._dn import FlextLdifUtilitiesDNParse
 
 if TYPE_CHECKING:
     from flext_ldif import p
@@ -144,10 +144,7 @@ class FlextLdifUtilitiesDNValidate:
             lambda: (
                 not (
                     dn_str.endswith(",")
-                    and (
-                        len(dn_str) < flext_ldif.c.Ldif.MIN_DN_LENGTH
-                        or dn_str[-2] != "\\"
-                    )
+                    and (len(dn_str) < c.Ldif.MIN_DN_LENGTH or dn_str[-2] != "\\")
                 )
             ),
         ]
@@ -170,14 +167,14 @@ class FlextLdifUtilitiesDNValidate:
             The resulting ``bool``.
 
         """
-        dn_str = _dn.FlextLdifUtilitiesDNParse.resolve_dn_value(dn)
+        dn_str = FlextLdifUtilitiesDNParse.resolve_dn_value(dn)
         if not dn_str:
             return True
         if not FlextLdifUtilitiesDNValidate._validate_basic_format(dn_str):
             return False
         if not FlextLdifUtilitiesDNValidate._validate_dn_structure(dn_str):
             return False
-        components = _dn.FlextLdifUtilitiesDNParse.split(dn_str)
+        components = FlextLdifUtilitiesDNParse.split(dn_str)
         return bool(
             components
             and FlextLdifUtilitiesDNValidate._validate_components(components),

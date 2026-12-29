@@ -19,10 +19,6 @@ if TYPE_CHECKING:
         FlextLdifConstantsEnums,
     )
     from flext_ldif._constants.enums import FlextLdifConstantsBaseParts
-    from flext_ldif._constants.servers_base import FlextLdifConstantsServersBase
-    from flext_ldif._constants.servers_oid import FlextLdifConstantsServersOid
-    from flext_ldif._constants.servers_oud import FlextLdifConstantsServersOud
-    from flext_ldif._constants.servers_rfc import FlextLdifConstantsServersRfc
     from flext_ldif._constants.str_enums import FlextLdifConstantsStrEnums
 
 
@@ -32,10 +28,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifConstantsBase": ".base",
     "FlextLdifConstantsBaseParts": ".enums",
     "FlextLdifConstantsEnums": ".base",
-    "FlextLdifConstantsServersBase": ".servers_base",
-    "FlextLdifConstantsServersOid": ".servers_oid",
-    "FlextLdifConstantsServersOud": ".servers_oud",
-    "FlextLdifConstantsServersRfc": ".servers_rfc",
     "FlextLdifConstantsStrEnums": ".str_enums",
 }
 __all__ = (
@@ -44,10 +36,6 @@ __all__ = (
     "FlextLdifConstantsBase",
     "FlextLdifConstantsBaseParts",
     "FlextLdifConstantsEnums",
-    "FlextLdifConstantsServersBase",
-    "FlextLdifConstantsServersOid",
-    "FlextLdifConstantsServersOud",
-    "FlextLdifConstantsServersRfc",
     "FlextLdifConstantsStrEnums",
 )
 

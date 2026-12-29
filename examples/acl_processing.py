@@ -16,8 +16,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import examples
-from examples import t
+from examples import c, ldif, m, t
 
 if TYPE_CHECKING:
     from examples import p
@@ -36,12 +35,12 @@ class ExamplesFlextLdifAclProcessing:
             The parsed entry and ACL response through their public contracts.
 
         """
-        api = examples.ldif()
+        api = ldif()
         entries = (
             api
             .parse_ldif(
                 ldif_content,
-                server_type=examples.c.Ldif.ServerTypes.OUD,
+                server_type=c.Ldif.ServerTypes.OUD,
             )
             .unwrap()
             .entries
@@ -51,7 +50,7 @@ class ExamplesFlextLdifAclProcessing:
         entry = entries[0]
         acl_result = api.extract_acls_from_entry(
             entry,
-            server_type=examples.c.Ldif.ServerTypes.OUD,
+            server_type=c.Ldif.ServerTypes.OUD,
         )
         return entry, acl_result.unwrap()
 
@@ -93,7 +92,7 @@ class ExamplesFlextLdifAclProcessing:
             return
         _, acl_response = parsed
         required_perms: t.MutableBoolMapping = {"read": True, "write": True}
-        evaluation_result = examples.ldif().evaluate_acl_context(
+        evaluation_result = ldif().evaluate_acl_context(
             acl_response.acls,
             required_perms,
         )
@@ -103,7 +102,7 @@ class ExamplesFlextLdifAclProcessing:
     @staticmethod
     def process_entries_with_acls() -> None:
         """Process entries that contain ACL information."""
-        api = examples.ldif()
+        api = ldif()
         ldif_content = (
             "dn: ou=People,dc=example,dc=com\nobjectClass: "
             "organizationalUnit\nou: People\n"
@@ -125,15 +124,15 @@ class ExamplesFlextLdifAclProcessing:
         )
         parse_result = api.parse_ldif(
             ldif_content,
-            server_type=examples.c.Ldif.ServerTypes.OUD,
+            server_type=c.Ldif.ServerTypes.OUD,
         )
 
         parse_response = parse_result.unwrap()
         entries = parse_response.entries
-        acl_service = examples.ldif()
+        acl_service = ldif()
         for entry in entries:
             acl_result = acl_service.extract_acls_from_entry(
-                entry, server_type=examples.c.Ldif.ServerTypes.OUD
+                entry, server_type=c.Ldif.ServerTypes.OUD
             )
             if acl_result.success:
                 acl_response = acl_result.unwrap()
@@ -144,7 +143,7 @@ class ExamplesFlextLdifAclProcessing:
     @staticmethod
     def execute_acl_service() -> None:
         """Execute ACL service with entry data."""
-        examples.m.Ldif.Entry.create(
+        m.Ldif.Entry.create(
             dn="ou=Test,dc=example,dc=com",
             attributes={
                 "objectClass": ["organizationalUnit"],
@@ -160,7 +159,7 @@ class ExamplesFlextLdifAclProcessing:
             },
         )
 
-        acl_service = examples.ldif()
+        acl_service = ldif()
         exec_result = acl_service.service_check()
         if exec_result.success:
             _ = exec_result.unwrap()
@@ -182,12 +181,12 @@ class ExamplesFlextLdifAclProcessing:
             return
         entry, acl_response = parsed
         required_perms: t.MutableBoolMapping = {"read": True}
-        eval_result = examples.ldif().evaluate_acl_context(
+        eval_result = ldif().evaluate_acl_context(
             acl_response.acls,
             required_perms,
         )
         if eval_result.success:
-            examples.ldif().validate_entries([entry])
+            ldif().validate_entries([entry])
 
     @staticmethod
     def main() -> None:

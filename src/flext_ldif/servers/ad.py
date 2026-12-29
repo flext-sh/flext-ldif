@@ -11,8 +11,7 @@ import binascii
 import re
 from typing import ClassVar, override
 
-import flext_ldif
-from flext_ldif import c, m, p, t
+from flext_ldif import c, m, p, r, t, u
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._base import FlextLdifServersDialectSchema
 from flext_ldif.servers._rfc import (
@@ -247,7 +246,7 @@ class FlextLdifServersAd(FlextLdifServersRfc):
             """
             line = acl_line.strip()
             if not line:
-                return flext_ldif.r[p.Ldif.Acl].fail("Empty ACL line cannot be parsed")
+                return r[p.Ldif.Acl].fail("Empty ACL line cannot be parsed")
             attr_name, _, remainder = line.partition(":")
             attr_name = (
                 attr_name.strip() or FlextLdifServersAd.Constants.ACL_ATTRIBUTE_NAME
@@ -259,7 +258,7 @@ class FlextLdifServersAd(FlextLdifServersRfc):
             raw_value = remainder
             decoded_result = self._decode_sddl(raw_value, is_base64=is_base64)
             if decoded_result.failure:
-                return flext_ldif.r[p.Ldif.Acl].from_failure(decoded_result)
+                return r[p.Ldif.Acl].from_failure(decoded_result)
             acl_model = m.Ldif.Acl(
                 name=attr_name,
                 target=m.Ldif.AclTarget(
@@ -272,13 +271,13 @@ class FlextLdifServersAd(FlextLdifServersRfc):
                 ),
                 permissions=m.Ldif.AclPermissions(),
                 metadata=m.Ldif.ServerMetadata.model_validate(
-                    flext_ldif.u.Ldif.server_metadata_for(self._get_server_type()),
+                    u.Ldif.server_metadata_for(self._get_server_type()),
                 ),
                 raw_acl=acl_line,
             )
             if acl_model.metadata:
                 acl_model.metadata.extensions["original_format"] = acl_line
-            return flext_ldif.r[p.Ldif.Acl].ok(acl_model)
+            return r[p.Ldif.Acl].ok(acl_model)
 
         @staticmethod
         def _decode_sddl(raw_value: str, *, is_base64: bool) -> p.Result[str]:
@@ -292,11 +291,11 @@ class FlextLdifServersAd(FlextLdifServersRfc):
 
             """
             if not (is_base64 and raw_value):
-                return flext_ldif.r[str].ok(raw_value)
+                return r[str].ok(raw_value)
             try:
                 decoded_bytes = base64.b64decode(raw_value, validate=True)
             except binascii.Error as exc:
-                return flext_ldif.r[str].fail_op("decode base64 SDDL value", exc)
+                return r[str].fail_op("decode base64 SDDL value", exc)
             try:
                 decoded = (
                     decoded_bytes.decode(
@@ -309,8 +308,8 @@ class FlextLdifServersAd(FlextLdifServersRfc):
                     ).strip()
                 )
             except UnicodeDecodeError as exc:
-                return flext_ldif.r[str].fail_op("decode SDDL bytes to text", exc)
-            return flext_ldif.r[str].ok(decoded)
+                return r[str].fail_op("decode SDDL bytes to text", exc)
+            return r[str].ok(decoded)
 
         @staticmethod
         def _write_ad_acl(acl_data: p.Ldif.Acl) -> p.Result[str]:
@@ -321,14 +320,12 @@ class FlextLdifServersAd(FlextLdifServersRfc):
 
             """
             if not acl_data.raw_acl:
-                return flext_ldif.r[str].fail(
-                    "Active Directory ACL write requires raw_acl value"
-                )
+                return r[str].fail("Active Directory ACL write requires raw_acl value")
             acl_attribute = FlextLdifServersAd.Constants.ACL_ATTRIBUTE_NAME
             attr_name, separator, _ = acl_data.raw_acl.partition(":")
             if separator and attr_name.strip().lower() == acl_attribute.lower():
-                return flext_ldif.r[str].ok(acl_data.raw_acl)
-            return flext_ldif.r[str].ok(f"{acl_attribute}: {acl_data.raw_acl}")
+                return r[str].ok(acl_data.raw_acl)
+            return r[str].ok(f"{acl_attribute}: {acl_data.raw_acl}")
 
     class Entry(FlextLdifServersRfcEntry):
         """Active Directory entry processing server."""
@@ -352,7 +349,7 @@ class FlextLdifServersAd(FlextLdifServersRfc):
                 and constants.DN_MARKER_CN_CONFIGURATION in dn_lower
             ):
                 return True
-            return flext_ldif.u.Ldif.entry_carries_markers(
+            return u.Ldif.entry_carries_markers(
                 entry_dn, attributes, constants.ENTRY_DETECTION
             )
 

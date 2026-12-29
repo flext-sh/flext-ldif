@@ -116,6 +116,20 @@ Domain, processing, and result models live in `models/` and are aggregated in
 and serialization. `typings.py` defines helper aliases for common result shapes, and
 `constants.py` centralizes literals such as server types and encodings.
 
+`Ldif.Attributes` specializes the FLEXT declarative-entry base
+(FLEXT [ADR-043](https://github.com/flext-sh/flext/blob/0.12.0-dev/docs/architecture/adr/043-declarative-entries.md)):
+it inherits the common read interface of `m.AttributeMap` (`get`, `keys`, `items`,
+`values`, `has_attribute`) and keeps in this domain the mutable operations
+(`__getitem__`, `__setitem__`, `add_attribute`, `remove_attribute`), `attribute_metadata`,
+`metadata`, the DN association and the LDAP serialization. The FLEXT base owns `Entry`,
+`AttributeMap`, `AttributeRule`, `EntryCatalog` and `EntryView`; this package adds no
+generic entry machinery of its own.
+
+Server-profile constants live in each server package (`servers/_rfc/server_constants.py`,
+`servers/_oid/server_constants.py`, `servers/_oud/server_constants.py` and
+`servers/_base/server_constants.py`); the shared `c.Ldif` keeps only the common and
+RFC-neutral constants.
+
 ## Control Flow Examples
 
 ### Parsing LDIF Text
