@@ -9,9 +9,13 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import _utilities
-from flext_ldif._utilities import _schema
+from flext_ldif import FlextLdifModels, c
+from flext_ldif._utilities import (
+    FlextLdifUtilitiesOID,
+    FlextLdifUtilitiesServer,
+    FlextLdifUtilitiesWriter,
+)
+from flext_ldif._utilities._schema import FlextLdifUtilitiesSchemaFormat
 
 if TYPE_CHECKING:
     from flext_ldif import p
@@ -41,11 +45,9 @@ class FlextLdifUtilitiesSchemaBuild:
             parts.append(f"DESC '{attr_data.desc}'")
         if attr_data.sup:
             parts.append(f"SUP {attr_data.sup}")
-        (_utilities.FlextLdifUtilitiesWriter).add_attribute_matching_rules(
-            attr_data, parts
-        )
-        _utilities.FlextLdifUtilitiesWriter.add_attribute_syntax(attr_data, parts)
-        _utilities.FlextLdifUtilitiesWriter.add_attribute_flags(attr_data, parts)
+        (FlextLdifUtilitiesWriter).add_attribute_matching_rules(attr_data, parts)
+        FlextLdifUtilitiesWriter.add_attribute_syntax(attr_data, parts)
+        FlextLdifUtilitiesWriter.add_attribute_flags(attr_data, parts)
         if attr_data.usage:
             parts.append(f"USAGE {attr_data.usage}")
         if attr_data.x_origin:
@@ -59,17 +61,17 @@ class FlextLdifUtilitiesSchemaBuild:
         parts: MutableSequence[str],
     ) -> None:
         """Append SUP, kind, MUST and MAY parts of an objectClass definition."""
-        sup_part = _schema.FlextLdifUtilitiesSchemaFormat.format_sup_list(oc_data.sup)
+        sup_part = FlextLdifUtilitiesSchemaFormat.format_sup_list(oc_data.sup)
         if sup_part:
             parts.append(sup_part)
-        kind = oc_data.kind or flext_ldif.c.Ldif.SchemaKind.STRUCTURAL.value
+        kind = oc_data.kind or c.Ldif.SchemaKind.STRUCTURAL.value
         parts.append(kind)
-        must_part = _schema.FlextLdifUtilitiesSchemaFormat.format_attribute_list(
+        must_part = FlextLdifUtilitiesSchemaFormat.format_attribute_list(
             oc_data.must, "MUST"
         )
         if must_part:
             parts.append(must_part)
-        may_part = _schema.FlextLdifUtilitiesSchemaFormat.format_attribute_list(
+        may_part = FlextLdifUtilitiesSchemaFormat.format_attribute_list(
             oc_data.may, "MAY"
         )
         if may_part:
@@ -90,11 +92,9 @@ class FlextLdifUtilitiesSchemaBuild:
             parts.append(f"NAME '{oc_data.name}'")
         if oc_data.desc:
             parts.append(f"DESC '{oc_data.desc}'")
-        _schema.FlextLdifUtilitiesSchemaFormat.build_obsolete_part(oc_data, parts, None)
+        FlextLdifUtilitiesSchemaFormat.build_obsolete_part(oc_data, parts, None)
         FlextLdifUtilitiesSchemaBuild._append_objectclass_core_parts(oc_data, parts)
-        x_origin_part = (_schema.FlextLdifUtilitiesSchemaFormat).build_x_origin_part(
-            oc_data
-        )
+        x_origin_part = (FlextLdifUtilitiesSchemaFormat).build_x_origin_part(oc_data)
         if x_origin_part:
             parts.append(x_origin_part)
         parts.append(")")
@@ -141,15 +141,13 @@ class FlextLdifUtilitiesSchemaBuild:
         """
         if restore_original:
             original_parts = (
-                _schema.FlextLdifUtilitiesSchemaFormat
+                FlextLdifUtilitiesSchemaFormat
             ).try_restore_original_format(attr_data)
             if original_parts:
                 return original_parts
         parts: MutableSequence[str] = [f"( {attr_data.oid}"]
-        field_order = (_schema.FlextLdifUtilitiesSchemaFormat).resolve_field_order(
-            attr_data
-        )
-        name_part = _schema.FlextLdifUtilitiesSchemaFormat.build_name_part(
+        field_order = (FlextLdifUtilitiesSchemaFormat).resolve_field_order(attr_data)
+        name_part = FlextLdifUtilitiesSchemaFormat.build_name_part(
             attr_data, restore_format=True
         )
         if name_part:
@@ -160,21 +158,19 @@ class FlextLdifUtilitiesSchemaBuild:
             parts.append(f"SUP {attr_data.sup}")
         if attr_data.usage:
             parts.append(f"USAGE {attr_data.usage}")
-        _schema.FlextLdifUtilitiesSchemaFormat.build_obsolete_part(
+        FlextLdifUtilitiesSchemaFormat.build_obsolete_part(
             attr_data, parts, field_order, restore_position=True
         )
-        (_utilities.FlextLdifUtilitiesWriter).add_attribute_matching_rules(
-            attr_data, parts
-        )
-        _utilities.FlextLdifUtilitiesWriter.add_attribute_syntax(attr_data, parts)
-        _utilities.FlextLdifUtilitiesWriter.add_attribute_flags(attr_data, parts)
-        x_origin_part = _schema.FlextLdifUtilitiesSchemaFormat.build_x_origin_part(
+        (FlextLdifUtilitiesWriter).add_attribute_matching_rules(attr_data, parts)
+        FlextLdifUtilitiesWriter.add_attribute_syntax(attr_data, parts)
+        FlextLdifUtilitiesWriter.add_attribute_flags(attr_data, parts)
+        x_origin_part = FlextLdifUtilitiesSchemaFormat.build_x_origin_part(
             attr_data, restore_format=True
         )
         if x_origin_part:
             parts.append(x_origin_part)
         parts.append(")")
-        _schema.FlextLdifUtilitiesSchemaFormat.apply_trailing_spaces(attr_data, parts)
+        FlextLdifUtilitiesSchemaFormat.apply_trailing_spaces(attr_data, parts)
         return parts
 
     @staticmethod
@@ -190,7 +186,7 @@ class FlextLdifUtilitiesSchemaBuild:
 
         """
         original_parts = (
-            _schema.FlextLdifUtilitiesSchemaFormat
+            FlextLdifUtilitiesSchemaFormat
         ).try_restore_objectclass_original_format(
             oc_data,
             restore_original=restore_original,
@@ -198,27 +194,25 @@ class FlextLdifUtilitiesSchemaBuild:
         if original_parts:
             return original_parts
         parts: MutableSequence[str] = [f"( {oc_data.oid}"]
-        name_part = _schema.FlextLdifUtilitiesSchemaFormat.build_name_part(
+        name_part = FlextLdifUtilitiesSchemaFormat.build_name_part(
             oc_data, restore_format=True
         )
         if name_part:
             parts.append(name_part)
         if oc_data.desc:
             parts.append(f"DESC '{oc_data.desc}'")
-        field_order = (_schema.FlextLdifUtilitiesSchemaFormat).resolve_field_order(
-            oc_data
-        )
-        _schema.FlextLdifUtilitiesSchemaFormat.build_obsolete_part(
+        field_order = (FlextLdifUtilitiesSchemaFormat).resolve_field_order(oc_data)
+        FlextLdifUtilitiesSchemaFormat.build_obsolete_part(
             oc_data, parts, field_order, restore_position=True
         )
         FlextLdifUtilitiesSchemaBuild._append_objectclass_core_parts(oc_data, parts)
-        x_origin_part = _schema.FlextLdifUtilitiesSchemaFormat.build_x_origin_part(
+        x_origin_part = FlextLdifUtilitiesSchemaFormat.build_x_origin_part(
             oc_data, restore_format=True
         )
         if x_origin_part:
             parts.append(x_origin_part)
         parts.append(")")
-        _schema.FlextLdifUtilitiesSchemaFormat.apply_trailing_spaces(oc_data, parts)
+        FlextLdifUtilitiesSchemaFormat.apply_trailing_spaces(oc_data, parts)
         return parts
 
     @staticmethod
@@ -242,13 +236,13 @@ class FlextLdifUtilitiesSchemaBuild:
         if not source_server_type or not target_server_type:
             return True
         try:
-            normalized_source = (
-                _utilities.FlextLdifUtilitiesServer
-            ).normalize_server_type(str(source_server_type))
-            normalized_target = (
-                _utilities.FlextLdifUtilitiesServer
-            ).normalize_server_type(target_server_type)
-        except flext_ldif.c.EXC_TYPE_VALIDATION:
+            normalized_source = (FlextLdifUtilitiesServer).normalize_server_type(
+                str(source_server_type)
+            )
+            normalized_target = (FlextLdifUtilitiesServer).normalize_server_type(
+                target_server_type
+            )
+        except c.EXC_TYPE_VALIDATION:
             return str(source_server_type).lower() == target_server_type.lower()
         normalized_source_value: str = normalized_source.value
         normalized_target_value: str = normalized_target.value
@@ -270,7 +264,7 @@ class FlextLdifUtilitiesSchemaBuild:
         """
         if syntax is None or not syntax.strip():
             return None
-        validate_result = _utilities.FlextLdifUtilitiesOID.validate_format(syntax)
+        validate_result = FlextLdifUtilitiesOID.validate_format(syntax)
         if validate_result.failure:
             return f"Syntax OID validation failed: {validate_result.error}"
         if not validate_result.value:
@@ -287,7 +281,7 @@ class FlextLdifUtilitiesSchemaBuild:
         """
         return FlextLdifUtilitiesSchemaBuild._write_schema_element(
             attr_data,
-            flext_ldif.FlextLdifModels.Ldif.SchemaAttribute,
+            FlextLdifModels.Ldif.SchemaAttribute,
             "attr_data",
             FlextLdifUtilitiesSchemaBuild._build_attribute_parts_from_model,
         )
@@ -302,7 +296,7 @@ class FlextLdifUtilitiesSchemaBuild:
         """
         return FlextLdifUtilitiesSchemaBuild._write_schema_element(
             oc_data,
-            flext_ldif.FlextLdifModels.Ldif.SchemaObjectClass,
+            FlextLdifModels.Ldif.SchemaObjectClass,
             "oc_data",
             FlextLdifUtilitiesSchemaBuild._build_objectclass_parts_from_model,
         )

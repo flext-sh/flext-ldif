@@ -6,7 +6,7 @@ SPDX-License-Identifier: MIT
 
 import pytest
 
-import flext_ldif
+from tests import u
 
 
 @pytest.mark.parametrize(
@@ -71,8 +71,8 @@ def test_schema_definition_semantics(
         AssertionError: If the equality result differs from ``equal``.
 
     """
-    matches = flext_ldif.u.Ldif.schema_definition_semantics(
+    matches = u.Ldif.schema_definition_semantics(
         attribute, before
-    ) == flext_ldif.u.Ldif.schema_definition_semantics(attribute, after)
+    ) == u.Ldif.schema_definition_semantics(attribute, after)
     if matches is not equal:
         raise AssertionError

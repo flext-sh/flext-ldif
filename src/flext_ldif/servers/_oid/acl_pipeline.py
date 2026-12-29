@@ -15,9 +15,13 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-import flext_ldif
-from flext_ldif import c, p
-from flext_ldif.servers import _oid
+from flext_ldif import c, m, p, r
+from flext_ldif.servers._oid import (
+    FlextLdifConstantsServersOid,
+    FlextLdifServersOidAclAssemble,
+    FlextLdifServersOidAclRender,
+    FlextLdifServersOidAclToOud,
+)
 
 
 class FlextLdifServersOidAclPipeline:
@@ -42,8 +46,8 @@ class FlextLdifServersOidAclPipeline:
             The directory conversion, or the first failure with its DN.
 
         """
-        result = flext_ldif.r[p.Ldif.AclDirectoryConversion]
-        to_oud = _oid.FlextLdifServersOidAclToOud
+        result = r[p.Ldif.AclDirectoryConversion]
+        to_oud = FlextLdifServersOidAclToOud
         directory = to_oud.acl_directory(entries)
         rules: list[p.Ldif.AclLevelRule] = []
         events: list[p.Ldif.AclConversionEvent] = []
@@ -60,7 +64,7 @@ class FlextLdifServersOidAclPipeline:
             for name in names.value:
                 level: list[p.Ldif.AclLevelRule] = []
                 for index, value in enumerate(attributes[name], 1):
-                    built = _oid.FlextLdifServersOidAclAssemble.build_rule(
+                    built = FlextLdifServersOidAclAssemble.build_rule(
                         name.lower(), dn, value, index, directory
                     )
                     if built.failure:
@@ -68,27 +72,25 @@ class FlextLdifServersOidAclPipeline:
                     level.append(built.value[0])
                     events.extend(built.value[1])
                 merged, merge_events = (
-                    _oid.FlextLdifServersOidAclAssemble.merge_identical_objects(
-                        _oid.FlextLdifServersOidAclAssemble.append_to_all(level),
+                    FlextLdifServersOidAclAssemble.merge_identical_objects(
+                        FlextLdifServersOidAclAssemble.append_to_all(level),
                     )
                 )
                 rules.extend(merged)
                 events.extend(merge_events)
-        render = _oid.FlextLdifServersOidAclRender(
-            rules, suffix=suffix, directory=directory
-        )
+        render = FlextLdifServersOidAclRender(rules, suffix=suffix, directory=directory)
         emitted = render.emit()
         if emitted.failure:
             return result.from_failure(emitted)
         statements = cls._merge_rights(emitted.value)
         values: dict[str, list[str]] = {}
         for statement in statements:
-            rendered = _oid.FlextLdifServersOidAclRender.render_statement(statement)
+            rendered = FlextLdifServersOidAclRender.render_statement(statement)
             placed = values.setdefault(to_oud.dn_key(statement.dn), [])
             if rendered not in placed:
                 placed.append(rendered)
         return result.ok(
-            flext_ldif.m.Ldif.AclDirectoryConversion.model_validate({
+            m.Ldif.AclDirectoryConversion.model_validate({
                 "statements": tuple(statements),
                 "values": {key: tuple(found) for key, found in values.items()},
                 "events": (*events, *render.events),
@@ -106,7 +108,7 @@ class FlextLdifServersOidAclPipeline:
             One statement per distinct remainder, rights in OUD order.
 
         """
-        order = _oid.FlextLdifConstantsServersOid.OUD_RIGHTS_ORDER
+        order = FlextLdifConstantsServersOid.OUD_RIGHTS_ORDER
         merged: dict[str, p.Ldif.AciStatement] = {}
         for statement in statements:
             key = statement.model_copy(update={"rights": ()}).model_dump_json()
@@ -147,8 +149,8 @@ class FlextLdifServersOidAclPipeline:
             source_server_type == c.Ldif.ServerTypes.OID
             and target_server_type == c.Ldif.ServerTypes.OUD
         ):
-            return flext_ldif.r[p.Ldif.Entry].ok(entry)
-        to_oud = _oid.FlextLdifServersOidAclToOud
+            return r[p.Ldif.Entry].ok(entry)
+        to_oud = FlextLdifServersOidAclToOud
         dn = entry.dn.value if entry.dn else ""
         key = to_oud.dn_key(dn)
         placed = conversion.values.get(key, ())
@@ -156,15 +158,15 @@ class FlextLdifServersOidAclPipeline:
         current = dict(attrs_model.attributes) if attrs_model else {}
         names = cls._acl_attribute_names(dn, tuple(current))
         if names.failure:
-            return flext_ldif.r[p.Ldif.Entry].from_failure(names)
+            return r[p.Ldif.Entry].from_failure(names)
         if names.value and key not in conversion.consumed:
-            return flext_ldif.r[p.Ldif.Entry].fail(
+            return r[p.Ldif.Entry].fail(
                 f"OID entry {dn!r} carries {list(names.value)!r} outside the "
                 "directory ACL conversion; convert the whole source directory "
                 "(placement of OUD ACIs is directory-wide)",
             )
         if not names.value and not placed:
-            return flext_ldif.r[p.Ldif.Entry].ok(entry)
+            return r[p.Ldif.Entry].ok(entry)
         for name in names.value:
             del current[name]
         if placed:
@@ -185,9 +187,9 @@ class FlextLdifServersOidAclPipeline:
                 },
             )
             if attrs_model
-            else flext_ldif.m.Ldif.Attributes(attributes=current)
+            else m.Ldif.Attributes(attributes=current)
         )
-        recorded = flext_ldif.m.Ldif.AclEntryConversion.model_validate({
+        recorded = m.Ldif.AclEntryConversion.model_validate({
             "statements": tuple(
                 statement
                 for statement in conversion.statements
@@ -200,12 +202,12 @@ class FlextLdifServersOidAclPipeline:
         metadata = (
             entry.metadata.model_copy(update={"acl_conversion": recorded})
             if entry.metadata is not None
-            else flext_ldif.m.Ldif.ServerMetadata(
+            else m.Ldif.ServerMetadata(
                 server_type=c.Ldif.ServerTypes.OID,
                 acl_conversion=recorded,
             )
         )
-        return flext_ldif.r[p.Ldif.Entry].ok(
+        return r[p.Ldif.Entry].ok(
             entry.model_copy(update={"attributes": attributes, "metadata": metadata}),
         )
 
@@ -224,7 +226,7 @@ class FlextLdifServersOidAclPipeline:
             The ``orclaci``/``orclentrylevelaci`` names, or the typed failure.
 
         """
-        separator = _oid.FlextLdifConstantsServersOid.OID_ATTR_OPTION_SEPARATOR
+        separator = FlextLdifConstantsServersOid.OID_ATTR_OPTION_SEPARATOR
         bases = {name: name.split(separator, 1)[0].lower() for name in names}
         optioned = [
             name
@@ -232,11 +234,11 @@ class FlextLdifServersOidAclPipeline:
             if base in c.Ldif.AclConvertType and name.lower() != base
         ]
         if optioned:
-            return flext_ldif.r[Sequence[str]].fail(
+            return r[Sequence[str]].fail(
                 f"OID ACL attributes with options {optioned!r} on {dn!r} have no "
                 "documented OID semantics (manual review required)",
             )
-        return flext_ldif.r[Sequence[str]].ok(
+        return r[Sequence[str]].ok(
             tuple(name for name in names if name.lower() in c.Ldif.AclConvertType),
         )
 

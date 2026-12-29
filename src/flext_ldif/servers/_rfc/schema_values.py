@@ -10,8 +10,7 @@ from abc import ABC
 from collections.abc import Mapping, MutableSequence, Sequence
 from typing import ClassVar
 
-import flext_ldif
-from flext_ldif import p, t, u
+from flext_ldif import c, p, r, t, u
 from flext_ldif.servers._base import FlextLdifServersBaseSchema
 
 
@@ -50,7 +49,7 @@ class FlextLdifServersRfcSchemaValues(
             validated: t.MutableJsonMapping = u.json_dict_adapter().validate_python(
                 value,
             )
-        except flext_ldif.c.ValidationError as exc:
+        except c.ValidationError as exc:
             msg = f"JSON validation failed: {exc}"
             raise TypeError(msg) from exc
         else:
@@ -99,9 +98,9 @@ class FlextLdifServersRfcSchemaValues(
         """
         try:
             parsed_int = int(str(json_value))
-        except flext_ldif.c.EXC_TYPE_VALIDATION as exc:
-            return flext_ldif.r[int].fail(str(exc), exception=exc)
-        return flext_ldif.r[int].ok(parsed_int)
+        except c.EXC_TYPE_VALIDATION as exc:
+            return r[int].fail(str(exc), exception=exc)
+        return r[int].ok(parsed_int)
 
     @staticmethod
     def _to_optional_str(value: t.JsonValue | None) -> str | None:

@@ -11,8 +11,7 @@ from __future__ import annotations
 
 from itertools import permutations
 
-import flext_ldif
-import tests
+from tests import FlextLdif, c, m, tm
 
 
 class TestsFlextLdifOudAclExtractOrder:
@@ -21,7 +20,7 @@ class TestsFlextLdifOudAclExtractOrder:
     @staticmethod
     def test_commented_acl_attributes_follow_the_entry_order() -> None:
         """Every ordering of the entry is preserved, whatever the name set."""
-        api = flext_ldif.FlextLdif()
+        api = FlextLdif()
         values = {
             "orclaci": "access to entry by * (browse)",
             "orclentrylevelaci": "access to entry by * (browse, noadd)",
@@ -31,13 +30,13 @@ class TestsFlextLdifOudAclExtractOrder:
                 "dn: cn=synthetic\nobjectClass: person\ncn: synthetic\nsn: Sample\n"
                 + "".join(f"{name}: {values[name]}\n" for name in order)
                 + "\n",
-                server_type=tests.c.Ldif.ServerTypes.OID,
+                server_type=c.Ldif.ServerTypes.OID,
             ).unwrap()
             response = api.write(
                 parsed,
-                server_type=tests.c.Ldif.ServerTypes.OUD,
-                format_options=tests.m.Ldif.WriteFormatOptions(
-                    entry_category=tests.c.Ldif.Categories.USERS,
+                server_type=c.Ldif.ServerTypes.OUD,
+                format_options=m.Ldif.WriteFormatOptions(
+                    entry_category=c.Ldif.Categories.USERS,
                     comment_acl_in_non_acl_phases=True,
                     acl_attribute_names=frozenset(values),
                 ),
@@ -49,4 +48,4 @@ class TestsFlextLdifOudAclExtractOrder:
                 for name in values
                 if line.startswith(f"# [SKIP_TO_04] {name}:")
             ]
-            tests.tm.that(written, eq=list(order))
+            tm.that(written, eq=list(order))

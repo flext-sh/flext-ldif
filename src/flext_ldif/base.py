@@ -11,8 +11,7 @@ from typing import Self, override
 
 from flext_core import FlextService
 
-import flext_ldif
-from flext_ldif import p, t
+from flext_ldif import FlextLdifSettings, c, m, p, t
 
 
 class FlextLdifServiceBase[TDomainResult](
@@ -101,14 +100,12 @@ class FlextLdifServiceBase[TDomainResult](
     @classmethod
     def runtime_bootstrap_options(cls) -> p.RuntimeBootstrapOptions:
         """Return runtime bootstrap options for LDIF services."""
-        return flext_ldif.m.RuntimeBootstrapOptions(
-            settings_type=flext_ldif.FlextLdifSettings
-        )
+        return m.RuntimeBootstrapOptions(settings_type=FlextLdifSettings)
 
     @staticmethod
     def _get_effective_server_type_value() -> str:
         """Return the default server type used by parser and writer services."""
-        default_server_type: str = flext_ldif.c.Ldif.ServerTypes.RFC.value
+        default_server_type: str = c.Ldif.ServerTypes.RFC.value
         return default_server_type
 
 

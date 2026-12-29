@@ -9,8 +9,8 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import p, s, services
+from flext_ldif import m, p, r, s, u
+from flext_ldif.services import FlextLdifValidation
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -77,9 +77,7 @@ class FlextLdifAnalysis(s[p.Ldif.Response]):
         """
         errors: MutableSequence[str] = []
         valid = True
-        oc_values: MutableSequence[str] = flext_ldif.u.Ldif.resolve_objectclass_names(
-            entry
-        )
+        oc_values: MutableSequence[str] = u.Ldif.resolve_objectclass_names(entry)
         for oc_item in oc_values:
             oc_result = validation_service.validate_objectclass_name(oc_item)
             if oc_result.failure or not oc_result.value:
@@ -140,7 +138,7 @@ class FlextLdifAnalysis(s[p.Ldif.Response]):
         """
         # Why: mro-4p0t — accept ParseResponse like statistics/categorization services.
 
-        normalized_entries = flext_ldif.u.Ldif.as_entries(entries)
+        normalized_entries = u.Ldif.as_entries(entries)
         errors: MutableSequence[str] = []
         valid_count = 0
         svc: p.Ldif.ValidationService
@@ -149,7 +147,7 @@ class FlextLdifAnalysis(s[p.Ldif.Response]):
         elif isinstance(self, p.Ldif.ValidationService):
             svc = self
         else:
-            svc = services.FlextLdifValidation()
+            svc = FlextLdifValidation()
 
         def validate_entry(entry: p.Ldif.Entry) -> bool:
             """Validate single entry and collect errors.
@@ -165,13 +163,13 @@ class FlextLdifAnalysis(s[p.Ldif.Response]):
             errors.extend(entry_errors)
             return is_entry_valid
 
-        validation_results = flext_ldif.u.map(normalized_entries, validate_entry)
+        validation_results = u.map(normalized_entries, validate_entry)
         valid_results = [r for r in validation_results if r is True]
-        valid_count = flext_ldif.u.count(valid_results)
-        total_entries = flext_ldif.u.count(normalized_entries)
+        valid_count = u.count(valid_results)
+        total_entries = u.count(normalized_entries)
         invalid_count = total_entries - valid_count
-        return flext_ldif.r[p.Ldif.ValidationResult].ok(
-            flext_ldif.m.Ldif.ValidationResult.model_validate({
+        return r[p.Ldif.ValidationResult].ok(
+            m.Ldif.ValidationResult.model_validate({
                 "valid": invalid_count == 0,
                 "total_entries": total_entries,
                 "valid_entries": valid_count,

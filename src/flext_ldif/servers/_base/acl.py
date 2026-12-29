@@ -10,8 +10,7 @@ from abc import ABC, abstractmethod
 from collections.abc import MutableSequence
 from typing import TYPE_CHECKING, Annotated, ClassVar, override
 
-import flext_ldif
-from flext_ldif import m, p, s, t, u
+from flext_ldif import c, m, p, r, s, t, u
 from flext_ldif._protocols import FlextLdifProtocolsDomain
 from flext_ldif.servers._base import FlextLdifServerMethods
 
@@ -72,9 +71,7 @@ class FlextLdifServersBaseSchemaAcl(
 
         """
         del entries, target_server_type, suffix
-        return flext_ldif.r[p.Ldif.AclDirectoryConversion].ok(
-            m.Ldif.AclDirectoryConversion()
-        )
+        return r[p.Ldif.AclDirectoryConversion].ok(m.Ldif.AclDirectoryConversion())
 
     def matches_acl_attribute(self, attribute_name: str) -> bool:
         """Check whether an attribute name is this server's ACL attribute.
@@ -220,7 +217,7 @@ class FlextLdifServersBaseSchemaAcl(
         data = self._resolve_data(data, kwargs_dict)
         operation = self._resolve_operation(operation, kwargs_dict)
         if data is None:
-            return flext_ldif.r[t.Ldif.AclPayload].ok(m.Ldif.Acl())
+            return r[t.Ldif.AclPayload].ok(m.Ldif.Acl())
         detected_op = self._detect_operation(operation, data)
         return self._execute_detected_operation(detected_op=detected_op, data=data)
 
@@ -245,29 +242,29 @@ class FlextLdifServersBaseSchemaAcl(
         """
         result: p.Result[str]
         if not use_original_format_as_name or not acl_metadata.has_original_format():
-            result = flext_ldif.r[str].ok(acl_value)
+            result = r[str].ok(acl_value)
         else:
             original_format = acl_metadata.original_format
             if not original_format:
-                result = flext_ldif.r[str].ok(acl_value)
+                result = r[str].ok(acl_value)
             else:
                 sanitize_result_raw: tuple[str, bool] = u.Ldif.sanitize_acl_name(
                     original_format,
                 )
                 sanitized_name, _was_sanitized = sanitize_result_raw
                 if not sanitized_name:
-                    result = flext_ldif.r[str].ok(acl_value)
+                    result = r[str].ok(acl_value)
                 else:
                     pattern_result = self._hook_format_acl_name_pattern()
                     if pattern_result.failure:
-                        result = flext_ldif.r[str].ok(acl_value)
+                        result = r[str].ok(acl_value)
                     else:
                         pattern, replacement_template = pattern_result.value
                         formatted_value = pattern.sub(
                             replacement_template.format(sanitized_name),
                             acl_value,
                         )
-                        result = flext_ldif.r[str].ok(formatted_value)
+                        result = r[str].ok(formatted_value)
         return result
 
     def parse_server(self, value: str) -> p.Result[p.Ldif.Acl]:
@@ -328,7 +325,7 @@ class FlextLdifServersBaseSchemaAcl(
             return value
         try:
             acl: p.Ldif.Acl = m.Ldif.Acl.model_validate(value)
-        except flext_ldif.c.ValidationError as exc:
+        except c.ValidationError as exc:
             u.fetch_logger(__name__).warning(
                 "Failed to coerce value to ACL model",
                 error=str(exc),
@@ -383,8 +380,8 @@ class FlextLdifServersBaseSchemaAcl(
         """
         parse_result = self.parse_server(data)
         if parse_result.success:
-            return flext_ldif.r[t.Ldif.AclPayload].ok(parse_result.value)
-        return flext_ldif.r[t.Ldif.AclPayload].from_failure(parse_result)
+            return r[t.Ldif.AclPayload].ok(parse_result.value)
+        return r[t.Ldif.AclPayload].from_failure(parse_result)
 
     def _execute_acl_write(self, data: p.Ldif.Acl) -> p.Result[t.Ldif.AclPayload]:
         """Execute the ACL write operation.
@@ -400,8 +397,8 @@ class FlextLdifServersBaseSchemaAcl(
         """
         write_result = self.write(data)
         if write_result.success:
-            return flext_ldif.r[t.Ldif.AclPayload].ok(write_result.value)
-        return flext_ldif.r[t.Ldif.AclPayload].from_failure(write_result)
+            return r[t.Ldif.AclPayload].ok(write_result.value)
+        return r[t.Ldif.AclPayload].from_failure(write_result)
 
     def _execute_detected_operation(
         self,
@@ -421,13 +418,13 @@ class FlextLdifServersBaseSchemaAcl(
         """
         if detected_op == "parse":
             if not isinstance(data, str):
-                return flext_ldif.r[t.Ldif.AclPayload].fail(
+                return r[t.Ldif.AclPayload].fail(
                     f"parse requires str, got {type(data).__name__}",
                 )
             return self._execute_acl_parse(data)
         parsed_acl = self._coerce_acl_data(data)
         if parsed_acl is None or isinstance(parsed_acl, str):
-            return flext_ldif.r[t.Ldif.AclPayload].fail(
+            return r[t.Ldif.AclPayload].fail(
                 f"write requires Acl, got {type(data).__name__}",
             )
         return self._execute_acl_write(parsed_acl)
@@ -447,7 +444,7 @@ class FlextLdifServersBaseSchemaAcl(
         """
         data_raw = kwargs.get("data")
         data: str | p.Ldif.Acl | None = self._coerce_acl_data(data_raw)
-        operation_raw = kwargs.get(flext_ldif.c.ContextScope.OPERATION)
+        operation_raw = kwargs.get(c.ContextScope.OPERATION)
         operation = (
             self._coerce_operation(operation_raw)
             if isinstance(operation_raw, str)
@@ -478,9 +475,9 @@ class FlextLdifServersBaseSchemaAcl(
             Typed result carrying the name pattern and replacement template.
 
         """
-        pattern = flext_ldif.c.Ldif.ACL_NAME_QUOTED_RE
+        pattern = c.Ldif.ACL_NAME_QUOTED_RE
         replacement_template = 'acl "{0}"'
-        return flext_ldif.r[tuple[t.Ldif.RegexPattern, str]].ok((
+        return r[tuple[t.Ldif.RegexPattern, str]].ok((
             pattern,
             replacement_template,
         ))
@@ -496,7 +493,7 @@ class FlextLdifServersBaseSchemaAcl(
             Typed result carrying the (possibly adjusted) ACL model.
 
         """
-        return flext_ldif.r[p.Ldif.Acl].ok(acl)
+        return r[p.Ldif.Acl].ok(acl)
 
     @abstractmethod
     def _parse_acl(self, acl_line: str) -> p.Result[p.Ldif.Acl]:
@@ -532,8 +529,8 @@ class FlextLdifServersBaseSchemaAcl(
         """
         try:
             return parser(acl_line)
-        except flext_ldif.c.EXC_BASIC_TYPE as exc:
-            return flext_ldif.r[p.Ldif.Acl].fail_op(context, exc)
+        except c.EXC_BASIC_TYPE as exc:
+            return r[p.Ldif.Acl].fail_op(context, exc)
 
     @staticmethod
     def _write_dialect_acl(
@@ -554,8 +551,8 @@ class FlextLdifServersBaseSchemaAcl(
         """
         try:
             return writer(acl_data)
-        except flext_ldif.c.EXC_BASIC_TYPE as exc:
-            return flext_ldif.r[str].fail_op(context, exc)
+        except c.EXC_BASIC_TYPE as exc:
+            return r[str].fail_op(context, exc)
 
     def _resolve_data(
         self,

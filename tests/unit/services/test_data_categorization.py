@@ -6,17 +6,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from tests import c, p
+from tests import c, ldif, p, tm, u
 
 
 class TestsFlextLdifDataCategorization:
     """Compose the real public filter and classifier without source ACL policy."""
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("objectclass", "members", "expected"),
         [
             ("groupOfUniqueNames", (), c.Ldif.Category.GROUPS),
@@ -41,11 +40,11 @@ class TestsFlextLdifDataCategorization:
         }
         if members:
             attributes["uniqueMember"] = list(members)
-        original = tests.u.Tests.create_real_entry(
+        original = u.Tests.create_real_entry(
             dn=c.Tests.FILTERS_DN_USER,
             attributes=attributes,
         )
-        api = tests.ldif()
+        api = ldif()
         client: p.Ldif.LdifClient = api
         filtered = client.filter_entry_attributes(
             original,
@@ -54,19 +53,17 @@ class TestsFlextLdifDataCategorization:
         )
         categorizer = api.categorization(server_type=c.Ldif.ServerTypes.OID)
         category, reason = categorizer.categorize_entry(filtered)
-        tests.tm.that(category, eq=expected)
-        tests.tm.that(reason, none=True)
-        tests.tm.that(
-            filtered.attributes_dict.get("uniqueMember", []), eq=list(members)
-        )
-        tests.tm.that("orclACI" in original.attributes_dict, truth=True)
-        tests.tm.that("orclACI" in filtered.attributes_dict, truth=False)
+        tm.that(category, eq=expected)
+        tm.that(reason, none=True)
+        tm.that(filtered.attributes_dict.get("uniqueMember", []), eq=list(members))
+        tm.that("orclACI" in original.attributes_dict, truth=True)
+        tm.that("orclACI" in filtered.attributes_dict, truth=False)
 
     @staticmethod
     def test_filtering_does_not_admit_an_unmapped_structural_class() -> None:
         """Removing policy markers does not invent a data-class fallback."""
-        api = tests.ldif()
-        entry = tests.u.Tests.create_real_entry(
+        api = ldif()
+        entry = u.Tests.create_real_entry(
             dn=c.Tests.FILTERS_DN_USER,
             attributes={
                 "objectClass": ["top", "unmappedObjectClass"],
@@ -82,5 +79,5 @@ class TestsFlextLdifDataCategorization:
         category, reason = api.categorization(
             server_type=c.Ldif.ServerTypes.OID,
         ).categorize_entry(filtered)
-        tests.tm.that(category, eq=c.Ldif.Category.REJECTED)
-        tests.tm.that(reason, eq=c.Ldif.REJECTION_REASON_NO_CATEGORY_MATCH)
+        tm.that(category, eq=c.Ldif.Category.REJECTED)
+        tm.that(reason, eq=c.Ldif.REJECTION_REASON_NO_CATEGORY_MATCH)

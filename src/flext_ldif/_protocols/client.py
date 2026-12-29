@@ -27,12 +27,15 @@ if TYPE_CHECKING:
     from os import PathLike
     from pathlib import Path
 
-    from flext_ldif import m, p
+    from flext_ldif import m
     from flext_ldif._protocols import (
         FlextLdifProtocolsDomainAcl,
         FlextLdifProtocolsProcessing,
     )
-    from flext_ldif._protocols._settings import FlextLdifProtocolsSettingsProcessing
+    from flext_ldif._protocols._settings import (
+        FlextLdifProtocolsSettingsMigrate,
+        FlextLdifProtocolsSettingsProcessing,
+    )
 
 
 class FlextLdifProtocolsClient:
@@ -131,7 +134,7 @@ class FlextLdifProtocolsClient:
             value: str | PathLike[str],
             *,
             server_type: str | None = None,
-        ) -> p.Result[p.Ldif.ParseResponse]:
+        ) -> p.Result[FlextLdifProtocolsResults.ParseResponse]:
             """Parse LDIF content from text or a file path."""
             ...
 
@@ -140,7 +143,7 @@ class FlextLdifProtocolsClient:
             path: PathLike[str],
             server_type: str | None = None,
             encoding: str = "utf-8",
-        ) -> p.Result[p.Ldif.ParseResponse]:
+        ) -> p.Result[FlextLdifProtocolsResults.ParseResponse]:
             """Parse LDIF content from a file path."""
             ...
 
@@ -148,36 +151,42 @@ class FlextLdifProtocolsClient:
             self,
             content: str,
             server_type: str | None = None,
-        ) -> p.Result[p.Ldif.ParseResponse]:
+        ) -> p.Result[FlextLdifProtocolsResults.ParseResponse]:
             """Parse LDIF content from a raw string."""
             ...
 
         def write(
             self,
-            entries: Sequence[p.Ldif.Entry] | m.Ldif.ParseResponse,
+            entries: Sequence[FlextLdifProtocolsDomainEntry.Entry]
+            | m.Ldif.ParseResponse,
             *,
             server_type: str | None = None,
-            format_options: p.Ldif.WriteFormatOptions | None = None,
-        ) -> p.Result[p.Ldif.WriteResponse]:
+            format_options: FlextLdifProtocolsSettingsMigrate.WriteFormatOptions
+            | None = None,
+        ) -> p.Result[FlextLdifProtocolsResults.WriteResponse]:
             """Write canonical LDIF entries to a response."""
             ...
 
         def write_ldif_file(
             self,
-            entries: Sequence[p.Ldif.Entry] | m.Ldif.ParseResponse,
+            entries: Sequence[FlextLdifProtocolsDomainEntry.Entry]
+            | m.Ldif.ParseResponse,
             path: PathLike[str],
             *,
             server_type: str | None = None,
-            format_options: p.Ldif.WriteFormatOptions | None = None,
-        ) -> p.Result[p.Ldif.WriteResponse]:
+            format_options: FlextLdifProtocolsSettingsMigrate.WriteFormatOptions
+            | None = None,
+        ) -> p.Result[FlextLdifProtocolsResults.WriteResponse]:
             """Write canonical LDIF entries to a file."""
             ...
 
         def write_to_string(
             self,
-            entries: Sequence[p.Ldif.Entry] | m.Ldif.ParseResponse,
+            entries: Sequence[FlextLdifProtocolsDomainEntry.Entry]
+            | m.Ldif.ParseResponse,
             server_type: str | None = None,
-            format_options: p.Ldif.WriteFormatOptions | None = None,
+            format_options: FlextLdifProtocolsSettingsMigrate.WriteFormatOptions
+            | None = None,
         ) -> p.Result[str]:
             """Write canonical LDIF entries to text."""
             ...
@@ -276,7 +285,7 @@ class FlextLdifProtocolsClient:
             value: str | Path,
             *,
             server_type: str | None = None,
-        ) -> p.Result[p.Ldif.ParseResponse]:
+        ) -> p.Result[FlextLdifProtocolsResults.ParseResponse]:
             """Parse LDIF content from text or file path."""
             ...
 
@@ -285,7 +294,7 @@ class FlextLdifProtocolsClient:
             path: Path,
             server_type: str | None = None,
             encoding: str = "utf-8",
-        ) -> p.Result[p.Ldif.ParseResponse]:
+        ) -> p.Result[FlextLdifProtocolsResults.ParseResponse]:
             """Parse LDIF content from a file path."""
             ...
 
@@ -293,36 +302,42 @@ class FlextLdifProtocolsClient:
             self,
             content: str,
             server_type: str | None = None,
-        ) -> p.Result[p.Ldif.ParseResponse]:
+        ) -> p.Result[FlextLdifProtocolsResults.ParseResponse]:
             """Parse LDIF content from a raw string."""
             ...
 
         def write(
             self,
-            entries: Sequence[p.Ldif.Entry] | m.Ldif.ParseResponse,
+            entries: Sequence[FlextLdifProtocolsDomainEntry.Entry]
+            | m.Ldif.ParseResponse,
             *,
             server_type: str | None = None,
-            format_options: p.Ldif.WriteFormatOptions | None = None,
-        ) -> p.Result[p.Ldif.WriteResponse]:
+            format_options: FlextLdifProtocolsSettingsMigrate.WriteFormatOptions
+            | None = None,
+        ) -> p.Result[FlextLdifProtocolsResults.WriteResponse]:
             """Write canonical LDIF entries to text response."""
             ...
 
         def write_ldif_file(
             self,
-            entries: Sequence[p.Ldif.Entry] | m.Ldif.ParseResponse,
+            entries: Sequence[FlextLdifProtocolsDomainEntry.Entry]
+            | m.Ldif.ParseResponse,
             path: Path,
             *,
             server_type: str | None = None,
-            format_options: p.Ldif.WriteFormatOptions | None = None,
-        ) -> p.Result[p.Ldif.WriteResponse]:
+            format_options: FlextLdifProtocolsSettingsMigrate.WriteFormatOptions
+            | None = None,
+        ) -> p.Result[FlextLdifProtocolsResults.WriteResponse]:
             """Write canonical LDIF entries to a file."""
             ...
 
         def write_to_string(
             self,
-            entries: Sequence[p.Ldif.Entry] | m.Ldif.ParseResponse,
+            entries: Sequence[FlextLdifProtocolsDomainEntry.Entry]
+            | m.Ldif.ParseResponse,
             server_type: str | None = None,
-            format_options: p.Ldif.WriteFormatOptions | None = None,
+            format_options: FlextLdifProtocolsSettingsMigrate.WriteFormatOptions
+            | None = None,
         ) -> p.Result[str]:
             """Write LDIF entries to a string."""
             ...

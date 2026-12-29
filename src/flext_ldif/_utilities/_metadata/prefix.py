@@ -6,14 +6,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import flext_ldif
-from flext_ldif import t
+from flext_ldif import c, t
 
 
 class FlextLdifUtilitiesMetadataPrefix:
     """Extract attributetypes/objectclasses LDIF prefix details."""
 
-    class PrefixSpec:
+    class _PrefixSpec:
         """One LDIF prefix marker and the detail keys it records."""
 
         def __init__(
@@ -41,7 +40,7 @@ class FlextLdifUtilitiesMetadataPrefix:
     @staticmethod
     def _extract_single_prefix_details(
         definition: str,
-        spec: PrefixSpec,
+        spec: _PrefixSpec,
         details: t.MutableStrMapping,
     ) -> None:
         """Record prefix case and spacing details for one LDIF prefix."""
@@ -53,7 +52,7 @@ class FlextLdifUtilitiesMetadataPrefix:
         details[spec.case_key] = prefix_match.group(1)
         colon_pos = definition.find(":")
         if colon_pos >= 0 and colon_pos + 1 < len(definition):
-            spacing_match = flext_ldif.c.Ldif.WHITESPACE_LEADING_RE.match(
+            spacing_match = c.Ldif.WHITESPACE_LEADING_RE.match(
                 definition[colon_pos + 1 :],
             )
             if spacing_match:
@@ -69,18 +68,18 @@ class FlextLdifUtilitiesMetadataPrefix:
         """
         details: t.MutableStrMapping = {}
         specs = (
-            cls.PrefixSpec(
+            cls._PrefixSpec(
                 marker_present="attributetypes:" in definition.lower(),
-                prefix_pattern=flext_ldif.c.Ldif.LDIF_ATTR_TYPES_PREFIX_RE,
+                prefix_pattern=c.Ldif.LDIF_ATTR_TYPES_PREFIX_RE,
                 case_key="attribute_case",
                 spacing_key="attribute_prefix_spacing",
             ),
-            cls.PrefixSpec(
+            cls._PrefixSpec(
                 marker_present=(
                     "objectclasses:" in definition.lower()
                     or "objectClasses:" in definition
                 ),
-                prefix_pattern=flext_ldif.c.Ldif.LDIF_OBJECTCLASSES_PREFIX_RE,
+                prefix_pattern=c.Ldif.LDIF_OBJECTCLASSES_PREFIX_RE,
                 case_key="objectclass_case",
                 spacing_key="objectclass_prefix_spacing",
             ),

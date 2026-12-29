@@ -12,18 +12,11 @@ from typing import TYPE_CHECKING
 from flext_ldif import c
 
 if TYPE_CHECKING:
-    from typing import ClassVar
-
-
-if TYPE_CHECKING:
     from flext_ldif._models import FlextLdifModelsDomainSchema
 
 
 class FlextLdifUtilitiesObjectClassFix:
     """RFC 4512 ObjectClass Validation and Correction operations."""
-
-    AUXILIARY: ClassVar[str] = c.Ldif.SchemaKind.AUXILIARY.value
-    STRUCTURAL: ClassVar[str] = c.Ldif.SchemaKind.STRUCTURAL.value
 
     @classmethod
     def fix_kind_mismatch(
@@ -50,10 +43,12 @@ class FlextLdifUtilitiesObjectClassFix:
         else:
             sup_lower = ""
         target: FlextLdifModelsDomainSchema.SchemaObjectClass = schema_oc
-        if sup_lower in structural_superiors and target.kind == cls.AUXILIARY:
-            target.kind = cls.STRUCTURAL
-        elif sup_lower in auxiliary_superiors and target.kind == cls.STRUCTURAL:
-            target.kind = cls.AUXILIARY
+        auxiliary = c.Ldif.SchemaKind.AUXILIARY.value
+        structural = c.Ldif.SchemaKind.STRUCTURAL.value
+        if sup_lower in structural_superiors and target.kind == auxiliary:
+            target.kind = structural
+        elif sup_lower in auxiliary_superiors and target.kind == structural:
+            target.kind = auxiliary
 
     @classmethod
     def fix_missing_sup(
@@ -62,7 +57,7 @@ class FlextLdifUtilitiesObjectClassFix:
     ) -> None:
         """Fix AUXILIARY ObjectClass missing SUP (superior) attribute."""
         target: FlextLdifModelsDomainSchema.SchemaObjectClass = schema_oc
-        if target.kind == cls.AUXILIARY and (not target.sup):
+        if target.kind == c.Ldif.SchemaKind.AUXILIARY.value and (not target.sup):
             target.sup = "top"
 
 

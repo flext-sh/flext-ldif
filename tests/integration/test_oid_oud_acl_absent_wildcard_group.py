@@ -13,7 +13,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import tests
+from tests import tm, u
 
 if TYPE_CHECKING:
     from typing import ClassVar
@@ -39,7 +39,7 @@ class TestsFlextLdifOidOudAclAbsentWildcardGroup:
         self, tmp_path: Path
     ) -> None:
         """The migration succeeds and no ACI names the wildcard group."""
-        written = tests.tm.ok(tests.u.Tests.migrate_oid_to_oud(tmp_path, self.INPUT))
+        written = tm.ok(u.Tests.migrate_oid_to_oud(tmp_path, self.INPUT))
 
-        tests.tm.that(written, has="dn: cn=app-server,dc=ctbc")
-        tests.tm.that(written.lower(), lacks="bindaplicacao")
+        tm.that(written, has="dn: cn=app-server,dc=ctbc")
+        tm.that(written.lower(), lacks="bindaplicacao")

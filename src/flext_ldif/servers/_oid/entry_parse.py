@@ -9,10 +9,9 @@ from __future__ import annotations
 from collections.abc import MutableMapping, MutableSequence
 from typing import override
 
-import flext_ldif
-from flext_ldif import p, t, u
-from flext_ldif.servers import _oid
+from flext_ldif import c, m, p, r, t, u
 from flext_ldif.servers._oid import (
+    FlextLdifConstantsServersOid,
     FlextLdifServersOidEntryBoolean,
     FlextLdifServersOidEntryMetadata,
     FlextLdifServersOidEntryNormalize,
@@ -97,7 +96,7 @@ class FlextLdifServersOidEntryParse(
 
         """
         if not orclaci_values:
-            return flext_ldif.r[t.Ldif.MutableMetadataMapping].ok(current_extensions)
+            return r[t.Ldif.MutableMetadataMapping].ok(current_extensions)
         acl_list = (
             list(orclaci_values)
             if u.matches_type(orclaci_values, (list, tuple))
@@ -114,7 +113,7 @@ class FlextLdifServersOidEntryParse(
             )
             if merged.failure:
                 return merged
-        return flext_ldif.r[t.Ldif.MutableMetadataMapping].ok(current_extensions)
+        return r[t.Ldif.MutableMetadataMapping].ok(current_extensions)
 
     def _hook_finalize_entry_parse(
         self,
@@ -128,20 +127,20 @@ class FlextLdifServersOidEntryParse(
 
         """
         if not entry.attributes:
-            return flext_ldif.r[p.Ldif.Entry].ok(entry)
+            return r[p.Ldif.Entry].ok(entry)
         normalized_attrs = entry.attributes.attributes
         base_metadata = entry.metadata
         metadata_values = (
             base_metadata.model_dump() if base_metadata is not None else {}
         )
-        new_metadata = flext_ldif.m.Ldif.ServerMetadata.model_validate({
+        new_metadata = m.Ldif.ServerMetadata.model_validate({
             **metadata_values,
-            "server_type": flext_ldif.c.Ldif.ServerTypes.OID,
+            "server_type": c.Ldif.ServerTypes.OID,
         })
         current_extensions: t.Ldif.MutableMetadataMapping = (
             dict(new_metadata.extensions) if new_metadata.extensions else {}
         )
-        mk = flext_ldif.c.Ldif
+        mk = c.Ldif
         current_extensions[mk.ORIGINAL_DN_COMPLETE] = original_dn
         orclaci_raw = normalized_attrs.get("orclaci")
         orclaci_values: MutableSequence[str] | str | None = None
@@ -149,7 +148,7 @@ class FlextLdifServersOidEntryParse(
             orclaci_values = list(orclaci_raw)
         processed = self._process_orclaci_values(orclaci_values, current_extensions)
         if processed.failure:
-            return flext_ldif.r[p.Ldif.Entry].from_failure(processed)
+            return r[p.Ldif.Entry].from_failure(processed)
         rfc_violations, attribute_conflicts = self._detect_rfc_violations(
             normalized_attrs,
         )
@@ -176,7 +175,7 @@ class FlextLdifServersOidEntryParse(
             update={"extensions": current_extensions},
         )
         entry = entry.model_copy(update={"metadata": new_metadata})
-        return flext_ldif.r[p.Ldif.Entry].ok(entry)
+        return r[p.Ldif.Entry].ok(entry)
 
     @override
     def _hook_post_parse_entry(self, entry: p.Ldif.Entry) -> p.Result[p.Ldif.Entry]:
@@ -188,8 +187,8 @@ class FlextLdifServersOidEntryParse(
         """
         try:
             return self._post_parse_oid_entry(entry)
-        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
-            return flext_ldif.r[p.Ldif.Entry].fail_op("OID post-parse entry hook", e)
+        except c.Ldif.EXC_LDIF_PARSE as e:
+            return r[p.Ldif.Entry].fail_op("OID post-parse entry hook", e)
 
     def _post_parse_oid_entry(self, entry: p.Ldif.Entry) -> p.Result[p.Ldif.Entry]:
         """Normalize OID entry attributes after RFC parsing.
@@ -199,7 +198,7 @@ class FlextLdifServersOidEntryParse(
 
         """
         if not entry.attributes or not entry.dn:
-            return flext_ldif.r[p.Ldif.Entry].ok(entry)
+            return r[p.Ldif.Entry].ok(entry)
         converted_attributes, converted_attrs, boolean_conversions = (
             self._convert_boolean_attributes_to_rfc(entry.attributes.attributes)
         )
@@ -212,7 +211,7 @@ class FlextLdifServersOidEntryParse(
                 name_renames[normalized_name] = attr_name
         self._normalize_schema_values(normalized_attributes)
         entry.attributes.attributes = normalized_attributes
-        mk = flext_ldif.c.Ldif
+        mk = c.Ldif
         if entry.metadata:
             if not entry.metadata.extensions:
                 entry.metadata.extensions = {}
@@ -254,7 +253,7 @@ class FlextLdifServersOidEntryParse(
             if name_renames:
                 rename_metadata: t.JsonDict = dict(name_renames)
                 entry.metadata.extensions["attribute_name_renames"] = rename_metadata
-        return flext_ldif.r[p.Ldif.Entry].ok(entry)
+        return r[p.Ldif.Entry].ok(entry)
 
     @staticmethod
     def _hook_transform_entry_raw(
@@ -272,17 +271,15 @@ class FlextLdifServersOidEntryParse(
         normalized_dn = cleaned_dn
         if (
             cleaned_dn.lower()
-            == (_oid.FlextLdifConstantsServersOid).SCHEMA_DN_SERVER.lower()
+            == (FlextLdifConstantsServersOid).SCHEMA_DN_SERVER.lower()
         ):
-            normalized_dn = flext_ldif.c.Ldif.RFC_SCHEMA_DN
+            normalized_dn = c.Ldif.RFC_SCHEMA_DN
             u.debug(
                 "OID→RFC transform: Normalizing schema DN",
                 original_dn=cleaned_dn,
                 normalized_dn=normalized_dn,
             )
-        return flext_ldif.r[
-            tuple[str, MutableMapping[str, MutableSequence[str | bytes]]]
-        ].ok((
+        return r[tuple[str, MutableMapping[str, MutableSequence[str | bytes]]]].ok((
             normalized_dn,
             attrs,
         ))
@@ -301,15 +298,15 @@ class FlextLdifServersOidEntryParse(
         """
         acl_result = acl_server.parse_server(acl_value)
         if acl_result.failure:
-            return flext_ldif.r[t.Ldif.MutableMetadataMapping].from_failure(acl_result)
-        acl_model = flext_ldif.m.Ldif.Acl.model_validate(acl_result.value)
+            return r[t.Ldif.MutableMetadataMapping].from_failure(acl_result)
+        acl_model = m.Ldif.Acl.model_validate(acl_result.value)
         extensions = (
             acl_model.metadata.extensions if acl_model.metadata is not None else {}
         )
-        for key in _oid.FlextLdifConstantsServersOid.ACL_ENTRY_EXTENSION_KEYS:
+        for key in FlextLdifConstantsServersOid.ACL_ENTRY_EXTENSION_KEYS:
             if key in extensions and not current_extensions.get(key):
                 current_extensions[key] = extensions[key]
-        return flext_ldif.r[t.Ldif.MutableMetadataMapping].ok(current_extensions)
+        return r[t.Ldif.MutableMetadataMapping].ok(current_extensions)
 
 
 __all__: list[str] = ["FlextLdifServersOidEntryParse"]

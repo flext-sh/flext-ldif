@@ -9,8 +9,7 @@ from __future__ import annotations
 from abc import ABC
 from collections.abc import MutableMapping, MutableSequence
 
-import flext_ldif
-from flext_ldif import p
+from flext_ldif import c, m, p, r, u
 from flext_ldif.servers._base import FlextLdifServersBaseSchema
 from flext_ldif.servers._rfc import FlextLdifServersRfcSchemaValues
 
@@ -36,20 +35,16 @@ class FlextLdifServersRfcSchemaParse(
 
         """
         if isinstance(oc_definition, p.Ldif.SchemaObjectClass):
-            matches_server_patterns: bool = flext_ldif.u.Ldif.matches_server_patterns(
+            matches_server_patterns: bool = u.Ldif.matches_server_patterns(
                 value=oc_definition,
                 settings=settings,
             )
             return matches_server_patterns
-        if settings.oid_pattern and flext_ldif.c.Ldif.compile_pattern(
-            settings.oid_pattern
-        ).search(
+        if settings.oid_pattern and c.Ldif.compile_pattern(settings.oid_pattern).search(
             oc_definition,
         ):
             return True
-        name_matches = flext_ldif.c.Ldif.compile_pattern(
-            name_regex, ignorecase=True
-        ).findall(
+        name_matches = c.Ldif.compile_pattern(name_regex, ignorecase=True).findall(
             oc_definition,
         )
         attr_names = {name.lower() for name in settings.attr_names}
@@ -80,11 +75,11 @@ class FlextLdifServersRfcSchemaParse(
                 ldif_content,
                 validate_dependencies=validate_dependencies,
             )
-        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
-            flext_ldif.u.fetch_logger(__name__).exception(
+        except c.Ldif.EXC_LDIF_PARSE as e:
+            u.fetch_logger(__name__).exception(
                 "Schema extraction failed",
             )
-            return flext_ldif.r[
+            return r[
                 MutableMapping[
                     str,
                     MutableSequence[p.Ldif.SchemaAttribute]
@@ -112,20 +107,18 @@ class FlextLdifServersRfcSchemaParse(
                 MutableSequence[p.Ldif.SchemaObjectClass]]]``.
 
         """
-        attributes_parsed = flext_ldif.u.Ldif.extract_attributes_from_lines(
+        attributes_parsed = u.Ldif.extract_attributes_from_lines(
             ldif_content,
             self.parse_attribute,
         )
         if validate_dependencies:
-            available_attrs = flext_ldif.u.Ldif.build_available_attributes_set(
-                attributes_parsed
-            )
+            available_attrs = u.Ldif.build_available_attributes_set(attributes_parsed)
             validation_result = self._hook_validate_attributes(
                 attributes_parsed,
                 available_attrs,
             )
             if not validation_result.success:
-                return flext_ldif.r[
+                return r[
                     MutableMapping[
                         str,
                         MutableSequence[p.Ldif.SchemaAttribute]
@@ -133,7 +126,7 @@ class FlextLdifServersRfcSchemaParse(
                     ]
                 ].fail_op("Attribute validation", validation_result.error)
 
-        objectclasses_parsed = flext_ldif.u.Ldif.extract_objectclasses_from_lines(
+        objectclasses_parsed = u.Ldif.extract_objectclasses_from_lines(
             ldif_content,
             self.parse_objectclass,
         )
@@ -142,10 +135,10 @@ class FlextLdifServersRfcSchemaParse(
             MutableSequence[p.Ldif.SchemaAttribute]
             | MutableSequence[p.Ldif.SchemaObjectClass],
         ] = {
-            str(flext_ldif.c.Ldif.DictKeys.ATTRIBUTES): attributes_parsed,
-            str(flext_ldif.c.Ldif.DictKeys.OBJECTCLASS): objectclasses_parsed,
+            str(c.Ldif.DictKeys.ATTRIBUTES): attributes_parsed,
+            str(c.Ldif.DictKeys.OBJECTCLASS): objectclasses_parsed,
         }
-        return flext_ldif.r[
+        return r[
             MutableMapping[
                 str,
                 MutableSequence[p.Ldif.SchemaAttribute]
@@ -168,19 +161,19 @@ class FlextLdifServersRfcSchemaParse(
 
         """
         server_type = self._get_server_type()
-        metadata_extensions[flext_ldif.c.Ldif.SCHEMA_SOURCE_SERVER] = server_type
-        metadata = flext_ldif.m.Ldif.ServerMetadata(
+        metadata_extensions[c.Ldif.SCHEMA_SOURCE_SERVER] = server_type
+        metadata = m.Ldif.ServerMetadata(
             server_type=server_type,
             # Why: mro-4p0t — coerce schema extension values to JsonMapping.
             extensions=(
-                flext_ldif.u.json_dict_adapter().validate_python(metadata_extensions)
+                u.json_dict_adapter().validate_python(metadata_extensions)
                 if metadata_extensions
                 else {}
             ),
             original_server_type=server_type,
             target_server_type=server_type,
         )
-        flext_ldif.u.Ldif.preserve_schema_formatting(metadata, oc_definition)
+        u.Ldif.preserve_schema_formatting(metadata, oc_definition)
         return metadata
 
     def _parse_objectclass_core(
@@ -195,13 +188,11 @@ class FlextLdifServersRfcSchemaParse(
         """
         try:
             return self._parse_rfc_objectclass_core(oc_definition)
-        except flext_ldif.c.EXC_BASIC_TYPE as e:
-            flext_ldif.u.fetch_logger(__name__).exception(
+        except c.EXC_BASIC_TYPE as e:
+            u.fetch_logger(__name__).exception(
                 "RFC objectClass parsing exception",
             )
-            return flext_ldif.r[p.Ldif.SchemaObjectClass].fail_op(
-                "RFC objectClass parsing", e
-            )
+            return r[p.Ldif.SchemaObjectClass].fail_op("RFC objectClass parsing", e)
 
     def _parse_rfc_objectclass_core(
         self,
@@ -213,14 +204,12 @@ class FlextLdifServersRfcSchemaParse(
             The resulting ``p.Result[p.Ldif.SchemaObjectClass]``.
 
         """
-        parsed = flext_ldif.u.Ldif.parse_objectclass(oc_definition)
+        parsed = u.Ldif.parse_objectclass(oc_definition)
         metadata_extensions = self._convert_extensions_for_server(
             self._coerce_dynamic_metadata(parsed.get("metadata_extensions")),
         )
-        metadata_extensions[flext_ldif.c.Ldif.ORIGINAL_FORMAT] = oc_definition.strip()
-        metadata_extensions[flext_ldif.c.Ldif.SCHEMA_ORIGINAL_STRING_COMPLETE] = (
-            oc_definition
-        )
+        metadata_extensions[c.Ldif.ORIGINAL_FORMAT] = oc_definition.strip()
+        metadata_extensions[c.Ldif.SCHEMA_ORIGINAL_STRING_COMPLETE] = oc_definition
         objectclass_oid = parsed.get("oid")
         match objectclass_oid:
             case None:
@@ -258,7 +247,7 @@ class FlextLdifServersRfcSchemaParse(
         may_list = self._to_string_list(parsed.get("may"))
         self._validate_oid_list(may_list, "MAY", metadata_extensions)
         metadata = self._build_objectclass_metadata(oc_definition, metadata_extensions)
-        objectclass = flext_ldif.m.Ldif.SchemaObjectClass.model_validate({
+        objectclass = m.Ldif.SchemaObjectClass.model_validate({
             "oid": self._to_required_value(parsed.get("oid")),
             "name": self._to_required_value(parsed.get("name")),
             "desc": self._to_optional_str(parsed.get("desc")),
@@ -268,7 +257,7 @@ class FlextLdifServersRfcSchemaParse(
             "may": self._to_string_list(parsed.get("may")),
             "metadata": metadata,
         })
-        return flext_ldif.r[p.Ldif.SchemaObjectClass].ok(objectclass)
+        return r[p.Ldif.SchemaObjectClass].ok(objectclass)
 
     @staticmethod
     def _validate_oid_list(

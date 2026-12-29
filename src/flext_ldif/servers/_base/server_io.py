@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import c, p
+from flext_ldif import c, m, p, r, u
 
 if TYPE_CHECKING:
     from collections.abc import MutableSequence
@@ -41,7 +40,7 @@ class FlextLdifServersBaseIo:
         """
         entry_server = getattr(self, "entry_server", None)
         if entry_server is None:
-            return flext_ldif.r[p.Ldif.ParseResponse].fail("Entry server not available")
+            return r[p.Ldif.ParseResponse].fail("Entry server not available")
         detected_server = getattr(self, "server_type", None)
         detected_server_type: c.Ldif.ServerTypes | None = None
         if isinstance(detected_server, c.Ldif.ServerTypes):
@@ -49,7 +48,7 @@ class FlextLdifServersBaseIo:
         elif isinstance(detected_server, str):
             try:
                 detected_server_type = c.Ldif.ServerTypes(
-                    flext_ldif.u.Ldif.normalize_server_type(detected_server),
+                    u.Ldif.normalize_server_type(detected_server),
                 )
             except ValueError:
                 detected_server_type = None
@@ -60,12 +59,12 @@ class FlextLdifServersBaseIo:
             for entry in parsed_entries:
                 if entry.metadata and detected_server_type is not None:
                     entry.metadata.original_server_type = detected_server_type
-            statistics = flext_ldif.m.Ldif.Statistics(
+            statistics = m.Ldif.Statistics(
                 total_entries=len(parsed_entries),
                 processed_entries=len(parsed_entries),
                 detected_server_type=detected_server_type,
             )
-            return flext_ldif.m.Ldif.ParseResponse.model_validate({
+            return m.Ldif.ParseResponse.model_validate({
                 "entries": parsed_entries,
                 "statistics": statistics,
                 "detected_server_type": detected_server_type,
@@ -89,7 +88,7 @@ class FlextLdifServersBaseIo:
         """
         entry_server = getattr(self, "entry_server", None)
         if not entry_server:
-            return flext_ldif.r[str].fail("Entry server not available")
+            return r[str].fail("Entry server not available")
         write_result: p.Result[str] = entry_server.write(entries, write_options).map(
             FlextLdifServersBaseIo._ensure_trailing_newline,
         )
@@ -109,12 +108,12 @@ class FlextLdifServersBaseIo:
         """
         parse_result = self.parse_ldif(ldif_text)
         if not parse_result.success:
-            return flext_ldif.r[p.Ldif.Entry].from_failure(parse_result)
-        entries = flext_ldif.u.Ldif.as_entries(parse_result.unwrap())
+            return r[p.Ldif.Entry].from_failure(parse_result)
+        entries = u.Ldif.as_entries(parse_result.unwrap())
         if not entries:
-            return flext_ldif.r[p.Ldif.Entry].fail("No entries parsed")
+            return r[p.Ldif.Entry].fail("No entries parsed")
         first_entry = entries[0]
-        return flext_ldif.r[p.Ldif.Entry].ok(first_entry)
+        return r[p.Ldif.Entry].ok(first_entry)
 
 
 __all__: list[str] = ["FlextLdifServersBaseIo"]

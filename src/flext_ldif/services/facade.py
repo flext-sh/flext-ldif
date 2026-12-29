@@ -10,8 +10,7 @@ from typing import TYPE_CHECKING
 
 from flext_core import FlextRegistry
 
-import flext_ldif
-from flext_ldif import c, m, p, services, t
+from flext_ldif import c, m, p, t, u
 from flext_ldif.servers import (
     FlextLdifServersAd,
     FlextLdifServersApache,
@@ -30,8 +29,11 @@ from flext_ldif.services import (
     FlextLdifCategorization,
     FlextLdifDetector,
     FlextLdifEntries,
+    FlextLdifFilters,
+    FlextLdifMigrationPipeline,
     FlextLdifParser,
     FlextLdifProcessing,
+    FlextLdifProcessingPipeline,
     FlextLdifStatistics,
     FlextLdifTransformer,
     FlextLdifValidation,
@@ -215,8 +217,8 @@ class FlextLdifFacade(
             The filtered entry.
 
         """
-        concrete = flext_ldif.u.Ldif.as_entry(entry)
-        return services.FlextLdifFilters.filter_entry_attributes(
+        concrete = u.Ldif.as_entry(entry)
+        return FlextLdifFilters.filter_entry_attributes(
             entry=concrete,
             forbidden_attrs=forbidden_attrs,
             forbidden_ocs=forbidden_ocs,
@@ -237,7 +239,7 @@ class FlextLdifFacade(
             The filtered entry.
 
         """
-        return services.FlextLdifFilters.filter_schema_attribute_values(
+        return FlextLdifFilters.filter_schema_attribute_values(
             entry=entry,
             allowed_oids=allowed_oids,
         )
@@ -275,7 +277,7 @@ class FlextLdifFacade(
                 target_server=target_server,
                 base_dn=base_dn,
             )
-        return services.FlextLdifProcessingPipeline.model_validate({
+        return FlextLdifProcessingPipeline.model_validate({
             **fields,
             "registry": self.registry,
             "runtime_settings": (
@@ -309,7 +311,7 @@ class FlextLdifFacade(
         """
         defaults = m.Ldif.MigrationPipelineOptions()
         process_config = settings.process_config if settings is not None else None
-        return services.FlextLdifMigrationPipeline(
+        return FlextLdifMigrationPipeline(
             input_dir=input_dir,
             output_dir=output_dir,
             registry=self.registry,

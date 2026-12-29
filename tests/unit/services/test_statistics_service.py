@@ -12,10 +12,9 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from tests import c, p
+from tests import c, m, p, tm, u
 
 
 class TestsFlextLdifStatisticsService:
@@ -29,7 +28,7 @@ class TestsFlextLdifStatisticsService:
             The resulting ``m.Ldif.Entry``.
 
         """
-        entry = tests.u.Tests.create_real_entry(
+        entry = u.Tests.create_real_entry(
             dn=dn,
             attributes={
                 "objectClass": [c.Tests.STATS_EXPECTED_OBJECTCLASS, "top"],
@@ -69,12 +68,10 @@ class TestsFlextLdifStatisticsService:
         """Test returns success result for entry list."""
         result = api.calculate_for_entries(self._entries(2))
 
-        stats: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(result)
-        tests.tm.that(stats, is_=tests.m.Ldif.EntriesStatistics)
+        stats: p.Ldif.EntriesStatistics = u.Tests.assert_success(result)
+        tm.that(stats, is_=m.Ldif.EntriesStatistics)
 
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        c.Aggregation.COUNT, [0, 1, 2, 5]
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize(c.Aggregation.COUNT, [0, 1, 2, 5])
     def test_total_entries_equals_input_count(
         self,
         api: p.Ldif.LdifClient,
@@ -83,8 +80,8 @@ class TestsFlextLdifStatisticsService:
         """Test total entries equals input count."""
         result = api.calculate_for_entries(self._entries(count))
 
-        stats: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(result)
-        tests.tm.that(stats.total_entries, eq=count)
+        stats: p.Ldif.EntriesStatistics = u.Tests.assert_success(result)
+        tm.that(stats.total_entries, eq=count)
 
     def test_object_class_distribution_counts_shared_objectclass(
         self,
@@ -93,12 +90,12 @@ class TestsFlextLdifStatisticsService:
         """Test object class distribution counts shared objectclass."""
         result = api.calculate_for_entries(self._entries(3))
 
-        stats: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(result)
-        tests.tm.that(
+        stats: p.Ldif.EntriesStatistics = u.Tests.assert_success(result)
+        tm.that(
             stats.object_class_distribution.get(c.Tests.STATS_EXPECTED_OBJECTCLASS, 0),
             eq=3,
         )
-        tests.tm.that(stats.object_class_distribution.get("top", 0), eq=3)
+        tm.that(stats.object_class_distribution.get("top", 0), eq=3)
 
     def test_server_type_distribution_partitions_by_server_type(
         self,
@@ -112,11 +109,11 @@ class TestsFlextLdifStatisticsService:
 
         result = api.calculate_for_entries(entries)
 
-        stats: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(result)
-        tests.tm.that(stats.server_type_distribution.get(c.Tests.RFC, 0), eq=1)
-        tests.tm.that(stats.server_type_distribution.get(c.Tests.OID, 0), eq=1)
+        stats: p.Ldif.EntriesStatistics = u.Tests.assert_success(result)
+        tm.that(stats.server_type_distribution.get(c.Tests.RFC, 0), eq=1)
+        tm.that(stats.server_type_distribution.get(c.Tests.OID, 0), eq=1)
 
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "server_type", [c.Tests.RFC, c.Tests.OID]
     )
     def test_single_server_type_produces_single_count(
@@ -132,8 +129,8 @@ class TestsFlextLdifStatisticsService:
 
         result = api.calculate_for_entries(entries)
 
-        stats: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(result)
-        tests.tm.that(stats.server_type_distribution.get(server_type, 0), eq=3)
+        stats: p.Ldif.EntriesStatistics = u.Tests.assert_success(result)
+        tm.that(stats.server_type_distribution.get(server_type, 0), eq=3)
 
     @staticmethod
     def test_empty_entries_yields_zero_totals_and_empty_distributions(
@@ -142,10 +139,10 @@ class TestsFlextLdifStatisticsService:
         """Test empty entries yields zero totals and empty distributions."""
         result = api.calculate_for_entries([])
 
-        stats: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(result)
-        tests.tm.that(stats.total_entries, eq=0)
-        tests.tm.that(len(stats.object_class_distribution), eq=0)
-        tests.tm.that(len(stats.server_type_distribution), eq=0)
+        stats: p.Ldif.EntriesStatistics = u.Tests.assert_success(result)
+        tm.that(stats.total_entries, eq=0)
+        tm.that(len(stats.object_class_distribution), eq=0)
+        tm.that(len(stats.server_type_distribution), eq=0)
 
     def test_parse_response_input_equals_entry_list_input(
         self,
@@ -156,30 +153,30 @@ class TestsFlextLdifStatisticsService:
             self._entry("cn=stats-parse,dc=example,dc=com", c.Tests.RFC),
             self._entry("cn=stats-parse2,dc=example,dc=com", c.Tests.OID),
         ]
-        parse_response = tests.m.Ldif.ParseResponse.model_validate({
+        parse_response = m.Ldif.ParseResponse.model_validate({
             "entries": entries,
-            "statistics": tests.m.Ldif.Statistics(),
+            "statistics": m.Ldif.Statistics(),
             "detected_server_type": c.Ldif.ServerTypes.RFC,
         })
 
-        from_list: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(
+        from_list: p.Ldif.EntriesStatistics = u.Tests.assert_success(
             api.calculate_for_entries(entries),
         )
-        from_response: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(
+        from_response: p.Ldif.EntriesStatistics = u.Tests.assert_success(
             api.calculate_for_entries(parse_response),
         )
 
-        tests.tm.that(from_response.model_dump(), eq=from_list.model_dump())
+        tm.that(from_response.model_dump(), eq=from_list.model_dump())
 
     def test_repeated_calls_are_idempotent(self, api: p.Ldif.LdifClient) -> None:
         """Test repeated calls are idempotent."""
         entries = self._entries(4)
 
-        first: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(
+        first: p.Ldif.EntriesStatistics = u.Tests.assert_success(
             api.calculate_for_entries(entries),
         )
-        second: p.Ldif.EntriesStatistics = tests.u.Tests.assert_success(
+        second: p.Ldif.EntriesStatistics = u.Tests.assert_success(
             api.calculate_for_entries(entries),
         )
 
-        tests.tm.that(first.model_dump(), eq=second.model_dump())
+        tm.that(first.model_dump(), eq=second.model_dump())

@@ -24,6 +24,7 @@ if TYPE_CHECKING:
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from flext_ldif import FlextLdifModels, FlextLdifTypes
     from flext_ldif._protocols import (
         FlextLdifProtocolsDomain,
         FlextLdifProtocolsDomainAcl,
@@ -32,8 +33,6 @@ if TYPE_CHECKING:
         FlextLdifProtocolsDomainSchema,
         FlextLdifProtocolsResults,
     )
-    from flext_ldif.models import FlextLdifModels
-    from flext_ldif.typings import FlextLdifTypes
 
 
 class FlextLdifProtocolsBase:

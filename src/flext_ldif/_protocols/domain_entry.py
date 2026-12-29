@@ -8,7 +8,7 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import MutableSequence, Sequence
+from collections.abc import Mapping, MutableSequence, Sequence
 from datetime import datetime
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
@@ -136,6 +136,10 @@ class FlextLdifProtocolsDomainEntry:
         @property
         def is_schema_entry(self) -> bool:
             """Schema-definition status of the entry."""
+            ...
+
+        def model_post_init(self, context: Mapping[str, t.Scalar] | None, /) -> None:
+            """Post-init hook to ensure metadata is always initialized."""
             ...
 
 

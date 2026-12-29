@@ -14,8 +14,7 @@ import struct
 from collections.abc import MutableMapping, MutableSequence
 from typing import Annotated
 
-import flext_ldif
-from flext_ldif import c, m, p, t
+from flext_ldif import c, m, p, r, t, u
 from flext_ldif.services import FlextLdifServer
 
 
@@ -191,9 +190,7 @@ class FlextLdifCategorizationRules(FlextLdifServer):
         priority_classes = frozenset(
             oc.lower() for oc in constants.HIERARCHY_PRIORITY_OBJECTCLASSES
         )
-        entry_ocs = {
-            oc.lower() for oc in flext_ldif.u.Ldif.resolve_objectclass_names(entry)
-        }
+        entry_ocs = {oc.lower() for oc in u.Ldif.resolve_objectclass_names(entry)}
         return bool(priority_classes & entry_ocs)
 
     @staticmethod
@@ -258,7 +255,7 @@ class FlextLdifCategorizationRules(FlextLdifServer):
                 "objectclasses": objectclass_markers or None,
                 "any_attrs": attribute_markers or None,
             })
-            if flext_ldif.u.Ldif.matches_criteria(entry, settings=criteria):
+            if u.Ldif.matches_criteria(entry, settings=criteria):
                 return (category, None)
         return (c.Ldif.Category.REJECTED, c.Ldif.REJECTION_REASON_NO_CATEGORY_MATCH)
 
@@ -314,13 +311,11 @@ class FlextLdifCategorizationRules(FlextLdifServer):
 
         """
         if isinstance(rules, m.Ldif.CategoryRules):
-            return flext_ldif.r[p.Ldif.CategoryRules].ok(rules)
+            return r[p.Ldif.CategoryRules].ok(rules)
         if rules is None:
-            return flext_ldif.r[p.Ldif.CategoryRules].ok(
-                self._normalize_initial_category_rules()
-            )
-        return flext_ldif.r[p.Ldif.CategoryRules].from_result(
-            flext_ldif.u.try_(
+            return r[p.Ldif.CategoryRules].ok(self._normalize_initial_category_rules())
+        return r[p.Ldif.CategoryRules].from_result(
+            u.try_(
                 lambda: m.Ldif.CategoryRules.model_validate(rules),
                 catch=(
                     ValueError,

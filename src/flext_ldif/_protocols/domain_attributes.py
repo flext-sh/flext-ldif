@@ -8,7 +8,13 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-from collections.abc import KeysView, MutableMapping, MutableSequence, ValuesView
+from collections.abc import (
+    ItemsView,
+    KeysView,
+    MutableMapping,
+    MutableSequence,
+    ValuesView,
+)
 from typing import TYPE_CHECKING, Protocol, Self, runtime_checkable
 
 from flext_cli import FlextCliProtocols
@@ -27,6 +33,28 @@ class FlextLdifProtocolsDomainAttributes:
         attributes: t.MutableStrSequenceMapping
         attribute_metadata: MutableMapping[str, t.MutableAttributeMapping]
         metadata: t.MutableJsonMapping | None
+
+        def get(
+            self, key: str, default: MutableSequence[str] | None = None
+        ) -> MutableSequence[str]:
+            """Get attribute values with optional default."""
+            ...
+
+        def has_attribute(self, key: str) -> bool:
+            """Check if attribute exists."""
+            ...
+
+        def items(self) -> ItemsView[str, MutableSequence[str]]:
+            """Get attribute name-values pairs."""
+            ...
+
+        def keys(self) -> KeysView[str]:
+            """Get attribute names."""
+            ...
+
+        def values(self) -> ValuesView[MutableSequence[str]]:
+            """Get attribute values lists."""
+            ...
 
         def __getitem__(self, key: str) -> MutableSequence[str]:
             """Get attribute values by name (case-sensitive LDAP)."""
@@ -48,34 +76,12 @@ class FlextLdifProtocolsDomainAttributes:
             """Add or update an attribute with values."""
             ...
 
-        def get(
-            self, key: str, default: MutableSequence[str] | None = None
-        ) -> MutableSequence[str]:
-            """Get attribute values with optional default."""
-            ...
-
-        def has_attribute(self, key: str) -> bool:
-            """Check if attribute exists."""
-            ...
-
-        def items(self) -> MutableSequence[tuple[str, MutableSequence[str]]]:
-            """Get attribute name-values pairs."""
-            ...
-
         def iter_attributes(self) -> MutableSequence[str]:
             """Get list of all attribute names."""
             ...
 
-        def keys(self) -> KeysView[str]:
-            """Get attribute names."""
-            ...
-
         def remove_attribute(self, key: str) -> Self:
             """Remove an attribute if it exists."""
-            ...
-
-        def values(self) -> ValuesView[MutableSequence[str]]:
-            """Get attribute values lists."""
             ...
 
     @runtime_checkable

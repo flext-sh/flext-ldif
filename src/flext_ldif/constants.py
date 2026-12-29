@@ -15,10 +15,6 @@ from flext_ldif._constants import (
     FlextLdifConstantsBase,
     FlextLdifConstantsBaseParts,
     FlextLdifConstantsEnums,
-    FlextLdifConstantsServersBase,
-    FlextLdifConstantsServersOid,
-    FlextLdifConstantsServersOud,
-    FlextLdifConstantsServersRfc,
     FlextLdifConstantsStrEnums,
 )
 
@@ -32,10 +28,6 @@ class FlextLdifConstants(FlextCliConstants):
         FlextLdifConstantsAclConvert,
         FlextLdifConstantsBase,
         FlextLdifConstantsBaseParts,
-        FlextLdifConstantsServersBase,
-        FlextLdifConstantsServersOid,
-        FlextLdifConstantsServersOud,
-        FlextLdifConstantsServersRfc,
         FlextLdifConstantsStrEnums,
     ):
         """LDIF domain constants namespace."""

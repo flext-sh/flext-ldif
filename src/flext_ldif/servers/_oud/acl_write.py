@@ -9,10 +9,11 @@ from __future__ import annotations
 from collections.abc import Mapping, MutableSequence
 from typing import override
 
-import flext_ldif
-from flext_ldif import p, t
-from flext_ldif.servers import _oud
-from flext_ldif.servers._oud import FlextLdifServersOudAclSubject
+from flext_ldif import c, m, p, r, t, u
+from flext_ldif.servers._oud import (
+    FlextLdifConstantsServersOud,
+    FlextLdifServersOudAclSubject,
+)
 
 
 class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
@@ -27,19 +28,17 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
         """
         perms = acl_data.permissions or self._permissions_from_extensions(acl_data)
         if not perms:
-            return flext_ldif.r[str].fail("ACL model has no permissions t.JsonValue")
+            return r[str].fail("ACL model has no permissions t.JsonValue")
         filtered_ops = self._supported_oud_permissions(perms, acl_data)
         if not filtered_ops:
-            return flext_ldif.r[str].fail(
+            return r[str].fail(
                 f"ACL model has no OUD-supported permissions "
                 f"(all were unsupported vendor-specific permissions like "
-                f"{_oud.FlextLdifConstantsServersOud.PERMISSION_SELF_WRITE}, "
+                f"{FlextLdifConstantsServersOud.PERMISSION_SELF_WRITE}, "
                 f"stored in metadata)",
             )
         ops_str = ",".join(filtered_ops)
-        return flext_ldif.r[str].ok(
-            f"{(_oud.FlextLdifConstantsServersOud).ACL_ALLOW_PREFIX}{ops_str})"
-        )
+        return r[str].ok(f"{(FlextLdifConstantsServersOud).ACL_ALLOW_PREFIX}{ops_str})")
 
     def _permissions_from_extensions(
         self,
@@ -64,13 +63,11 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
         permissions_value: t.JsonPayload | None = target_perms_dict_raw
         if not isinstance(permissions_value, Mapping):
             return None
-        target_perms_dict = flext_ldif.u.json_mapping_adapter().validate_python(
-            permissions_value
-        )
+        target_perms_dict = u.json_mapping_adapter().validate_python(permissions_value)
         perms_data = self._permission_dict_from_extensions(target_perms_dict)
         if not perms_data:
             return None
-        return flext_ldif.m.Ldif.AclPermissions(
+        return m.Ldif.AclPermissions(
             read=bool(perms_data.get("read")),
             write=bool(perms_data.get("write")),
             add=bool(perms_data.get("add")),
@@ -103,7 +100,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
                 str_list: t.JsonValueList = [
                     item for item in val if isinstance(item, str)
                 ]
-                perms_data[key] = flext_ldif.u.normalize_to_json_value(str_list)
+                perms_data[key] = u.normalize_to_json_value(str_list)
         return perms_data
 
     @staticmethod
@@ -117,7 +114,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
             The resulting ``MutableSequence[str]``.
 
         """
-        sc = _oud.FlextLdifConstantsServersOud
+        sc = FlextLdifConstantsServersOud
         ops: MutableSequence[str] = [
             field_name
             for field_name in (
@@ -134,7 +131,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
         ]
         permission_normalization = {"self_write": "selfwrite"}
         normalized_ops = [permission_normalization.get(op, op) for op in ops]
-        filtered_ops = flext_ldif.u.Ldif.filter_supported_permissions(
+        filtered_ops = u.Ldif.filter_supported_permissions(
             normalized_ops,
             sc.SUPPORTED_PERMISSIONS,
         )
@@ -160,7 +157,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
 
         """
         target = acl_data.target or self._target_from_extensions(acl_data)
-        clause: str = flext_ldif.u.Ldif.build_aci_target_clause(
+        clause: str = u.Ldif.build_aci_target_clause(
             target_attributes=target.attributes if target else None,
             target_dn=target.target_dn if target else None,
             separator=" || ",
@@ -190,7 +187,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
             if isinstance(json_value, Mapping):
                 continue
             if self._scalar_or_list_value(json_value):
-                target_data[raw_key] = flext_ldif.u.normalize_to_json_value(json_value)
+                target_data[raw_key] = u.normalize_to_json_value(json_value)
         if not target_data:
             return None
         attrs_raw = target_data.get("attributes")
@@ -201,7 +198,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
             else []
         )
         dn: str = dn_raw if isinstance(dn_raw, str) else "*"
-        return flext_ldif.m.Ldif.AclTarget.model_validate({
+        return m.Ldif.AclTarget.model_validate({
             "target_dn": dn,
             "attributes": attrs,
         })
@@ -217,7 +214,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
         if not acl_data.raw_acl:
             return False
         raw_acl_str: str = acl_data.raw_acl
-        acl_aci_prefix: str = _oud.FlextLdifConstantsServersOud.ACL_ACI_PREFIX
+        acl_aci_prefix: str = FlextLdifConstantsServersOud.ACL_ACI_PREFIX
         return raw_acl_str.startswith(acl_aci_prefix)
 
     @override
@@ -230,11 +227,11 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
         """
         try:
             return self._write_oud_aci(acl_data)
-        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
-            flext_ldif.u.fetch_logger(__name__).exception(
+        except c.Ldif.EXC_LDIF_PARSE as e:
+            u.fetch_logger(__name__).exception(
                 "Failed to write ACL to OUD ACI format",
             )
-            return flext_ldif.r[str].fail(
+            return r[str].fail(
                 f"Failed to write ACL to OUD ACI format: {e}",
                 exception=e,
             )
@@ -246,23 +243,23 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
             The resulting ``p.Result[str]``.
 
         """
-        sc = _oud.FlextLdifConstantsServersOud
+        sc = FlextLdifConstantsServersOud
         extensions: t.Ldif.MutableMetadataMapping | None = (
             acl_data.metadata.extensions
             if acl_data.metadata and acl_data.metadata.extensions
             else None
         )
-        aci_output_lines = flext_ldif.u.Ldif.format_conversion_comments(
+        aci_output_lines = u.Ldif.format_conversion_comments(
             extensions,
             "converted_from_server",
             "conversion_comments",
         )
         if self._should_use_raw_acl(acl_data):
             aci_output_lines.append(acl_data.raw_acl)
-            return flext_ldif.r[str].ok("\n".join(aci_output_lines))
+            return r[str].ok("\n".join(aci_output_lines))
         aci_parts = [self._build_aci_target(acl_data)]
         aci_parts.extend(
-            flext_ldif.u.Ldif.extract_target_extensions(
+            u.Ldif.extract_target_extensions(
                 extensions,
                 sc.ACL_TARGET_EXTENSIONS_CONFIG,
             ),
@@ -271,11 +268,11 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
         aci_parts.append(f'({sc.ACL_DEFAULT_VERSION}; acl "{acl_name}";')
         perms_result = self._build_aci_permissions(acl_data)
         if perms_result.failure:
-            return flext_ldif.r[str].from_failure(perms_result)
+            return r[str].from_failure(perms_result)
         subject_str = self._build_aci_subject(acl_data)
         if not subject_str:
-            return flext_ldif.r[str].fail("ACL subject DN was filtered out")
-        bind_rules = flext_ldif.u.Ldif.extract_bind_rules_from_extensions(
+            return r[str].fail("ACL subject DN was filtered out")
+        bind_rules = u.Ldif.extract_bind_rules_from_extensions(
             extensions,
             sc.ACL_BIND_RULES_CONFIG,
             tuple_length=sc.ACL_BIND_RULE_TUPLE_LENGTH,
@@ -286,7 +283,7 @@ class FlextLdifServersOudAclWrite(FlextLdifServersOudAclSubject):
         aci_parts.extend([perms_result.value, subject_str])
         aci_string = f"{sc.ACL_ACI_PREFIX} {' '.join(aci_parts)}"
         aci_output_lines.append(aci_string)
-        return flext_ldif.r[str].ok("\n".join(aci_output_lines))
+        return r[str].ok("\n".join(aci_output_lines))
 
 
 __all__: list[str] = ["FlextLdifServersOudAclWrite"]
