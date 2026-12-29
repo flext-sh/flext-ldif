@@ -34,6 +34,19 @@ class TestsFlextLdifDomainAttributes:
         )
 
     @staticmethod
+    def test_attribute_items_view_tracks_mutation() -> None:
+        """The public items view stays live while an explicit list is a snapshot."""
+        attrs = m.Ldif.Attributes(attributes={"dc": ["example"]})
+        port: p.Ldif.Attributes = attrs
+        items = port.items()
+        snapshot = list(items)
+
+        attrs["cn"] = ["Alpha"]
+
+        tm.that(dict(items), eq={"dc": ["example"], "cn": ["Alpha"]})
+        tm.that(snapshot, eq=[("dc", ["example"])])
+
+    @staticmethod
     def test_mutation_and_ldif_metadata_remain_in_the_domain() -> None:
         """LDIF mutation, metadata and protocol conformance are preserved."""
         attrs = m.Ldif.Attributes(
