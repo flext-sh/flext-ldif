@@ -305,10 +305,12 @@ class FlextLdifConstantsServersOud(FlextLdifConstantsServersRfc):
         "rejected",
     )
 
+    _SETTINGS_RDN: ClassVar[str] = "cn=settings"
+
     DN_DETECTION_PATTERNS: ClassVar[tuple[Sequence[str], ...]] = (
-        ("cn=settings", "cn=schema"),
-        ("cn=settings", "cn=directory"),
-        ("cn=settings", "cn=ds"),
+        (_SETTINGS_RDN, "cn=schema"),
+        (_SETTINGS_RDN, "cn=directory"),
+        (_SETTINGS_RDN, "cn=ds"),
     )
 
     KEYWORD_PATTERNS: ClassVar[Sequence[str]] = ("pwd", "password")
@@ -343,7 +345,7 @@ class FlextLdifConstantsServersOud(FlextLdifConstantsServersRfc):
     ])
 
     DETECTION_DN_MARKERS: ClassVar[frozenset[str]] = frozenset([
-        "cn=settings",
+        _SETTINGS_RDN,
         "cn=tasks",
         "cn=monitor",
     ])
