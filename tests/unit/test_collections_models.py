@@ -151,11 +151,11 @@ class TestsFlextLdifModelsCollections:
         """Test oid acl rule models carry typed subjects."""
         subject = m.Ldif.OidAclSubject(
             subject_type="group",
-            value="cn=admins,dc=ctbc",
+            value="cn=admins,dc=example",
             permissions=("add", "delete", "browse"),
         )
         rule = m.Ldif.OidAclRule(
-            dn="dc=ctbc",
+            dn="dc=example",
             acl_type="orclaci",
             target_type="entry",
             subjects=(subject,),
@@ -174,7 +174,7 @@ class TestsFlextLdifModelsCollections:
     def test_aci_statement_models_carry_typed_rights() -> None:
         """Test aci statement models carry typed rights."""
         statement = m.Ldif.AciStatement(
-            dn="dc=ctbc",
+            dn="dc=example",
             effect="allow",
             rights=("read", "search", "add", "delete"),
             attrs=m.Ldif.AclAttrSet(names=frozenset({"*"})),
@@ -182,13 +182,13 @@ class TestsFlextLdifModelsCollections:
             bind=m.Ldif.AclBindRule(
                 include=m.Ldif.AclBindLeaf(
                     kind="groupdn",
-                    value="ldap:///cn=admins,dc=ctbc",
-                    key="cn=admins,dc=ctbc",
+                    value="ldap:///cn=admins,dc=example",
+                    key="cn=admins,dc=example",
                 ),
             ),
             rule="test",
             name="admins Entry by admins",
-            origin_dn="dc=ctbc",
+            origin_dn="dc=example",
             origin_index=1,
             origin_level="orclaci",
         )

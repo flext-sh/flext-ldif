@@ -26,15 +26,15 @@ class TestsFlextLdifOidOudAclRegexTree:
     """The Oracle ``.*<dn>`` subject converts to the DN and its subtree."""
 
     INPUT: ClassVar[str] = (
-        "dn: cn=reports-tree,dc=ctbc\n"
+        "dn: cn=reports-tree,dc=example\n"
         "objectClass: top\n"
         "objectClass: container\n"
         "cn: reports-tree\n"
-        'orclaci: access to entry by dn=".*cn=Reports,cn=Products,dc=ctbc" '
+        'orclaci: access to entry by dn=".*cn=Reports,cn=Products,dc=example" '
         "(browse,add,delete) by * (none)\n"
     )
     SUBTREE_USERDN: ClassVar[str] = (
-        'userdn="ldap:///cn=Reports,cn=Products,dc=ctbc??sub?(objectclass=*)"'
+        'userdn="ldap:///cn=Reports,cn=Products,dc=example??sub?(objectclass=*)"'
     )
 
     def test_regex_tree_subject_is_granted_as_its_subtree(self, tmp_path: Path) -> None:
@@ -44,5 +44,5 @@ class TestsFlextLdifOidOudAclRegexTree:
         tm.that(written, has=self.SUBTREE_USERDN)
         tm.that(
             written,
-            lacks='userdn!="ldap:///cn=Reports,cn=Products,dc=ctbc"',
+            lacks='userdn!="ldap:///cn=Reports,cn=Products,dc=example"',
         )

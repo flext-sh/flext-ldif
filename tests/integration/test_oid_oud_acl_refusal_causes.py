@@ -36,7 +36,7 @@ class TestsFlextLdifOidOudAclRefusalCauses:
                 lambda acl: acl.convert_directory_acls(
                     directory,
                     target_server_type=c.Tests.OUD,
-                    suffix="dc=ctbc",
+                    suffix="dc=example",
                 ),
             ),
         )
@@ -64,20 +64,20 @@ class TestsFlextLdifOidOudAclRefusalCauses:
         server: p.Ldif.ServerRegistry,
     ) -> None:
         """The value naming an absent group has events at its own position."""
-        dn = "cn=mix,dc=ctbc"
+        dn = "cn=mix,dc=example"
         entry = u.Tests.create_real_entry(
             dn=dn,
             attributes={
                 "objectClass": ["top"],
                 "orclaci": [
-                    'access to entry by group="cn=admins,dc=ctbc" (browse,add)',
-                    'access to entry by group="cn=absent,dc=ctbc" (browse)',
+                    'access to entry by group="cn=admins,dc=example" (browse,add)',
+                    'access to entry by group="cn=absent,dc=example" (browse)',
                 ],
             },
         )
         conversion = self._convert(
             server,
-            [entry, u.Tests.oid_security_group_entry("cn=admins,dc=ctbc")],
+            [entry, u.Tests.oid_security_group_entry("cn=admins,dc=example")],
         )
 
         tm.that(self._unaccounted(conversion, dn, "orclaci", 2), eq=[])
@@ -94,21 +94,21 @@ class TestsFlextLdifOidOudAclRefusalCauses:
         server: p.Ldif.ServerRegistry,
     ) -> None:
         """An ``orclentrylevelaci`` value merged by R6b has an R6b event."""
-        dn = "cn=oraclecontext,dc=ctbc"
+        dn = "cn=oraclecontext,dc=example"
         entry = u.Tests.create_real_entry(
             dn=dn,
             attributes={
                 "objectClass": ["top"],
                 "orclentrylevelaci": [
-                    'access to entry by group="cn=admins,dc=ctbc" (browse)',
-                    'access to attr=(*) by group="cn=admins,dc=ctbc" (read)',
-                    'access to entry by group="cn=admins,dc=ctbc" (add)',
+                    'access to entry by group="cn=admins,dc=example" (browse)',
+                    'access to attr=(*) by group="cn=admins,dc=example" (read)',
+                    'access to entry by group="cn=admins,dc=example" (add)',
                 ],
             },
         )
         conversion = self._convert(
             server,
-            [entry, u.Tests.oid_security_group_entry("cn=admins,dc=ctbc")],
+            [entry, u.Tests.oid_security_group_entry("cn=admins,dc=example")],
         )
 
         tm.that(self._unaccounted(conversion, dn, "orclentrylevelaci", 3), eq=[])

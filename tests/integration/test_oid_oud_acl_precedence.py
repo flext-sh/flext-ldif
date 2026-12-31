@@ -27,12 +27,12 @@ class TestsFlextLdifOidOudAclPrecedence:
     """Specific subjects decide before ``*``; a denial beats a grant."""
 
     BASE: ClassVar[str] = (
-        "dn: dc=ctbc\nobjectClass: top\nobjectClass: domain\ndc: ctbc\n\n"
-        "dn: cn=membro,dc=ctbc\nobjectClass: top\nobjectClass: person\n"
+        "dn: dc=example\nobjectClass: top\nobjectClass: domain\ndc: example\n\n"
+        "dn: cn=membro,dc=example\nobjectClass: top\nobjectClass: person\n"
         "cn: membro\nsn: membro\n\n"
-        "dn: cn=g,dc=ctbc\nobjectClass: top\nobjectClass: groupOfUniqueNames\n"
-        "objectClass: orclPrivilegeGroup\ncn: g\nuniqueMember: cn=membro,dc=ctbc\n\n"
-        "dn: cn=t,dc=ctbc\nobjectClass: top\nobjectClass: orclContainer\ncn: t\n"
+        "dn: cn=g,dc=example\nobjectClass: top\nobjectClass: groupOfUniqueNames\n"
+        "objectClass: orclPrivilegeGroup\ncn: g\nuniqueMember: cn=membro,dc=example\n\n"
+        "dn: cn=t,dc=example\nobjectClass: top\nobjectClass: orclContainer\ncn: t\n"
     )
 
     @classmethod
@@ -46,40 +46,40 @@ class TestsFlextLdifOidOudAclPrecedence:
         result = u.Tests.migrate_oid_to_oud(tmp_path, f"{cls.BASE}orclaci: {acl}\n")
         if result.failure:
             return False, result.error or "", []
-        return True, "", u.Tests.acis_by_dn(result.value).get("cn=t,dc=ctbc", [])
+        return True, "", u.Tests.acis_by_dn(result.value).get("cn=t,dc=example", [])
 
     def test_specific_denial_beats_a_group_grant(self, tmp_path: Path) -> None:
         """C1: the member's denial is not lifted by the group's grant."""
         ok, _, acis = self._migrate(
             tmp_path,
-            'access to entry by dn="cn=membro,dc=ctbc" (nobrowse) '
-            'by group="cn=g,dc=ctbc" (browse) by * (none)',
+            'access to entry by dn="cn=membro,dc=example" (nobrowse) '
+            'by group="cn=g,dc=example" (browse) by * (none)',
         )
         tm.that(ok, eq=True)
         tm.that(
             acis,
             has='(targetattr="*")(version 3.0; acl "orclaci 1.1 R5"; deny '
-            '(read,compare) userdn="ldap:///cn=membro,dc=ctbc";)',
+            '(read,compare) userdn="ldap:///cn=membro,dc=example";)',
         )
 
     def test_specific_denial_beats_a_star_grant(self, tmp_path: Path) -> None:
         """W2: the group's denial stays beside the grant to everyone."""
         ok, _, acis = self._migrate(
             tmp_path,
-            'access to entry by group="cn=g,dc=ctbc" (nobrowse) by * (browse)',
+            'access to entry by group="cn=g,dc=example" (nobrowse) by * (browse)',
         )
         tm.that(ok, eq=True)
         tm.that(
             acis,
             has='(targetattr="*")(version 3.0; acl "orclaci 1.1 R5"; deny '
-            '(read,compare) groupdn="ldap:///cn=g,dc=ctbc";)',
+            '(read,compare) groupdn="ldap:///cn=g,dc=example";)',
         )
 
     def test_star_grant_leaves_out_undecided_subjects(self, tmp_path: Path) -> None:
         """X1: ``*`` grants add to everyone but the subject that leaves it open."""
         ok, _, acis = self._migrate(
             tmp_path,
-            'access to entry by dn="cn=membro,dc=ctbc" (browse) by * (browse,add)',
+            'access to entry by dn="cn=membro,dc=example" (browse) by * (browse,add)',
         )
         tm.that(ok, eq=True)
         tm.that(
@@ -88,7 +88,7 @@ class TestsFlextLdifOidOudAclPrecedence:
                 (
                     '(targetattr="*")(targetscope="subordinate")(version 3.0; acl '
                     '"orclaci 1.2 R4a"; allow (add) (userdn="ldap:///all" and not '
-                    'userdn="ldap:///cn=membro,dc=ctbc");)'
+                    'userdn="ldap:///cn=membro,dc=example");)'
                 )
             ],
         )

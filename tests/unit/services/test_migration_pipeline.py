@@ -342,23 +342,23 @@ class TestsFlextLdifMigrationPipelineExecution:
         Observable contract: the migrated entry's public ``aci`` attribute retains
         only the in-scope ACL clause and is rewritten to OUD syntax.
         """
-        entry = u.Tests.orclaci_base_dn_entry(dn="cn=users,dc=ctbc")
+        entry = u.Tests.orclaci_base_dn_entry(dn="cn=users,dc=example")
         pipeline = FlextLdifMigrationPipeline(
             registry=server.registry,
             source_server_type=c.Ldif.ServerTypes.OID,
             target_server_type=c.Ldif.ServerTypes.OUD,
-            base_dn="dc=ctbc",
+            base_dn="dc=example",
         )
 
         migrated = tm.ok(
             pipeline.migrate_entries([
                 entry,
-                u.Tests.oid_security_group_entry("cn=a,dc=ctbc"),
+                u.Tests.oid_security_group_entry("cn=a,dc=example"),
             ]),
         )
         acis = tm.not_none(migrated[0].attributes).attributes["aci"]
         tm.that(acis, length=1)
-        tm.that(acis[0], has='groupdn="ldap:///cn=a,dc=ctbc"')
+        tm.that(acis[0], has='groupdn="ldap:///cn=a,dc=example"')
         tm.that(acis[0], lacks="cn=x,dc=other")
 
     # ── migrate_file() fallible outcomes and result state ────────────────

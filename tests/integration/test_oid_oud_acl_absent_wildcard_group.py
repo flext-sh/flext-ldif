@@ -27,12 +27,12 @@ class TestsFlextLdifOidOudAclAbsentWildcardGroup:
     """A wildcard group DN absent from the source matches no session."""
 
     INPUT: ClassVar[str] = (
-        "dn: cn=app-server,dc=ctbc\n"
+        "dn: cn=app-server,dc=example\n"
         "objectClass: top\n"
         "objectClass: container\n"
         "cn: app-server\n"
         'orclaci: access to entry by group="cn=bindaplicacao,ou=*,cn=app-server,'
-        'dc=ctbc" (browse,noadd,nodelete) by * (none)\n'
+        'dc=example" (browse,noadd,nodelete) by * (none)\n'
     )
 
     def test_absent_wildcard_group_converts_without_its_groupdn(
@@ -41,5 +41,5 @@ class TestsFlextLdifOidOudAclAbsentWildcardGroup:
         """The migration succeeds and no ACI names the wildcard group."""
         written = tm.ok(u.Tests.migrate_oid_to_oud(tmp_path, self.INPUT))
 
-        tm.that(written, has="dn: cn=app-server,dc=ctbc")
+        tm.that(written, has="dn: cn=app-server,dc=example")
         tm.that(written.lower(), lacks="bindaplicacao")

@@ -322,7 +322,7 @@ class TestsSchemaAclAssertionsMixin:
                 settings=m.Ldif.TransformConfig.servers(
                     source_server=c.Tests.OID,
                     target_server=c.Tests.OUD,
-                    base_dn="dc=ctbc",
+                    base_dn="dc=example",
                 ),
                 options=m.Ldif.MigrateOptions(output_filename="acls.ldif"),
             )

@@ -90,15 +90,15 @@ class TestsFlextLdifTransformersService:
     ) -> None:
         """OID ACL conversion agrees for string and enum selectors."""
         entry = u.Tests.create_real_entry(
-            dn="cn=users,dc=ctbc",
+            dn="cn=users,dc=example",
             attributes={
                 "objectClass": ["top"],
                 "orclaci": [
-                    'access to entry by group="cn=admins,dc=ctbc" (browse,add)',
+                    'access to entry by group="cn=admins,dc=example" (browse,add)',
                 ],
             },
         )
-        directory = [entry, u.Tests.oid_security_group_entry("cn=admins,dc=ctbc")]
+        directory = [entry, u.Tests.oid_security_group_entry("cn=admins,dc=example")]
         conversion = tm.ok(
             FlextLdifServer(registry=server.registry)
             .acl(str(source_server))
@@ -106,7 +106,7 @@ class TestsFlextLdifTransformersService:
                 lambda acl: acl.convert_directory_acls(
                     directory,
                     target_server_type=str(target_server),
-                    suffix="dc=ctbc",
+                    suffix="dc=example",
                 ),
             ),
         )

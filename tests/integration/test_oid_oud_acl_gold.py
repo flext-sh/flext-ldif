@@ -44,7 +44,7 @@ class TestsFlextLdifOidOudAclGold:
             FlextInfraTestRunner.nodes.param(
                 "acl_synth_input.ldif",
                 "acl_synth_gold.ldif",
-                "dc=ctbc",
+                "dc=example",
                 id="synth",
             ),
             FlextInfraTestRunner.nodes.param(

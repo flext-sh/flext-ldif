@@ -62,7 +62,7 @@ class TestsFlextLdifEntryBuilders(FlextTestsUtilitiesFixturesDSL):
         return entry
 
     @classmethod
-    def orclaci_base_dn_entry(cls, dn: str = "cn=users,dc=ctbc") -> p.Ldif.Entry:
+    def orclaci_base_dn_entry(cls, dn: str = "cn=users,dc=example") -> p.Ldif.Entry:
         """Build a real LDIF entry with an out-of-scope ``orclaci`` OID line.
 
         The OID line doubles as a base-DN filter test payload.
@@ -78,7 +78,7 @@ class TestsFlextLdifEntryBuilders(FlextTestsUtilitiesFixturesDSL):
                 "orclaci": [
                     (
                         'access to entry by group="cn=x,dc=other" (browse) '
-                        'by group="cn=a,dc=ctbc" (browse)'
+                        'by group="cn=a,dc=example" (browse)'
                     ),
                 ],
             },

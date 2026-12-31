@@ -30,19 +30,19 @@ class TestsFlextLdifOidOudAclFilteredOverride:
     """The override applies where the farther filter matches."""
 
     INPUT: ClassVar[str] = (
-        "dn: dc=ctbc\nobjectClass: top\nobjectClass: domain\ndc: ctbc\n\n"
-        "dn: cn=g,dc=ctbc\nobjectClass: top\nobjectClass: groupOfUniqueNames\n"
-        "objectClass: orclPrivilegeGroup\ncn: g\nuniqueMember: cn=x,dc=ctbc\n\n"
-        "dn: cn=z,dc=ctbc\nobjectClass: top\nobjectClass: orclContainer\ncn: z\n"
+        "dn: dc=example\nobjectClass: top\nobjectClass: domain\ndc: example\n\n"
+        "dn: cn=g,dc=example\nobjectClass: top\nobjectClass: groupOfUniqueNames\n"
+        "objectClass: orclPrivilegeGroup\ncn: g\nuniqueMember: cn=x,dc=example\n\n"
+        "dn: cn=z,dc=example\nobjectClass: top\nobjectClass: orclContainer\ncn: z\n"
         "orclaci: access to entry filter=(objectclass=organizationalUnit) "
-        'by group="cn=g,dc=ctbc" (browse,add,delete)\n\n'
-        "dn: cn=p,cn=z,dc=ctbc\nobjectClass: top\nobjectClass: orclContainer\n"
+        'by group="cn=g,dc=example" (browse,add,delete)\n\n'
+        "dn: cn=p,cn=z,dc=example\nobjectClass: top\nobjectClass: orclContainer\n"
         "cn: p\norclaci: access to entry by * (none)\n\n"
-        "dn: cn=b,cn=p,cn=z,dc=ctbc\nobjectClass: top\nobjectClass: orclContainer\n"
+        "dn: cn=b,cn=p,cn=z,dc=example\nobjectClass: top\nobjectClass: orclContainer\n"
         "cn: b\n"
     )
     MATCHING_PARENT: ClassVar[str] = (
-        "\ndn: ou=a,cn=p,cn=z,dc=ctbc\nobjectClass: top\n"
+        "\ndn: ou=a,cn=p,cn=z,dc=example\nobjectClass: top\n"
         "objectClass: organizationalUnit\nou: a\n"
     )
 
@@ -73,7 +73,7 @@ class TestsFlextLdifOidOudAclFilteredOverride:
             has=(
                 '(targetattr="*")(targetfilter="(objectclass=organizationalUnit)")'
                 '(version 3.0; acl "orclaci 1.1 R5"; deny (read,compare,delete) '
-                '(userdn="ldap:///anyone" and not groupdn="ldap:///cn=g,dc=ctbc");)'
+                '(userdn="ldap:///anyone" and not groupdn="ldap:///cn=g,dc=example");)'
             ),
         )
         tm.that(
@@ -88,4 +88,4 @@ class TestsFlextLdifOidOudAclFilteredOverride:
         """A parent the filter matches inside the add denial has no OUD form."""
         result = self._migrate(tmp_path, self.INPUT + self.MATCHING_PARENT)
         tm.that(result.failure, eq=True)
-        tm.that(result.error or "", has="override the denial at cn=p,cn=z,dc=ctbc")
+        tm.that(result.error or "", has="override the denial at cn=p,cn=z,dc=example")
