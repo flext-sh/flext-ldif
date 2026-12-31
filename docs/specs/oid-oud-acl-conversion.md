@@ -55,7 +55,7 @@ Implemented in `acl_assemble.py`, following the OID evaluation model (OID-30 §3
   specific subject matches does `*` decide. Among the clauses that decide, a denial
   beats a grant in any order and across the level's ACIs; a right they leave
   undecided falls to the next level. Measured on OID 12.2.1.4
-  (`lab/oid/measurements/2026-11-15-acl-precedence.md` in algar-oud-mig); the grant-wins
+  (`lab/oid/measurements/2026-11-15-acl-precedence.md` in the consumer repository); the grant-wins
   reading of OID-30 §30.1.6.2 does not match the server. A plain group (no
   `orclPrivilegeGroup`/`orclACPgroup`) matches no session (measured), and `(none)`
   denies every right (measured against the seeded root grant of browse).
