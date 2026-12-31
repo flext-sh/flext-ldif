@@ -10,8 +10,7 @@ from abc import ABC
 from collections.abc import MutableSequence
 from typing import override
 
-import flext_ldif
-from flext_ldif import p, t
+from flext_ldif import c, m, p, r, t, u
 from flext_ldif.servers._base import FlextLdifServersBaseSchema
 
 
@@ -34,14 +33,12 @@ class FlextLdifServersRfcSchemaWrite(
             Definition parts joined with spaces to form the definition.
 
         """
-        parts: MutableSequence[str] = (
-            flext_ldif.u.Ldif.build_attribute_parts_with_metadata(
-                attr_data,
-                restore_original=flext_ldif.u.Ldif.should_restore_schema_original_format(
-                    attr_data.metadata,
-                    self._get_server_type(),
-                ),
-            )
+        parts: MutableSequence[str] = u.Ldif.build_attribute_parts_with_metadata(
+            attr_data,
+            restore_original=u.Ldif.should_restore_schema_original_format(
+                attr_data.metadata,
+                self._get_server_type(),
+            ),
         )
         return parts
 
@@ -58,14 +55,12 @@ class FlextLdifServersRfcSchemaWrite(
             Definition parts joined with spaces to form the definition.
 
         """
-        parts: MutableSequence[str] = (
-            flext_ldif.u.Ldif.build_objectclass_parts_with_metadata(
-                oc_data,
-                restore_original=flext_ldif.u.Ldif.should_restore_schema_original_format(
-                    oc_data.metadata,
-                    self._get_server_type(),
-                ),
-            )
+        parts: MutableSequence[str] = u.Ldif.build_objectclass_parts_with_metadata(
+            oc_data,
+            restore_original=u.Ldif.should_restore_schema_original_format(
+                oc_data.metadata,
+                self._get_server_type(),
+            ),
         )
         return parts
 
@@ -88,9 +83,7 @@ class FlextLdifServersRfcSchemaWrite(
         if metadata is not None:
             extensions = metadata.extensions
             if extensions:
-                x_origin_raw: t.JsonPayload | None = extensions.get(
-                    flext_ldif.c.Ldif.X_ORIGIN
-                )
+                x_origin_raw: t.JsonPayload | None = extensions.get(c.Ldif.X_ORIGIN)
                 if (
                     isinstance(x_origin_raw, str)
                     and "X-ORIGIN" not in output_str
@@ -199,17 +192,17 @@ class FlextLdifServersRfcSchemaWrite(
         """
         try:
             return self._write_schema_item_core(data)
-        except flext_ldif.c.EXC_BASIC_TYPE as e:
+        except c.EXC_BASIC_TYPE as e:
             item_type = (
                 "attribute"
-                if isinstance(data, flext_ldif.m.Ldif.SchemaAttribute)
+                if isinstance(data, m.Ldif.SchemaAttribute)
                 else "objectclass"
             )
-            flext_ldif.u.fetch_logger(__name__).exception(
+            u.fetch_logger(__name__).exception(
                 "RFC %s writing exception",
                 item_type,
             )
-            return flext_ldif.r[str].fail(f"RFC {item_type} writing failed: {e}")
+            return r[str].fail(f"RFC {item_type} writing failed: {e}")
 
     def _write_schema_item_core(
         self,
@@ -227,34 +220,30 @@ class FlextLdifServersRfcSchemaWrite(
         if isinstance(data, p.Ldif.SchemaAttribute):
             attr_transformed = self._transform_attribute_for_write(data)
             if not attr_transformed.oid:
-                return flext_ldif.r[str].fail(
-                    "RFC attribute writing failed: missing OID"
-                )
+                return r[str].fail("RFC attribute writing failed: missing OID")
             parts = self._build_attribute_parts(attr_transformed)
             written_str = " ".join(parts)
             transformed_str = self._post_write_attribute(written_str)
             if attr_transformed.metadata:
                 fmt = attr_transformed.metadata.schema_format_details
                 if fmt:
-                    attr_case = getattr(
-                        fmt, "attribute_case", flext_ldif.c.Ldif.ATTRIBUTE_TYPES
-                    )
-                    attr_types_lower = flext_ldif.c.Ldif.ATTRIBUTE_TYPES.lower()
+                    attr_case = getattr(fmt, "attribute_case", c.Ldif.ATTRIBUTE_TYPES)
+                    attr_types_lower = c.Ldif.ATTRIBUTE_TYPES.lower()
                     if attr_types_lower in transformed_str.lower():
-                        transformed_str = flext_ldif.c.Ldif.compile_pattern(
+                        transformed_str = c.Ldif.compile_pattern(
                             f"{attr_types_lower}:",
                             ignorecase=True,
                         ).sub(f"{attr_case}:", transformed_str)
-            return flext_ldif.r[str].ok(
+            return r[str].ok(
                 self._ensure_x_origin(transformed_str, attr_transformed.metadata),
             )
         oc_transformed = self._transform_objectclass_for_write(data)
         if not oc_transformed.oid:
-            return flext_ldif.r[str].fail("RFC objectclass writing failed: missing OID")
+            return r[str].fail("RFC objectclass writing failed: missing OID")
         parts = self._build_objectclass_parts(oc_transformed)
         written_str = " ".join(parts)
         transformed_str = self._post_write_objectclass(written_str)
-        return flext_ldif.r[str].ok(
+        return r[str].ok(
             self._ensure_x_origin(transformed_str, oc_transformed.metadata),
         )
 

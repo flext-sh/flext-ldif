@@ -11,9 +11,13 @@ from typing import TYPE_CHECKING, overload
 
 from flext_cli import u
 
-import flext_ldif
-from flext_ldif import FlextLdifModels, _utilities, p, t
-from flext_ldif._utilities import FlextLdifUtilitiesPipeline
+from flext_ldif import FlextLdifModels, c, p, r, t
+from flext_ldif._utilities import (
+    FlextLdifUtilitiesDN,
+    FlextLdifUtilitiesPipeline,
+    FlextLdifUtilitiesSchema,
+    FlextLdifUtilitiesValidation,
+)
 
 if TYPE_CHECKING:
     from typing import ClassVar, TypeGuard
@@ -121,14 +125,12 @@ class FlextLdifUtilitiesDispatch:
             p.Result[t.MutableStrPairSequence] | p.Result[t.Ldif.MutableMetadataMapping]
         )
         if definition is None:
-            result = flext_ldif.r[t.Ldif.MutableMetadataMapping].fail(
-                "DN cannot be None"
-            )
+            result = r[t.Ldif.MutableMetadataMapping].fail("DN cannot be None")
         elif isinstance(definition, FlextLdifModels.Ldif.DN):
-            result = _utilities.FlextLdifUtilitiesDN.parse_dn(definition)
+            result = FlextLdifUtilitiesDN.parse_dn(definition)
         elif parse_parts_hook is None:
             if server_type is None:
-                result = _utilities.FlextLdifUtilitiesDN.parse_dn(definition)
+                result = FlextLdifUtilitiesDN.parse_dn(definition)
             else:
                 if isinstance(definition, FlextLdifModels.Ldif.DN):
                     attr_definition = definition.value
@@ -136,9 +138,7 @@ class FlextLdifUtilitiesDispatch:
                     attr_definition = definition
                 else:
                     attr_definition = ""
-                result = (_utilities.FlextLdifUtilitiesSchema).parse_attribute(
-                    attr_definition
-                )
+                result = (FlextLdifUtilitiesSchema).parse_attribute(attr_definition)
 
         else:
             if isinstance(definition, FlextLdifModels.Ldif.DN):
@@ -152,7 +152,7 @@ class FlextLdifUtilitiesDispatch:
             # check walks every protocol member per call.
             if isinstance(parsed_value, Mapping):
                 converted: t.Ldif.MutableMetadataMapping = dict(parsed_value)
-                result = flext_ldif.r[t.Ldif.MutableMetadataMapping].ok(converted)
+                result = r[t.Ldif.MutableMetadataMapping].ok(converted)
             else:
                 result = parsed_value
         return result
@@ -186,7 +186,7 @@ class FlextLdifUtilitiesDispatch:
                     ]
                     | p.Result[t.JsonValue]
                     | bool
-                ) = _utilities.FlextLdifUtilitiesDN.validate_dn(value_or_entries)
+                ) = FlextLdifUtilitiesDN.validate_dn(value_or_entries)
             case _ if not validators and FlextLdifUtilitiesDispatch._is_entry_sequence(
                 value_or_entries,
             ):
@@ -196,28 +196,28 @@ class FlextLdifUtilitiesDispatch:
                 )
             case _ if isinstance(value_or_entries, Sequence) and not isinstance(
                 value_or_entries,
-                flext_ldif.c.STR_BYTES_TYPES,
+                c.STR_BYTES_TYPES,
             ):
-                result = flext_ldif.r[t.JsonValue].fail(
+                result = r[t.JsonValue].fail(
                     "validator call requires scalar, not entry sequence",
                 )
             case _ if isinstance(value_or_entries, FlextLdifModels.Ldif.DN):
-                result = _utilities.FlextLdifUtilitiesValidation.validate_ldif_value(
+                result = FlextLdifUtilitiesValidation.validate_ldif_value(
                     value_or_entries.value,
                     *validators,
                 )
             case _ if isinstance(value_or_entries, p.Ldif.DN):
-                result = _utilities.FlextLdifUtilitiesValidation.validate_ldif_value(
+                result = FlextLdifUtilitiesValidation.validate_ldif_value(
                     value_or_entries.value,
                     *validators,
                 )
             case _ if isinstance(value_or_entries, str):
-                result = _utilities.FlextLdifUtilitiesValidation.validate_ldif_value(
+                result = FlextLdifUtilitiesValidation.validate_ldif_value(
                     value_or_entries,
                     *validators,
                 )
             case _:
-                result = flext_ldif.r[t.JsonValue].fail("unsupported validation value")
+                result = r[t.JsonValue].fail("unsupported validation value")
         return result
 
     @staticmethod

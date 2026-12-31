@@ -9,9 +9,8 @@ from __future__ import annotations
 from collections.abc import MutableMapping, MutableSequence
 from typing import overload
 
-import flext_ldif
-from flext_ldif import p
-from flext_ldif._utilities import _dn
+from flext_ldif import FlextLdifModels, c, p
+from flext_ldif._utilities._dn import FlextLdifUtilitiesDNParse
 
 
 class FlextLdifUtilitiesDNClean:
@@ -53,49 +52,49 @@ class FlextLdifUtilitiesDNClean:
                 "[\\t\\r\\n\\x0b\\x0c]",
                 "[\\t\\r\\n\\x0b\\x0c]",
                 " ",
-                flext_ldif.c.Ldif.TransformationType.TAB_NORMALIZED,
+                c.Ldif.TransformationType.TAB_NORMALIZED,
                 "had_tab_chars",
             ),
             (
                 "\\s+=",
                 "\\s+=",
                 "=",
-                flext_ldif.c.Ldif.TransformationType.SPACE_CLEANED,
+                c.Ldif.TransformationType.SPACE_CLEANED,
                 "had_leading_spaces",
             ),
             (
                 "\\s+,",
                 "\\s+,",
                 ",",
-                flext_ldif.c.Ldif.TransformationType.SPACE_CLEANED,
+                c.Ldif.TransformationType.SPACE_CLEANED,
                 "had_trailing_spaces",
             ),
             (
-                flext_ldif.c.Ldif.DN_TRAILING_BACKSLASH_SPACE,
-                flext_ldif.c.Ldif.DN_TRAILING_BACKSLASH_SPACE,
-                flext_ldif.c.Ldif.DN_COMMA,
-                flext_ldif.c.Ldif.TransformationType.ESCAPE_NORMALIZED,
+                c.Ldif.DN_TRAILING_BACKSLASH_SPACE,
+                c.Ldif.DN_TRAILING_BACKSLASH_SPACE,
+                c.Ldif.DN_COMMA,
+                c.Ldif.TransformationType.ESCAPE_NORMALIZED,
                 "had_escape_sequences",
             ),
             (
-                flext_ldif.c.Ldif.DN_SPACES_AROUND_COMMA,
-                flext_ldif.c.Ldif.DN_SPACES_AROUND_COMMA,
-                flext_ldif.c.Ldif.DN_COMMA,
-                flext_ldif.c.Ldif.TransformationType.SPACE_CLEANED,
+                c.Ldif.DN_SPACES_AROUND_COMMA,
+                c.Ldif.DN_SPACES_AROUND_COMMA,
+                c.Ldif.DN_COMMA,
+                c.Ldif.TransformationType.SPACE_CLEANED,
                 "",
             ),
             (
-                flext_ldif.c.Ldif.DN_UNNECESSARY_ESCAPES,
-                flext_ldif.c.Ldif.DN_UNNECESSARY_ESCAPES,
+                c.Ldif.DN_UNNECESSARY_ESCAPES,
+                c.Ldif.DN_UNNECESSARY_ESCAPES,
                 "\\1",
-                flext_ldif.c.Ldif.TransformationType.ESCAPE_NORMALIZED,
+                c.Ldif.TransformationType.ESCAPE_NORMALIZED,
                 "",
             ),
             (
-                flext_ldif.c.Ldif.DN_MULTIPLE_SPACES,
-                flext_ldif.c.Ldif.DN_MULTIPLE_SPACES,
+                c.Ldif.DN_MULTIPLE_SPACES,
+                c.Ldif.DN_MULTIPLE_SPACES,
                 " ",
-                flext_ldif.c.Ldif.TransformationType.SPACE_CLEANED,
+                c.Ldif.TransformationType.SPACE_CLEANED,
                 "had_extra_spaces",
             ),
         ]
@@ -106,8 +105,8 @@ class FlextLdifUtilitiesDNClean:
             transform_type,
             flag_name,
         ) in transform_rules:
-            if flext_ldif.c.Ldif.compile_pattern(detect_pattern).search(result):
-                result = flext_ldif.c.Ldif.compile_pattern(replace_pattern).sub(
+            if c.Ldif.compile_pattern(detect_pattern).search(result):
+                result = c.Ldif.compile_pattern(replace_pattern).sub(
                     replacement,
                     result,
                 )
@@ -145,7 +144,7 @@ class FlextLdifUtilitiesDNClean:
             if isinstance(validation_errors_raw, list)
             else []
         )
-        return flext_ldif.FlextLdifModels.Ldif.DNStatistics(
+        return FlextLdifModels.Ldif.DNStatistics(
             original_dn=original_dn,
             cleaned_dn=result,
             normalized_dn=result,
@@ -178,25 +177,23 @@ class FlextLdifUtilitiesDNClean:
             The resulting ``str``.
 
         """
-        dn_str = _dn.FlextLdifUtilitiesDNParse.resolve_dn_value(dn)
+        dn_str = FlextLdifUtilitiesDNParse.resolve_dn_value(dn)
         if not dn_str:
             return dn_str
         patterns = [
             ("[\\t\\r\\n\\x0b\\x0c]", " "),
             ("\\s+=", "="),
-            (flext_ldif.c.Ldif.DN_TRAILING_BACKSLASH_SPACE, flext_ldif.c.Ldif.DN_COMMA),
+            (c.Ldif.DN_TRAILING_BACKSLASH_SPACE, c.Ldif.DN_COMMA),
             ("\\s+,", ","),
-            (flext_ldif.c.Ldif.DN_SPACES_AROUND_COMMA, flext_ldif.c.Ldif.DN_COMMA),
-            (flext_ldif.c.Ldif.DN_UNNECESSARY_ESCAPES, "\\1"),
-            (flext_ldif.c.Ldif.DN_MULTIPLE_SPACES, " "),
+            (c.Ldif.DN_SPACES_AROUND_COMMA, c.Ldif.DN_COMMA),
+            (c.Ldif.DN_UNNECESSARY_ESCAPES, "\\1"),
+            (c.Ldif.DN_MULTIPLE_SPACES, " "),
         ]
         try:
             result = dn_str
             for pattern, replacement in patterns:
-                result = flext_ldif.c.Ldif.compile_pattern(pattern).sub(
-                    replacement, result
-                )
-        except flext_ldif.c.Ldif.EXC_LDIF_PARSE:
+                result = c.Ldif.compile_pattern(pattern).sub(replacement, result)
+        except c.Ldif.EXC_LDIF_PARSE:
             return dn_str
         else:
             return result
@@ -222,12 +219,10 @@ class FlextLdifUtilitiesDNClean:
             )
 
         """
-        original_dn = _dn.FlextLdifUtilitiesDNParse.resolve_dn_value(dn)
+        original_dn = FlextLdifUtilitiesDNParse.resolve_dn_value(dn)
         if not original_dn:
-            stats_domain = flext_ldif.FlextLdifModels.Ldif.DNStatistics.create_minimal(
-                original_dn
-            )
-            stats = flext_ldif.FlextLdifModels.Ldif.DNStatistics.model_validate(
+            stats_domain = FlextLdifModels.Ldif.DNStatistics.create_minimal(original_dn)
+            stats = FlextLdifModels.Ldif.DNStatistics.model_validate(
                 stats_domain.model_dump(),
             )
             return (original_dn, stats)

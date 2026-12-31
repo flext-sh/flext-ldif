@@ -13,8 +13,7 @@ from __future__ import annotations
 import base64
 from typing import TYPE_CHECKING
 
-import flext_ldif
-import tests
+from tests import FlextLdif, c, m, tm
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -41,18 +40,17 @@ class TestsFlextLdifOidOudDnUtf8:
             + entries,
             encoding="utf-8",
         )
-        tests.tm.ok(
-            flext_ldif
-            .FlextLdif()
+        tm.ok(
+            FlextLdif()
             .migration_pipeline(
                 input_dir=input_dir,
                 output_dir=output_dir,
-                settings=tests.m.Ldif.TransformConfig.servers(
-                    source_server=tests.c.Tests.OID,
-                    target_server=tests.c.Tests.OUD,
+                settings=m.Ldif.TransformConfig.servers(
+                    source_server=c.Tests.OID,
+                    target_server=c.Tests.OUD,
                     base_dn="dc=ctbc",
                 ),
-                options=tests.m.Ldif.MigrateOptions(output_filename="data.ldif"),
+                options=m.Ldif.MigrateOptions(output_filename="data.ldif"),
             )
             .execute(),
         )
@@ -63,4 +61,4 @@ class TestsFlextLdifOidOudDnUtf8:
             elif line.startswith("dn: "):
                 dns.add(line.removeprefix("dn: "))
         for name in names:
-            tests.tm.that(f"uid={name},dc=ctbc" in dns, eq=True)
+            tm.that(f"uid={name},dc=ctbc" in dns, eq=True)

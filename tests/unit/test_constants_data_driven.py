@@ -10,17 +10,16 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from tests import c
+from tests import c, tm
 
 
 class TestsFlextLdifConstantsDataDriven:
     """Validate the public contract of the reusable test-constants namespace."""
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("constant_value", "expected_server_type"),
         [
             (c.Tests.AD, c.Ldif.ServerTypes.AD.value),
@@ -38,7 +37,7 @@ class TestsFlextLdifConstantsDataDriven:
         # Arrange / Act done in the parametrize table.
         # Assert the constant is exactly the canonical server-type token.
         """Test server type constants expose canonical enum values."""
-        tests.tm.that(constant_value, eq=expected_server_type)
+        tm.that(constant_value, eq=expected_server_type)
 
     @staticmethod
     def test_fixture_kinds_are_exactly_the_declared_kinds() -> None:
@@ -49,29 +48,29 @@ class TestsFlextLdifConstantsDataDriven:
             c.Tests.ENTRIES,
             c.Tests.INTEGRATION,
         })
-        tests.tm.that(c.Tests.FIXTURE_KINDS, eq=expected)
+        tm.that(c.Tests.FIXTURE_KINDS, eq=expected)
 
     @staticmethod
     def test_fixture_kind_servers_keys_match_fixture_kinds() -> None:
         """Test fixture kind servers keys match fixture kinds."""
         keys: frozenset[str] = frozenset(c.Tests.FIXTURE_KIND_SERVERS.keys())
-        tests.tm.that(keys, eq=c.Tests.FIXTURE_KINDS)
+        tm.that(keys, eq=c.Tests.FIXTURE_KINDS)
 
     @staticmethod
     def test_common_fixture_servers_are_a_subset_of_schema_servers() -> None:
         """Test common fixture servers are a subset of schema servers."""
         common: frozenset[str] = frozenset(c.Tests.FIXTURE_SERVERS_COMMON)
         schema: frozenset[str] = frozenset(c.Tests.FIXTURE_SERVERS_SCHEMA)
-        tests.tm.ok(common.issubset(schema))
+        tm.ok(common.issubset(schema))
 
     @staticmethod
     def test_rfc_belongs_to_schema_servers_only() -> None:
         """Test rfc belongs to schema servers only."""
-        tests.tm.ok(c.Tests.RFC in c.Tests.FIXTURE_SERVERS_SCHEMA)
-        tests.tm.fail(c.Tests.RFC in c.Tests.FIXTURE_SERVERS_COMMON)
+        tm.ok(c.Tests.RFC in c.Tests.FIXTURE_SERVERS_SCHEMA)
+        tm.fail(c.Tests.RFC in c.Tests.FIXTURE_SERVERS_COMMON)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("name_constant", "expected_attribute"),
         [
             (c.Tests.NAME_UID, "uid"),
@@ -86,31 +85,29 @@ class TestsFlextLdifConstantsDataDriven:
         expected_attribute: str,
     ) -> None:
         """Test ldap name constants expose canonical attribute names."""
-        tests.tm.that(name_constant, eq=expected_attribute)
+        tm.that(name_constant, eq=expected_attribute)
 
     @staticmethod
     def test_boolean_rfc_to_oid_maps_true_and_false_to_bits() -> None:
         """Test boolean rfc to oid maps true and false to bits."""
-        tests.tm.that(
+        tm.that(
             c.Tests.BOOLEAN_RFC_TO_OID[c.Tests.BOOLEAN_TRUE],
             eq=c.ParserBooleanToken.ONE,
         )
-        tests.tm.that(
+        tm.that(
             c.Tests.BOOLEAN_RFC_TO_OID[c.Tests.BOOLEAN_FALSE],
             eq=c.ParserBooleanToken.ZERO,
         )
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "rfc_value", ["TRUE", "FALSE"]
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("rfc_value", ["TRUE", "FALSE"])
     def test_boolean_oid_and_rfc_maps_are_mutual_inverses(rfc_value: str) -> None:
         """Test boolean oid and rfc maps are mutual inverses."""
         oid_value: str = c.Tests.BOOLEAN_RFC_TO_OID[rfc_value]
-        tests.tm.that(c.Tests.BOOLEAN_OID_TO_RFC[oid_value], eq=rfc_value)
+        tm.that(c.Tests.BOOLEAN_OID_TO_RFC[oid_value], eq=rfc_value)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("content", "expected_dn_prefix"),
         [
             (c.Tests.EDGE_CASE_UNICODE_LDIF, "dn: cn=José"),
@@ -125,8 +122,8 @@ class TestsFlextLdifConstantsDataDriven:
         # A valid single LDIF record starts with its DN line and terminates
         # with a blank-line record separator.
         """Test edge case ldif constants are well formed records."""
-        tests.tm.ok(content.startswith(expected_dn_prefix))
-        tests.tm.ok(content.endswith("\n\n"))
+        tm.ok(content.startswith(expected_dn_prefix))
+        tm.ok(content.endswith("\n\n"))
 
     @staticmethod
     def test_non_ascii_regex_flags_unicode_but_not_pure_ascii_fixture() -> None:
@@ -137,8 +134,8 @@ class TestsFlextLdifConstantsDataDriven:
         ascii_hit = c.Tests.EDGE_CASE_NON_ASCII_REGEX.search(
             c.Tests.EDGE_CASE_DEEP_DN_LDIF,
         )
-        tests.tm.ok(unicode_hit is not None)
-        tests.tm.ok(ascii_hit is None)
+        tm.ok(unicode_hit is not None)
+        tm.ok(ascii_hit is None)
 
     @staticmethod
     def test_large_multivalue_fixture_has_expected_member_cardinality() -> None:
@@ -146,5 +143,5 @@ class TestsFlextLdifConstantsDataDriven:
         member_count: int = c.Tests.EDGE_CASE_LARGE_MULTIVALUE_LDIF.count("member:")
         # The inline fixture carries exactly five members, below the
         # generated-fixture threshold used for on-disk large cases.
-        tests.tm.that(member_count, eq=5)
-        tests.tm.ok(member_count < c.Tests.EDGE_CASE_MIN_MULTIVALUE_COUNT)
+        tm.that(member_count, eq=5)
+        tm.ok(member_count < c.Tests.EDGE_CASE_MIN_MULTIVALUE_COUNT)

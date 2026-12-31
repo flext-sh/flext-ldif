@@ -9,8 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import c, m, t
+from flext_ldif import c, m, t, u
 
 if TYPE_CHECKING:
     from collections.abc import MutableMapping, MutableSequence
@@ -31,16 +30,14 @@ class FlextLdifServersBaseSchemaMetadata:
             The resulting ``t.Ldif.SchemaExtensionsMapping``.
 
         """
-        extract_method = getattr(flext_ldif.u.Ldif, "extract_extensions", None)
+        extract_method = getattr(u.Ldif, "extract_extensions", None)
         if extract_method is None or not callable(extract_method):
             return {}
         extensions_raw = extract_method(attr_definition)
         if not isinstance(extensions_raw, Mapping):
             return {}
-        extensions_map: t.MutableJsonMapping = (
-            flext_ldif.u.json_dict_adapter().validate_python(
-                extensions_raw,
-            )
+        extensions_map: t.MutableJsonMapping = u.json_dict_adapter().validate_python(
+            extensions_raw,
         )
         extracted: t.Ldif.SchemaExtensionsMapping = {}
         for raw_key, raw_value in extensions_map.items():
@@ -57,7 +54,7 @@ class FlextLdifServersBaseSchemaMetadata:
         attr_definition: str,
     ) -> None:
         """Preserve schema formatting via FlextLdifUtilities.Metadata."""
-        preserve_method = getattr(flext_ldif.u.Ldif, "preserve_schema_formatting", None)
+        preserve_method = getattr(u.Ldif, "preserve_schema_formatting", None)
         if preserve_method is not None and callable(preserve_method):
             _ = preserve_method(metadata, attr_definition)
 
@@ -72,9 +69,7 @@ class FlextLdifServersBaseSchemaMetadata:
         if not server_type:
             return c.Ldif.ServerTypes.RFC
         try:
-            normalized: c.Ldif.ServerTypes = flext_ldif.u.Ldif.normalize_server_type(
-                server_type
-            )
+            normalized: c.Ldif.ServerTypes = u.Ldif.normalize_server_type(server_type)
         except ValueError:
             return c.Ldif.ServerTypes.RFC
         else:
@@ -145,7 +140,7 @@ class FlextLdifServersBaseSchemaMetadata:
         extensions_typed: t.Ldif.MutableMetadataMapping = {}
         for key, val in metadata_extensions.items():
             if val is not None:
-                extensions_typed[key] = flext_ldif.u.normalize_to_json_value(val)
+                extensions_typed[key] = u.normalize_to_json_value(val)
         metadata = m.Ldif.ServerMetadata(
             server_type=resolved_server_type,
             extensions=extensions_typed or {},
@@ -174,7 +169,7 @@ class FlextLdifServersBaseSchemaMetadata:
             return
         # validate_format fails with its own message or succeeds with True;
         # its result is read directly, without re-wrapping it.
-        oid_validate_result = flext_ldif.u.Ldif.validate_format(oid_value)
+        oid_validate_result = u.Ldif.validate_format(oid_value)
         if oid_validate_result.failure:
             metadata_extensions["syntax_validation_error"] = (
                 f"{oid_name.capitalize()} OID validation "

@@ -9,8 +9,7 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import t
+from flext_ldif import c, m, r, t, u
 from flext_ldif.services import FlextLdifConversionAcl, FlextLdifConversionEntry
 
 if TYPE_CHECKING:
@@ -41,28 +40,24 @@ class FlextLdifConversion(FlextLdifConversionEntry, FlextLdifConversionAcl):
             The resulting ``p.Result[t.Ldif.ConvertedModel]``.
 
         """
-        if isinstance(model_instance, flext_ldif.m.Ldif.Entry):
+        if isinstance(model_instance, m.Ldif.Entry):
             return self._convert_entry(source_server, target_server, model_instance)
         if isinstance(
             model_instance,
-            flext_ldif.m.Ldif.SchemaAttribute | flext_ldif.m.Ldif.SchemaObjectClass,
+            m.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass,
         ):
             source_schema_result = self._resolve_schema_server(
                 source_server,
                 role="Source",
             )
             if source_schema_result.failure:
-                return flext_ldif.r[t.Ldif.ConvertedModel].from_failure(
-                    source_schema_result
-                )
+                return r[t.Ldif.ConvertedModel].from_failure(source_schema_result)
             target_schema_result = self._resolve_schema_server(
                 target_server,
                 role="Target",
             )
             if target_schema_result.failure:
-                return flext_ldif.r[t.Ldif.ConvertedModel].from_failure(
-                    target_schema_result
-                )
+                return r[t.Ldif.ConvertedModel].from_failure(target_schema_result)
             return self._convert_schema_model_via_entry(
                 source_server,
                 target_server,
@@ -73,7 +68,7 @@ class FlextLdifConversion(FlextLdifConversionEntry, FlextLdifConversionAcl):
         return self._convert_acl(
             source_server,
             target_server,
-            flext_ldif.m.Ldif.Acl.model_validate(model_instance, from_attributes=True),
+            m.Ldif.Acl.model_validate(model_instance, from_attributes=True),
         )
 
     def convert_model(
@@ -116,12 +111,12 @@ class FlextLdifConversion(FlextLdifConversionEntry, FlextLdifConversionAcl):
                 target_server,
                 model_instance,
             )
-        except flext_ldif.c.Ldif.EXC_LDIF_PARSE as e:
-            result = flext_ldif.r[t.Ldif.ConvertedModel].fail_op("Model conversion", e)
+        except c.Ldif.EXC_LDIF_PARSE as e:
+            result = r[t.Ldif.ConvertedModel].fail_op("Model conversion", e)
         duration_ms = (time.perf_counter() - start_time) * 1000.0
         items_converted = 1 if result.success else 0
         items_failed = 0 if result.success else 1
-        conversion_config = flext_ldif.m.Ldif.ConversionEventConfig(
+        conversion_config = m.Ldif.ConversionEventConfig(
             conversion_operation=conversion_operation,
             source_format=source_format,
             target_format=target_format,
@@ -133,7 +128,7 @@ class FlextLdifConversion(FlextLdifConversionEntry, FlextLdifConversionAcl):
             if result.failure
             else [],
         )
-        _ = flext_ldif.u.Ldif.log_and_emit_conversion_event(
+        _ = u.Ldif.log_and_emit_conversion_event(
             logger=self.logger,
             settings=conversion_config,
             log_level="info" if result.success else "error",

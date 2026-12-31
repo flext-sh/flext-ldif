@@ -10,8 +10,7 @@ from collections.abc import MutableMapping
 
 from flext_cli import r
 
-import flext_ldif
-from flext_ldif import p, t
+from flext_ldif import m, p, t
 
 
 class FlextLdifUtilitiesTransformersAttrs:
@@ -32,7 +31,7 @@ class FlextLdifUtilitiesTransformersAttrs:
         current = entry.attributes
         return entry.model_copy(
             update={
-                "attributes": flext_ldif.m.Ldif.Attributes.model_validate({
+                "attributes": m.Ldif.Attributes.model_validate({
                     "attributes": attributes,
                     "attribute_metadata": (
                         current.attribute_metadata if current is not None else {}
@@ -70,7 +69,7 @@ class FlextLdifUtilitiesTransformersAttrs:
         )
         if needs_update:
             update_dict: MutableMapping[str, p.Ldif.Attributes] = {
-                "attributes": flext_ldif.m.Ldif.Attributes.model_validate({
+                "attributes": m.Ldif.Attributes.model_validate({
                     "attributes": new_attrs,
                 }),
             }

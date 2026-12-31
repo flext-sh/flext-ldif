@@ -14,10 +14,11 @@ from __future__ import annotations
 
 import inspect
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
 import flext_ldif
-import tests
+from flext_ldif import __version_info__
+from tests import FlextLdif, ldif, tm
 from tests.unit import TestsFlextLdifTypingsUnit
 
 REQUIRED_PUBLIC_API: tuple[TestsFlextLdifTypingsUnit.PublicSymbol, ...] = (
@@ -112,54 +113,54 @@ class TestsFlextLdifApiFreeze:
     @staticmethod
     def test_all_retains_the_consumer_facade_contract() -> None:
         """Generated exports retain required consumer names as the API grows."""
-        tests.tm.that(set(REQUIRED_PUBLIC_API) - set(flext_ldif.__all__), eq=set[str]())
+        tm.that(set(REQUIRED_PUBLIC_API) - set(flext_ldif.__all__), eq=set[str]())
 
     @staticmethod
     def test_all_entries_are_unique() -> None:
         """The advertised surface never lists a name twice."""
-        tests.tm.that(list(flext_ldif.__all__), unique=True)
+        tm.that(list(flext_ldif.__all__), unique=True)
 
     @staticmethod
     def test_public_surface_and_private_symbols_are_disjoint() -> None:
         """No private implementation class is advertised as public."""
-        tests.tm.that(set(PUBLIC_API) & set(PRIVATE_ROOT_SYMBOLS), eq=set[str]())
+        tm.that(set(PUBLIC_API) & set(PRIVATE_ROOT_SYMBOLS), eq=set[str]())
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("symbol", PUBLIC_API)
+    @FlextInfraTestRunner.nodes.mark.parametrize("symbol", PUBLIC_API)
     def test_public_symbol_resolves_to_a_real_object(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Accessing any advertised name yields a bound, non-None object."""
-        tests.tm.that(getattr(flext_ldif, symbol), ne=None)
+        tm.that(getattr(flext_ldif, symbol), ne=None)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("symbol", PUBLIC_API)
+    @FlextInfraTestRunner.nodes.mark.parametrize("symbol", PUBLIC_API)
     def test_lazy_resolution_is_idempotent(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Repeated access returns the identical object (stable identity)."""
         first = getattr(flext_ldif, symbol)
         second = getattr(flext_ldif, symbol)
-        tests.tm.ok(first is second)
+        tm.ok(first is second)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("symbol", PUBLIC_API)
+    @FlextInfraTestRunner.nodes.mark.parametrize("symbol", PUBLIC_API)
     def test_public_symbol_is_discoverable_via_dir(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Every public name shows up in ``dir()`` for interactive discovery."""
-        tests.tm.ok(symbol in dir(flext_ldif))
+        tm.ok(symbol in dir(flext_ldif))
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize("symbol", CLASS_SYMBOLS)
+    @FlextInfraTestRunner.nodes.mark.parametrize("symbol", CLASS_SYMBOLS)
     def test_flext_symbols_resolve_to_classes(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Every ``FlextLdif*`` public name is a class consumers can use."""
-        tests.tm.ok(inspect.isclass(getattr(flext_ldif, symbol)))
+        tm.ok(inspect.isclass(getattr(flext_ldif, symbol)))
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("alias", "owner"), FACADE_ALIAS_OWNERS
     )
     def test_facade_alias_is_its_canonical_owner(
@@ -167,54 +168,48 @@ class TestsFlextLdifApiFreeze:
         owner: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Short facade aliases are the same object as their named owner."""
-        tests.tm.ok(getattr(flext_ldif, alias) is getattr(flext_ldif, owner))
+        tm.ok(getattr(flext_ldif, alias) is getattr(flext_ldif, owner))
 
     @staticmethod
     def test_ldif_singleton_is_a_flext_ldif_instance() -> None:
         """The ``ldif`` convenience handle is an instance of ``FlextLdif``."""
-        tests.tm.that(type(tests.ldif), eq=flext_ldif.FlextLdif)
+        tm.that(type(ldif), eq=FlextLdif)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "symbol", METADATA_STRING_SYMBOLS
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("symbol", METADATA_STRING_SYMBOLS)
     def test_metadata_strings_are_non_empty_strings(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Package metadata is exposed as populated strings."""
         value = getattr(flext_ldif, symbol)
-        tests.tm.that(value, is_=str)
-        tests.tm.that(value, ne="")
+        tm.that(value, is_=str)
+        tm.that(value, ne="")
 
     @staticmethod
     def test_version_info_is_a_tuple() -> None:
         """``__version_info__`` is exposed as a tuple for structured checks."""
-        tests.tm.that(flext_ldif.__version_info__, is_=tuple)
+        tm.that(__version_info__, is_=tuple)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "symbol", PRIVATE_ROOT_SYMBOLS
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("symbol", PRIVATE_ROOT_SYMBOLS)
     def test_private_symbol_is_not_advertised(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Implementation classes never appear in the advertised surface."""
-        tests.tm.fail(symbol in flext_ldif.__all__)
+        tm.fail(symbol in flext_ldif.__all__)
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "symbol", PRIVATE_ROOT_SYMBOLS
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("symbol", PRIVATE_ROOT_SYMBOLS)
     def test_private_symbol_is_not_accessible_from_root(
         symbol: TestsFlextLdifTypingsUnit.PublicSymbol,
     ) -> None:
         """Accessing a private implementation class raises ``AttributeError``."""
-        with flext_infra.FlextInfraTestRunner.nodes.raises(AttributeError):
+        with FlextInfraTestRunner.nodes.raises(AttributeError):
             getattr(flext_ldif, symbol)
 
     @staticmethod
     def test_unknown_attribute_raises_attribute_error() -> None:
         """The lazy ``__getattr__`` rejects names outside the public surface."""
         missing_name = "FlextLdifDoesNotExist"
-        with flext_infra.FlextInfraTestRunner.nodes.raises(AttributeError):
+        with FlextInfraTestRunner.nodes.raises(AttributeError):
             getattr(flext_ldif, missing_name)

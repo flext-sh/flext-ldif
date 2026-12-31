@@ -11,10 +11,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import u
-from flext_ldif.servers import _oud
-from flext_ldif.servers._oud import FlextLdifServersOudAciProcess
+from flext_ldif import c, u
+from flext_ldif.servers._oud import (
+    FlextLdifServersOudAciProcess,
+    FlextLdifServersOudAclExtract,
+)
 
 if TYPE_CHECKING:
     from collections.abc import MutableSequence
@@ -80,8 +81,8 @@ class FlextLdifServersOudAci(FlextLdifServersOudAciProcess):
         extensions = entry.metadata.extensions if entry.metadata is not None else None
         if extensions is None:
             return None
-        commented = _oud.FlextLdifServersOudAclExtract.parse_commented_values(
-            extensions.get(flext_ldif.c.Ldif.COMMENTED_ATTRIBUTE_VALUES),
+        commented = FlextLdifServersOudAclExtract.parse_commented_values(
+            extensions.get(c.Ldif.COMMENTED_ATTRIBUTE_VALUES),
         )
         if commented is None:
             return None

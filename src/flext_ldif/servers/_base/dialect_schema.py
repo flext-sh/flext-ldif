@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from typing import ClassVar, override
 
-import flext_ldif
-from flext_ldif import p
+from flext_ldif import p, u
 from flext_ldif.servers._rfc import FlextLdifServersRfcSchema
 
 
@@ -35,7 +34,7 @@ class FlextLdifServersDialectSchema(FlextLdifServersRfcSchema):
             The resulting ``bool``.
 
         """
-        matches: bool = flext_ldif.u.Ldif.matches_server_patterns(
+        matches: bool = u.Ldif.matches_server_patterns(
             value=attr_definition,
             settings=self._ATTRIBUTE_PATTERN_SETTINGS,
         )
@@ -52,7 +51,7 @@ class FlextLdifServersDialectSchema(FlextLdifServersRfcSchema):
             The resulting ``bool``.
 
         """
-        matches: bool = flext_ldif.u.Ldif.matches_server_patterns(
+        matches: bool = u.Ldif.matches_server_patterns(
             value=oc_definition,
             settings=self._OBJECTCLASS_PATTERN_SETTINGS,
         )

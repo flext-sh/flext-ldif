@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
+from flext_ldif import c
 
 if TYPE_CHECKING:
     from collections.abc import MutableSequence
@@ -28,7 +28,7 @@ class FlextLdifUtilitiesWriterSchema:
         if attr_data.single_value:
             parts.append("SINGLE-VALUE")
         collective = (
-            attr_data.metadata.extensions.get(flext_ldif.c.Ldif.COLLECTIVE)
+            attr_data.metadata.extensions.get(c.Ldif.COLLECTIVE)
             if attr_data.metadata is not None
             else False
         )

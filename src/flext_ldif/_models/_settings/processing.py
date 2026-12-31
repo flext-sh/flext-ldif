@@ -11,8 +11,7 @@ from typing import TYPE_CHECKING, Annotated, ClassVar
 
 from flext_core import m
 
-import flext_ldif
-from flext_ldif import c, t
+from flext_ldif import FlextLdifShared, c, t
 from flext_ldif._models._settings import FlextLdifModelsSettingsNormalization
 
 if TYPE_CHECKING:
@@ -38,7 +37,7 @@ class FlextLdifModelsSettingsProcessing:
 
             """
             if isinstance(value, str):
-                return flext_ldif.FlextLdifShared.normalize_server_type(value)
+                return FlextLdifShared.normalize_server_type(value)
             return value
 
         batch_size: Annotated[

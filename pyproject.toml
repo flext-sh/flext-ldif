@@ -1,8 +1,8 @@
-# @flext-generated: continuous
+# @flext-generated: merge
 # @flext-owner: flext-infra/config/codegen.yaml + flext-infra/src/flext_infra/templates/project/base/pyproject.toml.j2
 # @flext-adjust: MANAGED=conflict_sections + overwrite_project_keys. CUSTOM=preserve_project_keys and [tool.*] outside conflict_sections. Never edit this projection.
 # @flext-regenerate: make check
-# @flext-rendered-by: flext-infra 0.12.3
+# @flext-rendered-by: flext-infra 0.12.21
 [build-system]
 build-backend = "hatchling.build"
 requires = ["hatchling"]
@@ -66,6 +66,7 @@ dev = [
   "mkdocstrings-python>=2.0.9",
   "editables>=0.6",
   "pymdown-extensions",
+  "mdx-truly-sane-lists>=1.3",
   "pyrefly>=1.5.0,<1.6",
   "pytest>=9.1.1",
   "hypothesis",
@@ -75,7 +76,6 @@ dev = [
   "pytest-markdown-docs",
   "pytest-randomly>=4.1.0",
   "pytest-reportlog",
-  "pytest-testmon>=2.2.0",
   "pytest-timeout",
   "pytest-xdist",
   "platformdirs>=4.12.0",
@@ -92,12 +92,13 @@ dev = [
   "types-pyyaml>=6.0.12.20260815",
   "types-requests>=2.33.0.20260712",
   "types-openpyxl>=3.1.5.20260827",
-  "ruff>=0.16.5",
+  "ruff>=0.17.7",
   "rumdl>=0.2.62",
   "vulture>=2.16",
   "yamlfix>=1.19.1",
   "flext-infra @ git+https://github.com/flext-sh/flext-infra.git@0.12.0-dev",
   "flext-tests @ git+https://github.com/flext-sh/flext-tests.git@0.12.0-dev",
+  "pytest-testmon>=2.2.0",
   "types-cachetools>=7.0.0.20260713",
   "types-cffi>=2.1.0.20260827",
   "types-click>=7.1.8",
@@ -154,6 +155,7 @@ omit = [
   "*/_protocols/*",
 ]
 source = ["src"]
+branch = true
 
 [tool.deptry]
 known_first_party = ["flext_ldif"]
@@ -179,6 +181,7 @@ project-excludes = [
   "**/.claude/**",
   "**/.codex/**",
   "**/.cursor/**",
+  "**/.dolt/**",
   "**/.gemini/**",
   "**/.git/**",
   "**/.hypothesis/**",
@@ -186,7 +189,6 @@ project-excludes = [
   "**/.omo/**",
   "**/.opencode/**",
   "**/.pylance_cache/**",
-  "**/.pyrefly_cache/**",
   "**/.pytest_cache/**",
   "**/.reports/**",
   "**/.ruff_cache/**",
@@ -209,6 +211,7 @@ project-excludes = [
   "**/incoming/**",
   "**/legado/**",
   "**/node_modules/**",
+  "**/ragops-demo/**",
   "**/reports/**",
   "**/site-packages/**",
   "**/site/**",
@@ -312,13 +315,13 @@ variance-mismatch = "error"
 [tool.pytest.ini_options]
 addopts = [
   "--benchmark-disable",
-  "--strict-markers",
+  "--strict",
   "--markdown-docs",
   "--durations=10",
   "--ignore=tests/fixtures",
 ]
 asyncio_default_fixture_loop_scope = "function"
-filterwarnings = ["error", "once::pytest.PytestAssertRewriteWarning"]
+filterwarnings = ["error"]
 flext_fixture_trees_root = "tests/fixtures"
 flext_make_ci_value = "Y"
 flext_make_ci_variable = "CI"
@@ -342,12 +345,13 @@ markers = [
   "singer: Singer protocol contract tests",
   "requires_engine: native check engine required by this test",
 ]
-minversion = "8.0"
+minversion = "9.1.1"
 python_classes = ["Test*"]
 python_files = ["*_test.py", "*_tests.py", "test_*.py"]
 testpaths = ["tests"]
 timeout = 20
 timeout_method = "signal"
+empty_parameter_set_mark = "fail_at_collect"
 
 [tool.ruff]
 extend-exclude = [
@@ -368,6 +372,7 @@ extend-exclude = [
   "**/.claude/**",
   "**/.codex/**",
   "**/.cursor/**",
+  "**/.dolt/**",
   "**/.gemini/**",
   "**/.git/**",
   "**/.hypothesis/**",
@@ -375,7 +380,6 @@ extend-exclude = [
   "**/.omo/**",
   "**/.opencode/**",
   "**/.pylance_cache/**",
-  "**/.pyrefly_cache/**",
   "**/.pytest_cache/**",
   "**/.reports/**",
   "**/.ruff_cache/**",
@@ -398,6 +402,7 @@ extend-exclude = [
   "**/incoming/**",
   "**/legado/**",
   "**/node_modules/**",
+  "**/ragops-demo/**",
   "**/reports/**",
   "**/site-packages/**",
   "**/site/**",
@@ -426,8 +431,8 @@ quote-style = "double"
 skip-magic-trailing-comma = false
 
 [tool.ruff.lint]
-extend-safe-fixes = ["relative-imports", "camelcase-imported-as-lowercase"]
-extend-select = ["missing-blank-line-after-last-section"]
+extend-safe-fixes = ["relative-imports", "camel-case-imported-as-lowercase"]
+extend-select = ["missing-blank-line-after-last-docstring-section"]
 ignore = [
   "TC",
   "missing-trailing-comma",
@@ -439,7 +444,7 @@ unfixable = [
   "multi-value-repeated-key-literal",
   "multi-value-repeated-key-variable",
   "non-pep695-type-alias",
-  "p-print",
+  "pprint",
   "print",
   "pytest-duplicate-parametrize-test-cases",
 ]
@@ -465,21 +470,36 @@ msg = "Use cli.render_table from flext_cli."
 [tool.ruff.lint.flake8-tidy-imports.banned-api.typer]
 msg = "Use cli.create_app_with_common_params / cli.register_command from flext_cli."
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api."sys.dont_write_bytecode"]
+msg = "Keep bytecode enabled: without it every process recompiles its sources."
 [tool.ruff.lint.isort]
 combine-as-imports = true
 force-single-line = false
-known-first-party = ["flext_ldif"]
+known-first-party = ["examples", "flext_ldif", "tests"]
 split-on-trailing-comma = false
 
 [tool.ruff.lint.per-file-ignores]
-"**/_protocols/**" = ["invalid-function-name", "too-many-public-methods"]
-"**/_protocols/pydantic.py" = ["too-many-arguments"]
+"**/_protocols/**" = ["non-lowercase-function-name", "too-many-public-methods"]
+"**/_protocols/pydantic.py" = ["too-many-parameters"]
 "scripts/**/*.py" = [
   "commented-out-code",
   "invalid-module-name",
   "line-too-long",
 ]
 "tests/**/*.py" = ["assert"]
+"src/flext_ldif/_utilities/acl.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/attribute.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/dn.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/entry.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/metadata.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/object_class.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/oid.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/parser.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/schema.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/server.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/transformers.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/writer.py" = ["import-outside-top-level"]
+"src/flext_ldif/_utilities/validation.py" = ["import-outside-top-level"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -511,9 +531,9 @@ section_whitelines = 1
 whitelines = 1
 
 [tool.uv]
-link-mode = "copy"
+link-mode = "clone"
 override-dependencies = [
-  "rope @ git+https://github.com/marlon-costa-dc/rope.git@29730e558b185e4db44216ba43f0270547906e8b",
+  "rope @ git+https://github.com/marlon-costa-dc/rope.git@dc-use",
   "flext-cli @ git+https://github.com/flext-sh/flext-cli.git@0.12.0-dev",
   "flext-core @ git+https://github.com/flext-sh/flext-core.git@0.12.0-dev",
   "flext-infra @ git+https://github.com/flext-sh/flext-infra.git@0.12.0-dev",
@@ -540,8 +560,16 @@ file = "setup.py"
 file = "setup.cfg"
 
 [[tool.uv.cache-keys]]
-file = "src/**"
+file = "src/**/*[!c]"
 
+[[tool.uv.cache-keys]]
+file = "src/**/*[!y]c"
+
+[[tool.uv.cache-keys]]
+file = "src/**/*[!p]yc"
+
+[[tool.uv.cache-keys]]
+file = "src/**/*[!.]pyc"
 
 [[tool.uv.exclude-dependencies]]
 dependencies = ["flext-ldif"]

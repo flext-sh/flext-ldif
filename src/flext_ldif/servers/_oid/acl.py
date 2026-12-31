@@ -9,12 +9,11 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import ClassVar, override
 
-import flext_ldif
-from flext_ldif import p, u
-from flext_ldif.servers import _oid
+from flext_ldif import c, m, p, r, u
 from flext_ldif.servers._oid import (
     FlextLdifServersOidAclFormat,
     FlextLdifServersOidAclParse,
+    FlextLdifServersOidAclPipeline,
     FlextLdifServersOidAclSubject,
     FlextLdifServersOidAclWrite,
 )
@@ -47,11 +46,9 @@ class FlextLdifServersOidAcl(
             target; the empty conversion for any other target.
 
         """
-        if target_server_type != flext_ldif.c.Ldif.ServerTypes.OUD:
-            return flext_ldif.r[p.Ldif.AclDirectoryConversion].ok(
-                flext_ldif.m.Ldif.AclDirectoryConversion()
-            )
-        return (_oid.FlextLdifServersOidAclPipeline).convert_directory(
+        if target_server_type != c.Ldif.ServerTypes.OUD:
+            return r[p.Ldif.AclDirectoryConversion].ok(m.Ldif.AclDirectoryConversion())
+        return (FlextLdifServersOidAclPipeline).convert_directory(
             entries, suffix=suffix
         )
 

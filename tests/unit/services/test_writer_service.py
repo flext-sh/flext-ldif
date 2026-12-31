@@ -17,10 +17,9 @@ from tempfile import TemporaryDirectory
 from typing import TYPE_CHECKING
 from uuid import uuid4
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from tests import c, m, p, tm, u
+from tests import c, ldif, m, p, tm, u
 
 if TYPE_CHECKING:
     from collections.abc import MutableSequence
@@ -41,7 +40,7 @@ class TestsFlextLdifWriterService:
 
     # ── write_to_string: success contract ────────────────────────────────
 
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         ("scenario", "server_type"),
         tuple(c.Tests.WRITER_SERVER_CASES.items()),
     )
@@ -296,7 +295,7 @@ class TestsFlextLdifWriterService:
         )
 
         tm.fail(result, has=str(blocking_file))
-        with flext_infra.FlextInfraTestRunner.nodes.raises(FileExistsError):
+        with FlextInfraTestRunner.nodes.raises(FileExistsError):
             result.unwrap()
         tm.that(blocking_file.read_text(encoding="utf-8"), eq="x")
 
@@ -316,16 +315,14 @@ class TestsFlextLdifWriterService:
         )
 
         tm.fail(result, has=str(directory_target))
-        with flext_infra.FlextInfraTestRunner.nodes.raises(
+        with FlextInfraTestRunner.nodes.raises(
             OSError, match="atomic destination is not a regular file"
         ) as failure:
             result.unwrap()
         tm.that(failure.value.errno, eq=errno.EINVAL)
         tm.that(directory_target.is_dir())
 
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
-        "server_type", [c.Tests.RFC, "oud"]
-    )
+    @FlextInfraTestRunner.nodes.mark.parametrize("server_type", [c.Tests.RFC, "oud"])
     def test_rejection_comments_are_opt_in_and_cannot_inject_entries(
         self,
         writer: p.Ldif.LdifClient,
@@ -392,7 +389,7 @@ class TestsFlextLdifWriterService:
         """A real categorization filter must retain its reason through export."""
         base_dn = "dc=allowed,dc=invalid"
         entry = u.Tests.create_real_entry(dn="cn=outside,dc=other,dc=invalid")
-        categorizer = tests.ldif.categorization(base_dn=base_dn)
+        categorizer = ldif.categorization(base_dn=base_dn)
         categories = m.Ldif.FlexibleCategories.model_validate({
             "categories": {c.Ldif.Categories.USERS: [entry]},
         })

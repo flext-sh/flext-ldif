@@ -10,9 +10,8 @@ import re
 from collections.abc import MutableMapping, MutableSequence
 from typing import TYPE_CHECKING, override
 
-import flext_ldif
-from flext_ldif import p, t
-from flext_ldif.servers import _oud
+from flext_ldif import c, p, r, t, u
+from flext_ldif.servers._oud import FlextLdifConstantsServersOud
 from flext_ldif.servers._rfc import FlextLdifServersRfcSchema
 
 if TYPE_CHECKING:
@@ -215,19 +214,19 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
         fixed_equality = attr_data.equality
         fixed_substr = attr_data.substr
         if fixed_equality == "caseIgnoreSubstringsMatch":
-            flext_ldif.u.fetch_logger(__name__).warning(
+            u.fetch_logger(__name__).warning(
                 "Moved caseIgnoreSubstringsMatch from EQUALITY to SUBSTR",
                 attribute_name=attr_data.name,
             )
             fixed_substr = "caseIgnoreSubstringsMatch"
             fixed_equality = None
         original_substr = fixed_substr
-        fixed_substr = flext_ldif.u.Ldif.replace_invalid_substr_rule(
+        fixed_substr = u.Ldif.replace_invalid_substr_rule(
             fixed_substr,
-            _oud.FlextLdifConstantsServersOud.INVALID_SUBSTR_RULES,
+            FlextLdifConstantsServersOud.INVALID_SUBSTR_RULES,
         )
         if fixed_substr != original_substr:
-            flext_ldif.u.fetch_logger(__name__).warning(
+            u.fetch_logger(__name__).warning(
                 "Replaced invalid SUBSTR rule",
                 attribute_name=attr_data.name,
                 attribute_oid=attr_data.oid,
@@ -258,11 +257,11 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
         is_valid_oud_oid = oid_validation.value
         existing_metadata = attr.metadata
         if not existing_metadata:
-            existing_metadata = flext_ldif.u.Ldif.server_metadata_for("oud")
+            existing_metadata = u.Ldif.server_metadata_for("oud")
         current_extensions = (
             dict(existing_metadata.extensions) if existing_metadata.extensions else {}
         )
-        current_extensions[flext_ldif.c.Ldif.SYNTAX_OID_VALID] = is_valid_oud_oid
+        current_extensions[c.Ldif.SYNTAX_OID_VALID] = is_valid_oud_oid
         if oid_str.endswith("-oid"):
             current_extensions["oid_format_extension"] = True
         updated_attr: p.Ldif.SchemaAttribute = attr.model_copy(
@@ -318,33 +317,31 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
 
         """
         if not attr or not attr.oid:
-            return flext_ldif.r[p.Ldif.SchemaAttribute].ok(attr)
+            return r[p.Ldif.SchemaAttribute].ok(attr)
         if "_" in attr.name:
             # OUD's schema parser refuses RFC-illegal attribute names
             # (invalidAttributeSyntax): the underscore maps to the hyphen,
             # the LDAP-standard letter joiner.
             sanitized_name = attr.name.replace("_", "-")
-            flext_ldif.u.fetch_logger(__name__).warning(
+            u.fetch_logger(__name__).warning(
                 "Sanitized attribute name underscores",
                 attribute_name=attr.name,
                 attribute_oid=attr.oid,
                 sanitized_name=sanitized_name,
             )
             attr = attr.model_copy(update={"name": sanitized_name})
-        normalized_equality, normalized_substr = (
-            flext_ldif.u.Ldif.normalize_matching_rules(
-                attr.equality,
-                attr.substr,
-                replacements=_oud.FlextLdifConstantsServersOud.MATCHING_RULE_TO_RFC,
-                normalized_substr_values=(
-                    _oud.FlextLdifConstantsServersOud
-                ).MATCHING_RULE_TO_RFC,
-            )
+        normalized_equality, normalized_substr = u.Ldif.normalize_matching_rules(
+            attr.equality,
+            attr.substr,
+            replacements=FlextLdifConstantsServersOud.MATCHING_RULE_TO_RFC,
+            normalized_substr_values=(
+                FlextLdifConstantsServersOud
+            ).MATCHING_RULE_TO_RFC,
         )
         normalized_ordering = attr.ordering
         if attr.ordering:
             normalized_ordering = (
-                _oud.FlextLdifConstantsServersOud
+                FlextLdifConstantsServersOud
             ).MATCHING_RULE_TO_RFC.get(
                 attr.ordering,
                 attr.ordering,
@@ -359,15 +356,15 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
         oid = attr.oid
         oid_validation = self._validate_attribute_oid(oid)
         if oid_validation.failure:
-            return flext_ldif.r[p.Ldif.SchemaAttribute].from_failure(oid_validation)
+            return r[p.Ldif.SchemaAttribute].from_failure(oid_validation)
         is_valid_oud_oid = oid_validation.value
         existing_metadata = attr.metadata
         if not existing_metadata:
-            existing_metadata = flext_ldif.u.Ldif.server_metadata_for("oud")
+            existing_metadata = u.Ldif.server_metadata_for("oud")
         current_extensions = (
             dict(existing_metadata.extensions) if existing_metadata.extensions else {}
         )
-        current_extensions[flext_ldif.c.Ldif.SYNTAX_OID_VALID] = is_valid_oud_oid
+        current_extensions[c.Ldif.SYNTAX_OID_VALID] = is_valid_oud_oid
         if oid.endswith("-oid"):
             current_extensions["oid_format_extension"] = True
         attr = attr.model_copy(
@@ -379,14 +376,14 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
         )
         oud_extensions = self._collect_attribute_extensions(attr)
         if oud_extensions:
-            flext_ldif.u.fetch_logger(__name__).debug(
+            u.fetch_logger(__name__).debug(
                 "Attribute has OUD X-* extensions",
                 attribute_name=attr.name,
                 attribute_oid=attr.oid,
                 extensions=",".join(oud_extensions),
                 extension_count=len(oud_extensions),
             )
-        return flext_ldif.r[p.Ldif.SchemaAttribute].ok(attr)
+        return r[p.Ldif.SchemaAttribute].ok(attr)
 
     @override
     def _hook_post_parse_objectclass(
@@ -417,7 +414,7 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             if sanitized_may != oc.may:
                 updates["may"] = sanitized_may
         if updates:
-            flext_ldif.u.fetch_logger(__name__).warning(
+            u.fetch_logger(__name__).warning(
                 "Sanitized objectClass name underscores",
                 objectclass_name=oc.name,
                 objectclass_oid=oc.oid,
@@ -427,21 +424,19 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             oc = sanitized_oc
         sup_validation = self._validate_objectclass_sup(oc)
         if sup_validation.failure:
-            return flext_ldif.r[p.Ldif.SchemaObjectClass].from_failure(sup_validation)
+            return r[p.Ldif.SchemaObjectClass].from_failure(sup_validation)
         oid_and_sup_validation = self._validate_objectclass_oid_and_sup(oc)
         if oid_and_sup_validation.failure:
-            return flext_ldif.r[p.Ldif.SchemaObjectClass].from_failure(
-                oid_and_sup_validation
-            )
+            return r[p.Ldif.SchemaObjectClass].from_failure(oid_and_sup_validation)
         oc = oid_and_sup_validation.value
         sup_str = str(oc.sup) if oc.sup else "none"
-        flext_ldif.u.fetch_logger(__name__).debug(
+        u.fetch_logger(__name__).debug(
             "ObjectClass validated: SingleSUP constraint OK",
             objectclass_name=oc.name,
             objectclass_oid=oc.oid,
             sup_value=sup_str,
         )
-        return flext_ldif.r[p.Ldif.SchemaObjectClass].ok(oc)
+        return r[p.Ldif.SchemaObjectClass].ok(oc)
 
     @override
     def _transform_attribute_for_write(
@@ -467,19 +462,19 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             # declared and the binary transfer is served implicitly for the
             # certificate/octet-string syntaxes.
             stripped_name = fixed_name.split(";", 1)[0]
-            flext_ldif.u.fetch_logger(__name__).warning(
+            u.fetch_logger(__name__).warning(
                 "Stripped transfer option from attribute name",
                 attribute_name=attr_data.name,
                 attribute_oid=attr_data.oid,
                 stripped_name=stripped_name,
             )
             fixed_name = stripped_name
-        is_boolean = flext_ldif.u.Ldif.boolean_attribute(
+        is_boolean = u.Ldif.boolean_attribute(
             fixed_name,
-            set(_oud.FlextLdifConstantsServersOud.BOOLEAN_ATTRIBUTES),
+            set(FlextLdifConstantsServersOud.BOOLEAN_ATTRIBUTES),
         )
         if is_boolean:
-            flext_ldif.u.fetch_logger(__name__).debug(
+            u.fetch_logger(__name__).debug(
                 "Identified boolean attribute",
                 attribute_name=fixed_name,
                 attribute_oid=attr_data.oid,
@@ -491,7 +486,7 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             # usage (invalidAttributeSyntax): directoryOperation is the RFC
             # 4512-mandated pairing.
             fixed_usage = "directoryOperation"
-            flext_ldif.u.fetch_logger(__name__).warning(
+            u.fetch_logger(__name__).warning(
                 "Added operational usage for no-user-modification attribute",
                 attribute_name=fixed_name,
                 attribute_oid=attr_data.oid,
@@ -502,7 +497,7 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             # (invalidAttributeSyntax): the bare syntax OID is declared and
             # the length guidance is dropped.
             fixed_syntax = fixed_syntax.split("{", 1)[0]
-            flext_ldif.u.fetch_logger(__name__).warning(
+            u.fetch_logger(__name__).warning(
                 "Stripped syntax length qualifier",
                 attribute_name=fixed_name,
                 attribute_oid=attr_data.oid,
@@ -552,7 +547,7 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             if sanitized != names:
                 updates[role] = sanitized
         if updates:
-            flext_ldif.u.fetch_logger(__name__).warning(
+            u.fetch_logger(__name__).warning(
                 "Sanitized objectClass for the OUD schema writer",
                 objectclass_name=oc_data.name,
                 objectclass_oid=oc_data.oid,
@@ -572,24 +567,22 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             Result carrying True when the OID is valid, or a failure.
 
         """
-        oid_validation_result = flext_ldif.u.Ldif.validate_format(oid)
+        oid_validation_result = u.Ldif.validate_format(oid)
         if oid_validation_result.failure:
-            return flext_ldif.r[bool].fail_op(
-                "OID validation", oid_validation_result.error
-            )
+            return r[bool].fail_op("OID validation", oid_validation_result.error)
         is_valid_basic_oid = oid_validation_result.value
         is_valid_oud_oid = is_valid_basic_oid
         if not is_valid_oud_oid and oid.endswith("-oid"):
             base_oid = oid[:-4]
-            base_validation = flext_ldif.u.Ldif.validate_format(base_oid)
+            base_validation = u.Ldif.validate_format(base_oid)
             if base_validation.success:
                 is_valid_oud_oid = base_validation.value
         if not is_valid_oud_oid:
-            return flext_ldif.r[bool].fail(
+            return r[bool].fail(
                 f"Invalid OUD OID format: {oid} "
                 f"(must be numeric RFC OID or end with -oid suffix)",
             )
-        return flext_ldif.r[bool].ok(is_valid_oud_oid)
+        return r[bool].ok(is_valid_oud_oid)
 
     def _validate_objectclass_oid_and_sup(
         self,
@@ -612,20 +605,20 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             oid_str = oc.oid
             oid_validation = self._validate_attribute_oid(oid_str)
             if oid_validation.failure:
-                return flext_ldif.r[p.Ldif.SchemaObjectClass].fail_op(
+                return r[p.Ldif.SchemaObjectClass].fail_op(
                     "ObjectClass OID validation",
                     oid_validation.error,
                 )
             is_valid_oud_oid = oid_validation.value
             existing_oc_metadata = oc.metadata
             if not existing_oc_metadata:
-                existing_oc_metadata = flext_ldif.u.Ldif.server_metadata_for("oud")
+                existing_oc_metadata = u.Ldif.server_metadata_for("oud")
             oc_extensions = (
                 dict(existing_oc_metadata.extensions)
                 if existing_oc_metadata.extensions
                 else {}
             )
-            oc_extensions[flext_ldif.c.Ldif.SYNTAX_OID_VALID] = is_valid_oud_oid
+            oc_extensions[c.Ldif.SYNTAX_OID_VALID] = is_valid_oud_oid
             if oid_str.endswith("-oid"):
                 oc_extensions["oid_format_extension"] = True
             oc = oc.model_copy(
@@ -641,11 +634,11 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
             if sup_str and "." in sup_str and sup_str[0].isdigit():
                 sup_validation = self._validate_attribute_oid(sup_str)
                 if sup_validation.failure:
-                    return flext_ldif.r[p.Ldif.SchemaObjectClass].fail_op(
+                    return r[p.Ldif.SchemaObjectClass].fail_op(
                         "ObjectClass SUP OID validation",
                         sup_validation.error,
                     )
-        return flext_ldif.r[p.Ldif.SchemaObjectClass].ok(oc)
+        return r[p.Ldif.SchemaObjectClass].ok(oc)
 
     @staticmethod
     def _validate_objectclass_sup(oc: p.Ldif.SchemaObjectClass) -> p.Result[bool]:
@@ -662,12 +655,12 @@ class FlextLdifServersOudSchema(FlextLdifServersRfcSchema):
         if sup:
             sup_str = str(sup)
             if "$" in sup_str:
-                return flext_ldif.r[bool].fail(
+                return r[bool].fail(
                     f"OUD objectClass '{oc.name}' has multiple SUPs: {sup_str}. "
                     f"OUD only allows single SUP "
                     f"(use AUXILIARY classes for additional features).",
                 )
-        return flext_ldif.r[bool].ok(value=True)
+        return r[bool].ok(value=True)
 
 
 __all__: list[str] = ["FlextLdifServersOudSchema"]

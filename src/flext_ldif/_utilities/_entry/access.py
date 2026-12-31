@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
+from flext_ldif import c
 
 if TYPE_CHECKING:
     from collections.abc import Callable, MutableSequence
@@ -55,7 +55,7 @@ class FlextLdifUtilitiesEntryAccess:
         """
         return FlextLdifUtilitiesEntryAccess.resolve_attribute_values(
             entry,
-            flext_ldif.c.Ldif.DictKeys.OBJECTCLASS,
+            c.Ldif.DictKeys.OBJECTCLASS,
         )
 
     @staticmethod
@@ -90,7 +90,7 @@ class FlextLdifUtilitiesEntryAccess:
         """
         return object_class in FlextLdifUtilitiesEntryAccess.resolve_attribute_values(
             entry,
-            flext_ldif.c.Ldif.DictKeys.OBJECTCLASS,
+            c.Ldif.DictKeys.OBJECTCLASS,
         )
 
     @staticmethod

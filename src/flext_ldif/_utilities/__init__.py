@@ -22,7 +22,6 @@ if TYPE_CHECKING:
     from flext_ldif._utilities.flext_ldif_servers_oud_utilities import (
         FlextLdifUtilitiesServersOud,
     )
-    from flext_ldif._utilities.lazy import FlextLdifUtilitiesLazy
     from flext_ldif._utilities.metadata import FlextLdifUtilitiesMetadata
     from flext_ldif._utilities.object_class import FlextLdifUtilitiesObjectClass
     from flext_ldif._utilities.oid import FlextLdifUtilitiesOID
@@ -43,7 +42,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifUtilitiesDispatch": ".dispatch",
     "FlextLdifUtilitiesEntry": ".entry",
     "FlextLdifUtilitiesEvents": ".events",
-    "FlextLdifUtilitiesLazy": ".lazy",
     "FlextLdifUtilitiesMetadata": ".metadata",
     "FlextLdifUtilitiesOID": ".oid",
     "FlextLdifUtilitiesObjectClass": ".object_class",
@@ -64,7 +62,6 @@ __all__ = (
     "FlextLdifUtilitiesDispatch",
     "FlextLdifUtilitiesEntry",
     "FlextLdifUtilitiesEvents",
-    "FlextLdifUtilitiesLazy",
     "FlextLdifUtilitiesMetadata",
     "FlextLdifUtilitiesOID",
     "FlextLdifUtilitiesObjectClass",
