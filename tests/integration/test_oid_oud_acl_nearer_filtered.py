@@ -33,34 +33,34 @@ class TestsFlextLdifOidOudAclNearerFiltered:
     """The denial splits by the nearer filter instead of failing."""
 
     INPUT: ClassVar[str] = (
-        "dn: dc=ctbc\nobjectClass: top\nobjectClass: domain\ndc: ctbc\n"
+        "dn: dc=example\nobjectClass: top\nobjectClass: domain\ndc: example\n"
         "orclaci: access to attr=(userpassword) by self "
         "(search,read,write,compare) by * (none)\n\n"
-        "dn: cn=g,dc=ctbc\nobjectClass: top\nobjectClass: groupOfUniqueNames\n"
-        "objectClass: orclPrivilegeGroup\ncn: g\nuniqueMember: cn=x,dc=ctbc\n\n"
-        "dn: cn=oc,dc=ctbc\nobjectClass: top\nobjectClass: orclContainer\ncn: oc\n"
+        "dn: cn=g,dc=example\nobjectClass: top\nobjectClass: groupOfUniqueNames\n"
+        "objectClass: orclPrivilegeGroup\ncn: g\nuniqueMember: cn=x,dc=example\n\n"
+        "dn: cn=oc,dc=example\nobjectClass: top\nobjectClass: orclContainer\ncn: oc\n"
         "orclaci: access to attr=(*) by * "
         "(read,search,nowrite,noselfwrite,compare)\n\n"
-        "dn: cn=ep,cn=oc,dc=ctbc\nobjectClass: top\nobjectClass: orclContainer\n"
+        "dn: cn=ep,cn=oc,dc=example\nobjectClass: top\nobjectClass: orclContainer\n"
         "cn: ep\n"
         "orclaci: access to attr=(*) filter=(objectclass=orcladdressbook*) "
-        'by group="cn=g,dc=ctbc" (read,search,compare,write) '
+        'by group="cn=g,dc=example" (read,search,compare,write) '
         "by * (read,search,nowrite,noselfwrite,compare)\n"
     )
     ENTRY_INPUT: ClassVar[str] = (
-        "dn: dc=ctbc\nobjectClass: top\nobjectClass: domain\ndc: ctbc\n"
-        'orclaci: access to attr=(*) by dn="cn=membro,dc=ctbc" '
+        "dn: dc=example\nobjectClass: top\nobjectClass: domain\ndc: example\n"
+        'orclaci: access to attr=(*) by dn="cn=membro,dc=example" '
         "(read,search,compare,write) by * "
         "(read,search,nowrite,noselfwrite,compare)\n\n"
-        "dn: cn=membro,dc=ctbc\nobjectClass: top\nobjectClass: person\n"
+        "dn: cn=membro,dc=example\nobjectClass: top\nobjectClass: person\n"
         "cn: membro\nsn: membro\n\n"
-        "dn: cn=oc,dc=ctbc\nobjectClass: top\nobjectClass: orclContainer\ncn: oc\n"
+        "dn: cn=oc,dc=example\nobjectClass: top\nobjectClass: orclContainer\ncn: oc\n"
         "orclaci: access to attr=(*) by * "
         "(read,search,nowrite,noselfwrite,compare)\n\n"
-        "dn: cn=ep,cn=oc,dc=ctbc\nobjectClass: top\nobjectClass: orclContainer\n"
+        "dn: cn=ep,cn=oc,dc=example\nobjectClass: top\nobjectClass: orclContainer\n"
         "cn: ep\n"
         "orclentrylevelaci: access to attr=(*) "
-        'filter=(objectclass=orcladdressbook*) by dn="cn=membro,dc=ctbc" '
+        'filter=(objectclass=orcladdressbook*) by dn="cn=membro,dc=example" '
         "(read,search,compare,write)\n"
     )
 
@@ -85,7 +85,7 @@ class TestsFlextLdifOidOudAclNearerFiltered:
         tm.that(error, eq="")
         tm.that(ok, eq=True)
         tm.that(
-            acis_by_dn["cn=ep,cn=oc,dc=ctbc"],
+            acis_by_dn["cn=ep,cn=oc,dc=example"],
             eq=[
                 (
                     '(targetattr="*")(targetfilter="(!(objectclass=orcladdressbook*))")'
@@ -95,12 +95,12 @@ class TestsFlextLdifOidOudAclNearerFiltered:
                 (
                     '(targetattr="*")(targetfilter="(objectclass=orcladdressbook*)")'
                     '(version 3.0; acl "orclaci 1.1 R5"; deny (write) '
-                    '(userdn="ldap:///anyone" and not groupdn="ldap:///cn=g,dc=ctbc");)'
+                    '(userdn="ldap:///anyone" and not groupdn="ldap:///cn=g,dc=example");)'
                 ),
                 (
                     '(targetattr="*")(targetfilter="(objectclass=orcladdressbook*)")'
                     '(version 3.0; acl "orclaci 1.1 R1"; allow (search,write) '
-                    'groupdn="ldap:///cn=g,dc=ctbc";)'
+                    'groupdn="ldap:///cn=g,dc=example";)'
                 ),
                 (
                     '(targetattr="*")(targetfilter="(objectclass=orcladdressbook*)")'
@@ -111,7 +111,7 @@ class TestsFlextLdifOidOudAclNearerFiltered:
                     '(targetattr="*")(targetfilter="(objectclass=orcladdressbook*)")'
                     '(version 3.0; acl "orclaci 1.2 R5"; deny (write,selfwrite) '
                     '(userdn="ldap:///anyone" and not '
-                    'groupdn="ldap:///cn=g,dc=ctbc");)'
+                    'groupdn="ldap:///cn=g,dc=example");)'
                 ),
             ],
         )
@@ -121,9 +121,9 @@ class TestsFlextLdifOidOudAclNearerFiltered:
         ok, _, acis_by_dn = self._migrate(tmp_path, self.INPUT)
         tm.that(ok, eq=True)
         tm.that(
-            acis_by_dn["cn=oc,dc=ctbc"],
+            acis_by_dn["cn=oc,dc=example"],
             has=(
-                '(target!="ldap:///cn=ep,cn=oc,dc=ctbc")(targetattr="*")'
+                '(target!="ldap:///cn=ep,cn=oc,dc=example")(targetattr="*")'
                 '(version 3.0; acl "orclaci 1.1 R5"; deny (write) '
                 'userdn="ldap:///anyone";)'
             ),

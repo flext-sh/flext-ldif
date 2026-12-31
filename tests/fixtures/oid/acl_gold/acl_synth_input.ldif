@@ -1,17 +1,17 @@
 # provenance: devops-oud-iac@2225708e3ac8 tests/benchmark/gold/acl_synth_input.ldif sha256=e6e56c5311f7129970d5f0f7e8d8df47adbb5f505ced996ca8bae284c90cf80d amended=flext-ws7iv(entries cn=guidattr-case and cn=combined-deny removed: guidattr and the non-grammar 'all' token fail loud and are covered by unit tests; entries cn=SecurityAdmins and cn=CommonUsers added: OID ACP security groups the group subjects require; entries cn=DirAdmins, cn=ata-root, cn=ata-context and cn=ata-extended added: an AppendToAll ACP above a denial and a filtered grant, operator decision 2026-11-27)
-dn: cn=admins,dc=ctbc
+dn: cn=admins,dc=example
 objectClass: top
 objectClass: container
 cn: admins
-orclaci: access to entry by group="cn=SecurityAdmins,dc=ctbc" (browse,add,delete) by self (browse) by * (none)
+orclaci: access to entry by group="cn=SecurityAdmins,dc=example" (browse,add,delete) by self (browse) by * (none)
 
-dn: cn=users-attrs,dc=ctbc
+dn: cn=users-attrs,dc=example
 objectClass: top
 objectClass: container
 cn: users-attrs
-orclaci: access to attr=(userPassword) filter=(objectclass=inetorgperson) by group="cn=SecurityAdmins,dc=ctbc" (read,search,write,compare) by self (read,search,write,selfwrite,compare) by * (none)
+orclaci: access to attr=(userPassword) filter=(objectclass=inetorgperson) by group="cn=SecurityAdmins,dc=example" (read,search,write,compare) by self (read,search,write,selfwrite,compare) by * (none)
 
-dn: cn=owner-groups,dc=ctbc
+dn: cn=owner-groups,dc=example
 objectClass: top
 objectClass: container
 cn: owner-groups
@@ -19,63 +19,63 @@ orclentrylevelaci: access to entry by dnattr=(owner) (browse) by * (none)
 orclentrylevelaci: access to attr=(uniquemember) by dnattr=(owner) (read,search,write) by * (none)
 orclentrylevelaci: access to attr=(orclaci,cn) by * (none)
 
-dn: cn=groupattr-case,dc=ctbc
+dn: cn=groupattr-case,dc=example
 objectClass: top
 objectClass: container
 cn: groupattr-case
 orclaci: access to attr=(member) by groupattr=(uniquemember) (read,search) by * (none)
 
-dn: cn=superuser-case,dc=ctbc
+dn: cn=superuser-case,dc=example
 objectClass: top
 objectClass: container
 cn: superuser-case
 orclaci: access to attr=(*) by SuperUser (read,write,compare) by * (none)
 
-dn: cn=public-read,dc=ctbc
+dn: cn=public-read,dc=example
 objectClass: top
 objectClass: container
 cn: public-read
 orclaci: access to attr=(cn,sn,mail) by * (read,search,compare)
 
-dn: cn=negated-wildcard,dc=ctbc
+dn: cn=negated-wildcard,dc=example
 objectClass: top
 objectClass: container
 cn: negated-wildcard
-orclaci: access to attr=(orclpasswordhint) by group="cn=CommonUsers,dc=ctbc" (read,search,compare) by * (noread,nowrite,nocompare)
+orclaci: access to attr=(orclpasswordhint) by group="cn=CommonUsers,dc=example" (read,search,compare) by * (noread,nowrite,nocompare)
 
-dn: cn=SecurityAdmins,dc=ctbc
+dn: cn=SecurityAdmins,dc=example
 objectClass: top
 objectClass: groupOfUniqueNames
 objectClass: orclACPgroup
 cn: SecurityAdmins
 
-dn: cn=CommonUsers,dc=ctbc
+dn: cn=CommonUsers,dc=example
 objectClass: top
 objectClass: groupOfUniqueNames
 objectClass: orclACPgroup
 cn: CommonUsers
 
-dn: cn=DirAdmins,dc=ctbc
+dn: cn=DirAdmins,dc=example
 objectClass: top
 objectClass: groupOfUniqueNames
 objectClass: orclACPgroup
 cn: DirAdmins
 
-dn: cn=ata-root,dc=ctbc
+dn: cn=ata-root,dc=example
 objectClass: top
 objectClass: container
 cn: ata-root
-orclaci: access to attr=(*) AppendToAll by group="cn=DirAdmins,dc=ctbc" (search,read,write,compare)
-orclaci: access to entry AppendToAll by group="cn=DirAdmins,dc=ctbc" (browse,add,delete,proxy)
+orclaci: access to attr=(*) AppendToAll by group="cn=DirAdmins,dc=example" (search,read,write,compare)
+orclaci: access to entry AppendToAll by group="cn=DirAdmins,dc=example" (browse,add,delete,proxy)
 
-dn: cn=ata-context,cn=ata-root,dc=ctbc
+dn: cn=ata-context,cn=ata-root,dc=example
 objectClass: top
 objectClass: container
 cn: ata-context
-orclaci: access to attr=(*) by group="cn=SecurityAdmins,dc=ctbc" (read,search,write,compare) by * (none)
+orclaci: access to attr=(*) by group="cn=SecurityAdmins,dc=example" (read,search,write,compare) by * (none)
 
-dn: cn=ata-extended,cn=ata-context,cn=ata-root,dc=ctbc
+dn: cn=ata-extended,cn=ata-context,cn=ata-root,dc=example
 objectClass: top
 objectClass: container
 cn: ata-extended
-orclaci: access to attr=(*) filter=(objectclass=container) by group="cn=DirAdmins,dc=ctbc" (read,search,write,compare)
+orclaci: access to attr=(*) filter=(objectclass=container) by group="cn=DirAdmins,dc=example" (read,search,write,compare)

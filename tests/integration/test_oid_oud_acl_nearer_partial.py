@@ -27,17 +27,17 @@ class TestsFlextLdifOidOudAclNearerPartial:
     """A partial nearer grant splits the farther denial by attribute."""
 
     INPUT: ClassVar[str] = (
-        "dn: dc=ctbc\nobjectClass: top\nobjectClass: domain\ndc: ctbc\n\n"
-        "dn: cn=membro,dc=ctbc\nobjectClass: top\nobjectClass: person\n"
+        "dn: dc=example\nobjectClass: top\nobjectClass: domain\ndc: example\n\n"
+        "dn: cn=membro,dc=example\nobjectClass: top\nobjectClass: person\n"
         "cn: membro\nsn: membro\n\n"
-        "dn: cn=g,dc=ctbc\nobjectClass: top\nobjectClass: groupOfUniqueNames\n"
-        "objectClass: orclPrivilegeGroup\ncn: g\nuniqueMember: cn=x,dc=ctbc\n\n"
-        "dn: cn=p,dc=ctbc\nobjectClass: top\nobjectClass: orclContainer\ncn: p\n"
-        'orclaci: access to attr=(*) by group="cn=g,dc=ctbc" '
+        "dn: cn=g,dc=example\nobjectClass: top\nobjectClass: groupOfUniqueNames\n"
+        "objectClass: orclPrivilegeGroup\ncn: g\nuniqueMember: cn=x,dc=example\n\n"
+        "dn: cn=p,dc=example\nobjectClass: top\nobjectClass: orclContainer\ncn: p\n"
+        'orclaci: access to attr=(*) by group="cn=g,dc=example" '
         "(read,search,write,compare) by * (read,search,nowrite,compare)\n\n"
-        "dn: cn=e,cn=p,dc=ctbc\nobjectClass: top\nobjectClass: orclContainer\n"
+        "dn: cn=e,cn=p,dc=example\nobjectClass: top\nobjectClass: orclContainer\n"
         "cn: e\ndescription: d\n"
-        'orclentrylevelaci: access to attr=(description) by dn="cn=membro,dc=ctbc" '
+        'orclentrylevelaci: access to attr=(description) by dn="cn=membro,dc=example" '
         "(read,search,write,compare)\n"
     )
 
@@ -51,29 +51,29 @@ class TestsFlextLdifOidOudAclNearerPartial:
             "write",
         )
         tm.that(
-            acis["cn=p,dc=ctbc"],
+            acis["cn=p,dc=example"],
             has=(
                 '(targetattr="description")(version 3.0; acl "orclaci 1.2 R5"; '
                 'deny (write) (userdn="ldap:///anyone" and not '
-                '(groupdn="ldap:///cn=g,dc=ctbc" or '
-                'userdn="ldap:///cn=membro,dc=ctbc"));)'
+                '(groupdn="ldap:///cn=g,dc=example" or '
+                'userdn="ldap:///cn=membro,dc=example"));)'
             ),
         )
         tm.that(
-            acis["cn=p,dc=ctbc"],
+            acis["cn=p,dc=example"],
             has=(
                 '(targetattr!="description")(version 3.0; acl "orclaci 1.2 R5"; '
                 'deny (write) (userdn="ldap:///anyone" and not '
-                'groupdn="ldap:///cn=g,dc=ctbc");)'
+                'groupdn="ldap:///cn=g,dc=example");)'
             ),
         )
         tm.that(
-            acis["cn=e,cn=p,dc=ctbc"],
+            acis["cn=e,cn=p,dc=example"],
             eq=[
                 (
                     '(targetattr="description")(targetscope="base")(version 3.0; '
                     'acl "orclentrylevelaci 1.1 R2"; allow (search,write) '
-                    'userdn="ldap:///cn=membro,dc=ctbc";)'
+                    'userdn="ldap:///cn=membro,dc=example";)'
                 )
             ],
         )

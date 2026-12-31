@@ -31,12 +31,12 @@ class TestsFlextLdifOidOudDnUtf8:
         output_dir.mkdir()
         names = ("gilbertojosé.hermann", "Élio", "joão")
         entries = "".join(
-            f"dn: uid={name},dc=ctbc\nobjectClass: top\nobjectClass: account\n"
+            f"dn: uid={name},dc=example\nobjectClass: top\nobjectClass: account\n"
             f"uid: {name}\n\n"
             for name in names
         )
         (input_dir / "data.ldif").write_text(
-            "dn: dc=ctbc\nobjectClass: top\nobjectClass: domain\ndc: ctbc\n\n"
+            "dn: dc=example\nobjectClass: top\nobjectClass: domain\ndc: example\n\n"
             + entries,
             encoding="utf-8",
         )
@@ -48,7 +48,7 @@ class TestsFlextLdifOidOudDnUtf8:
                 settings=m.Ldif.TransformConfig.servers(
                     source_server=c.Tests.OID,
                     target_server=c.Tests.OUD,
-                    base_dn="dc=ctbc",
+                    base_dn="dc=example",
                 ),
                 options=m.Ldif.MigrateOptions(output_filename="data.ldif"),
             )
@@ -61,4 +61,4 @@ class TestsFlextLdifOidOudDnUtf8:
             elif line.startswith("dn: "):
                 dns.add(line.removeprefix("dn: "))
         for name in names:
-            tm.that(f"uid={name},dc=ctbc" in dns, eq=True)
+            tm.that(f"uid={name},dc=example" in dns, eq=True)
