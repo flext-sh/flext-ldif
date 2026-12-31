@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
+from flext_ldif import c
 
 if TYPE_CHECKING:
     from flext_ldif import t
@@ -25,7 +25,7 @@ class FlextLdifUtilitiesMetadataSpacing:
             The trailing whitespace of ``definition[:position]``.
 
         """
-        before = flext_ldif.c.Ldif.WHITESPACE_TRAILING_RE.search(definition[:position])
+        before = c.Ldif.WHITESPACE_TRAILING_RE.search(definition[:position])
         return before.group(1) if before else ""
 
     @staticmethod

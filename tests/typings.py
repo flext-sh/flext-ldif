@@ -11,7 +11,7 @@ from typing import Literal
 
 from flext_tests import FlextTestsTypes
 
-from flext_ldif import FlextLdifTypes
+from tests import FlextLdifTypes
 
 
 class TestsFlextLdifTypes(FlextTestsTypes, FlextLdifTypes):

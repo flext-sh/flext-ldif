@@ -11,8 +11,7 @@ from collections.abc import MutableSequence
 from types import MappingProxyType
 from typing import ClassVar, override
 
-import flext_ldif
-from flext_ldif import c, p, t, u
+from flext_ldif import c, m, p, r, t, u
 from flext_ldif.servers import FlextLdifServersRfc
 from flext_ldif.servers._rfc import (
     FlextLdifConstantsServersRfc,
@@ -313,17 +312,17 @@ class FlextLdifServersOpenldap(FlextLdifServersRfc):
                 The validated ACL model.
 
             """
-            return flext_ldif.m.Ldif.Acl(
+            return m.Ldif.Acl(
                 name=FlextLdifServersOpenldap.Constants.ACL_DEFAULT_NAME,
-                target=flext_ldif.m.Ldif.AclTarget.model_validate({
+                target=m.Ldif.AclTarget.model_validate({
                     "target_dn": what,
                     "attributes": attributes,
                 }),
-                subject=flext_ldif.m.Ldif.AclSubject(
+                subject=m.Ldif.AclSubject(
                     subject_type=c.Ldif.AclSubjectType.ALL,
                     subject_value=subject_value,
                 ),
-                permissions=flext_ldif.m.Ldif.AclPermissions(
+                permissions=m.Ldif.AclPermissions(
                     read="read" in access,
                     write="write" in access,
                     add="write" in access,
@@ -331,7 +330,7 @@ class FlextLdifServersOpenldap(FlextLdifServersRfc):
                     search="read" in access,
                     compare="read" in access,
                 ),
-                metadata=flext_ldif.m.Ldif.ServerMetadata.model_validate(
+                metadata=m.Ldif.ServerMetadata.model_validate(
                     u.Ldif.server_metadata_for(
                         self._get_server_type(),
                         extensions={"original_format": acl_line},
@@ -354,7 +353,7 @@ class FlextLdifServersOpenldap(FlextLdifServersRfc):
             try:
                 return self._parse_openldap_acl(acl_line)
             except c.Ldif.EXC_LDIF_PARSE as e:
-                return flext_ldif.r[p.Ldif.Acl].fail_op("OpenLDAP 2.x ACL parsing", e)
+                return r[p.Ldif.Acl].fail_op("OpenLDAP 2.x ACL parsing", e)
 
         def _parse_openldap_acl(self, acl_line: str) -> p.Result[p.Ldif.Acl]:
             """Parse OpenLDAP 2.x ACL content.
@@ -370,7 +369,7 @@ class FlextLdifServersOpenldap(FlextLdifServersRfc):
             acl_content = self._strip_acl_prefix_and_index(acl_line)
             what, attributes = self._parse_what_clause(acl_content)
             if what is None:
-                return flext_ldif.r[p.Ldif.Acl].fail(
+                return r[p.Ldif.Acl].fail(
                     "OpenLDAP 2.x ACL has no 'to <what> by <who> <access>' "
                     f"clause: {acl_line!r}",
                 )
@@ -382,7 +381,7 @@ class FlextLdifServersOpenldap(FlextLdifServersRfc):
                 access,
                 acl_line,
             )
-            return flext_ldif.r[p.Ldif.Acl].ok(acl)
+            return r[p.Ldif.Acl].ok(acl)
 
         @staticmethod
         def _parse_by_clauses(acl_content: str) -> tuple[str, str]:
@@ -482,7 +481,7 @@ class FlextLdifServersOpenldap(FlextLdifServersRfc):
             try:
                 return self._write_openldap_acl(acl_data)
             except c.Ldif.EXC_LDIF_PARSE as e:
-                return flext_ldif.r[str].fail_op("OpenLDAP 2.x ACL write", e)
+                return r[str].fail_op("OpenLDAP 2.x ACL write", e)
 
         @staticmethod
         def _write_openldap_acl(acl_data: p.Ldif.Acl) -> p.Result[str]:
@@ -497,7 +496,7 @@ class FlextLdifServersOpenldap(FlextLdifServersRfc):
 
             """
             if acl_data.raw_acl:
-                return flext_ldif.r[str].ok(acl_data.raw_acl)
+                return r[str].ok(acl_data.raw_acl)
             constants = FlextLdifServersOpenldap.Constants
             what = (
                 acl_data.target.target_dn
@@ -520,7 +519,7 @@ class FlextLdifServersOpenldap(FlextLdifServersRfc):
                 if perms:
                     acl_parts.append(",".join(perms))
             acl_str = " ".join(acl_parts)
-            return flext_ldif.r[str].ok(acl_str)
+            return r[str].ok(acl_str)
 
     class Entry(FlextLdifServersRfcEntry):
         """OpenLDAP 2.x entry server (nested)."""

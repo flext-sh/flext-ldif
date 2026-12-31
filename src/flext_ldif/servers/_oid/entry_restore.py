@@ -9,8 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import t
+from flext_ldif import t, u
 from flext_ldif.servers._oid import FlextLdifServersOidEntryBoolean
 from flext_ldif.servers._rfc import FlextLdifServersRfcEntry
 
@@ -52,7 +51,7 @@ class FlextLdifServersOidEntryRestore(
             changed = True
         if not changed:
             return restored_entry
-        return flext_ldif.u.Ldif.entry_with_attributes(restored_entry, restored_attrs)
+        return u.Ldif.entry_with_attributes(restored_entry, restored_attrs)
 
 
 __all__: list[str] = ["FlextLdifServersOidEntryRestore"]

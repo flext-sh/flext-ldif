@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
+from flext_ldif import c
 
 if TYPE_CHECKING:
     from flext_ldif import p
@@ -59,7 +59,7 @@ class FlextLdifUtilitiesServerDetect:
         if not settings.name_regex:
             return []
         name_candidates: list[str] = []
-        name_matches: list[str | tuple[str, ...]] = flext_ldif.c.Ldif.compile_pattern(
+        name_matches: list[str | tuple[str, ...]] = c.Ldif.compile_pattern(
             settings.name_regex,
             ignorecase=True,
         ).findall(value)
@@ -120,9 +120,7 @@ class FlextLdifUtilitiesServerDetect:
             for name in normalized
         ):
             return True
-        object_classes = normalized.get(
-            flext_ldif.c.Ldif.DictKeys.OBJECTCLASS.lower(), []
-        )
+        object_classes = normalized.get(c.Ldif.DictKeys.OBJECTCLASS.lower(), [])
         return any(oc.lower() in markers.objectclass_names for oc in object_classes)
 
     @staticmethod
@@ -165,9 +163,7 @@ class FlextLdifUtilitiesServerDetect:
             return bool(
                 check_value
                 and settings.oid_pattern
-                and flext_ldif.c.Ldif.compile_pattern(settings.oid_pattern).search(
-                    check_value
-                ),
+                and c.Ldif.compile_pattern(settings.oid_pattern).search(check_value),
             )
 
         oid_value = value if isinstance(value, str) else value.oid

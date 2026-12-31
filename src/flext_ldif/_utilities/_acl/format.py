@@ -9,8 +9,7 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import t
+from flext_ldif import c, t
 
 if TYPE_CHECKING:
     from flext_ldif import p
@@ -79,7 +78,7 @@ class FlextLdifUtilitiesACLFormat:
 
             """
             char_ord = ord(char)
-            rfc_format = flext_ldif.c.Ldif
+            rfc_format = c.Ldif
             ascii_min = rfc_format.ASCII_PRINTABLE_MIN
             ascii_max = rfc_format.ASCII_PRINTABLE_MAX
             if char_ord < ascii_min or char_ord > ascii_max or char == '"':

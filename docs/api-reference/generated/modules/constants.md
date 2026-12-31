@@ -1,10 +1,10 @@
 # flext_ldif.constants
 
+<!-- @flext-generated: full -->
+
 <!-- TOC START -->
 
 <!-- TOC END -->
-
-<!-- AUTO-GENERATED — DO NOT EDIT MANUALLY -->
 
 ::: flext_ldif.constants
 

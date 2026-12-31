@@ -15,8 +15,20 @@ if TYPE_CHECKING:
 
 
 if TYPE_CHECKING:
-    from flext_ldif import m, p
-    from flext_ldif._protocols import FlextLdifProtocolsBase
+    from flext_ldif import m
+    from flext_ldif._protocols import (
+        FlextLdifProtocolsAclConvert,
+        FlextLdifProtocolsBase,
+        FlextLdifProtocolsCollections,
+        FlextLdifProtocolsDomainAcl,
+        FlextLdifProtocolsDomainEntry,
+        FlextLdifProtocolsDomainSchema,
+        FlextLdifProtocolsResults,
+    )
+    from flext_ldif._protocols._settings import (
+        FlextLdifProtocolsSettingsMigrate,
+        FlextLdifProtocolsSettingsRules,
+    )
 
 
 class FlextLdifProtocolsDomain:
@@ -41,12 +53,15 @@ class FlextLdifProtocolsDomain:
         @property
         def entry_server(self) -> FlextLdifProtocolsDomain.EntryServer: ...
 
-        def parse_ldif(self, value: str) -> p.Result[p.Ldif.ParseResponse]: ...
+        def parse_ldif(
+            self, value: str
+        ) -> p.Result[FlextLdifProtocolsResults.ParseResponse]: ...
 
         def write(
             self,
-            entries: MutableSequence[p.Ldif.Entry],
-            write_options: p.Ldif.WriteFormatOptions | None = None,
+            entries: MutableSequence[FlextLdifProtocolsDomainEntry.Entry],
+            write_options: FlextLdifProtocolsSettingsMigrate.WriteFormatOptions
+            | None = None,
         ) -> p.Result[str]: ...
 
     @runtime_checkable
@@ -55,34 +70,40 @@ class FlextLdifProtocolsDomain:
 
         def parse_server(
             self, value: str
-        ) -> p.Result[p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass]: ...
+        ) -> p.Result[
+            FlextLdifProtocolsDomainSchema.SchemaAttribute | m.Ldif.SchemaObjectClass
+        ]: ...
 
         def parse_input(
             self, schema_text: str
-        ) -> p.Result[p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass]: ...
+        ) -> p.Result[
+            FlextLdifProtocolsDomainSchema.SchemaAttribute | m.Ldif.SchemaObjectClass
+        ]: ...
 
         def parse_attribute(
             self, definition: str
-        ) -> p.Result[p.Ldif.SchemaAttribute]: ...
+        ) -> p.Result[FlextLdifProtocolsDomainSchema.SchemaAttribute]: ...
 
         def parse_objectclass(
             self, definition: str
-        ) -> p.Result[p.Ldif.SchemaObjectClass]: ...
+        ) -> p.Result[FlextLdifProtocolsDomainSchema.SchemaObjectClass]: ...
 
         def can_handle_attribute(self, attr_definition: str) -> bool: ...
 
         def can_handle_objectclass(self, oc_definition: str) -> bool: ...
 
         def write(
-            self, model: p.Ldif.SchemaAttribute | m.Ldif.SchemaObjectClass
+            self,
+            model: FlextLdifProtocolsDomainSchema.SchemaAttribute
+            | m.Ldif.SchemaObjectClass,
         ) -> p.Result[str]: ...
 
         def write_attribute(
-            self, attr_data: p.Ldif.SchemaAttribute
+            self, attr_data: FlextLdifProtocolsDomainSchema.SchemaAttribute
         ) -> p.Result[str]: ...
 
         def write_objectclass(
-            self, oc_data: p.Ldif.SchemaObjectClass
+            self, oc_data: FlextLdifProtocolsDomainSchema.SchemaObjectClass
         ) -> p.Result[str]: ...
 
     @runtime_checkable
@@ -93,19 +114,21 @@ class FlextLdifProtocolsDomain:
 
         def matches_acl_attribute(self, attribute_name: str) -> bool: ...
 
-        def parse_server(self, value: str) -> p.Result[p.Ldif.Acl]: ...
+        def parse_server(
+            self, value: str
+        ) -> p.Result[FlextLdifProtocolsDomainAcl.Acl]: ...
 
         def can_handle_acl(self, acl_line: str | m.Ldif.Acl) -> bool: ...
 
-        def write(self, acl_data: p.Ldif.Acl) -> p.Result[str]: ...
+        def write(self, acl_data: FlextLdifProtocolsDomainAcl.Acl) -> p.Result[str]: ...
 
         def convert_directory_acls(
             self,
-            entries: Sequence[p.Ldif.Entry],
+            entries: Sequence[FlextLdifProtocolsDomainEntry.Entry],
             *,
             target_server_type: str,
             suffix: str,
-        ) -> p.Result[p.Ldif.AclDirectoryConversion]:
+        ) -> p.Result[FlextLdifProtocolsAclConvert.AclDirectoryConversion]:
             """Convert the ACLs of a whole source directory for one target.
 
             A dialect pair without a directory conversion returns an empty
@@ -119,11 +142,11 @@ class FlextLdifProtocolsDomain:
 
         def parse_server(
             self, value: str
-        ) -> p.Result[MutableSequence[p.Ldif.Entry]]: ...
+        ) -> p.Result[MutableSequence[FlextLdifProtocolsDomainEntry.Entry]]: ...
 
         def parse_input(
             self, ldif_text: str
-        ) -> MutableSequence[p.Ldif.Entry] | None: ...
+        ) -> MutableSequence[FlextLdifProtocolsDomainEntry.Entry] | None: ...
 
         def can_handle(
             self, entry_dn: str, attributes: t.MutableStrSequenceMapping
@@ -131,12 +154,14 @@ class FlextLdifProtocolsDomain:
 
         def parse_entry(
             self, entry_dn: str, entry_attrs: t.MutableStrSequenceMapping
-        ) -> p.Result[p.Ldif.Entry]: ...
+        ) -> p.Result[FlextLdifProtocolsDomainEntry.Entry]: ...
 
         def write(
             self,
-            entry_data: p.Ldif.Entry | MutableSequence[p.Ldif.Entry],
-            write_options: p.Ldif.WriteFormatOptions | None = None,
+            entry_data: FlextLdifProtocolsDomainEntry.Entry
+            | MutableSequence[FlextLdifProtocolsDomainEntry.Entry],
+            write_options: FlextLdifProtocolsSettingsMigrate.WriteFormatOptions
+            | None = None,
         ) -> p.Result[str]: ...
 
     @runtime_checkable
@@ -145,13 +170,13 @@ class FlextLdifProtocolsDomain:
 
         def categorize_entries(
             self,
-            entries: MutableSequence[p.Ldif.Entry],
-        ) -> p.Result[p.Ldif.FlexibleCategories]: ...
+            entries: MutableSequence[FlextLdifProtocolsDomainEntry.Entry],
+        ) -> p.Result[FlextLdifProtocolsCollections.FlexibleCategories]: ...
 
         def categorize_entry(
             self,
-            entry: p.Ldif.Entry,
-            rules: p.Ldif.CategoryRules
+            entry: FlextLdifProtocolsDomainEntry.Entry,
+            rules: FlextLdifProtocolsSettingsRules.CategoryRules
             | MutableMapping[str, str | MutableSequence[str] | None]
             | t.MutableJsonMapping
             | None = None,
@@ -160,24 +185,27 @@ class FlextLdifProtocolsDomain:
 
         def filter_by_base_dn(
             self,
-            categories: p.Ldif.FlexibleCategories,
-        ) -> p.Ldif.FlexibleCategories: ...
+            categories: FlextLdifProtocolsCollections.FlexibleCategories,
+        ) -> FlextLdifProtocolsCollections.FlexibleCategories: ...
 
         def validate_dns(
             self,
-            entries: MutableSequence[p.Ldif.Entry] | m.Ldif.ParseResponse,
-        ) -> p.Result[MutableSequence[p.Ldif.Entry]]: ...
+            entries: MutableSequence[FlextLdifProtocolsDomainEntry.Entry]
+            | m.Ldif.ParseResponse,
+        ) -> p.Result[MutableSequence[FlextLdifProtocolsDomainEntry.Entry]]: ...
 
         def filter_schema_by_oids(
             self,
-            schema_entries: MutableSequence[p.Ldif.Entry],
-        ) -> p.Result[MutableSequence[p.Ldif.Entry]]: ...
+            schema_entries: MutableSequence[FlextLdifProtocolsDomainEntry.Entry],
+        ) -> p.Result[MutableSequence[FlextLdifProtocolsDomainEntry.Entry]]: ...
 
     @runtime_checkable
     class EntryStep(Protocol):
         """Callable step contract for entry-processing pipelines."""
 
-        def __call__(self, item: p.Ldif.Entry) -> p.Result[p.Ldif.Entry]:
+        def __call__(
+            self, item: FlextLdifProtocolsDomainEntry.Entry
+        ) -> p.Result[FlextLdifProtocolsDomainEntry.Entry]:
             """Transform one entry and return the canonical result container."""
             ...
 

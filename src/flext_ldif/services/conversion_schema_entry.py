@@ -16,8 +16,7 @@ from abc import ABC
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import c, p
+from flext_ldif import c, m, p, r, u
 from flext_ldif.services import FlextLdifConversionSchema
 
 if TYPE_CHECKING:
@@ -66,12 +65,12 @@ class FlextLdifConversionSchemaEntry(
         parse_result = (
             self._validate_parsed_schema(
                 source_schema.parse_attribute(value),
-                flext_ldif.m.Ldif.SchemaAttribute,
+                m.Ldif.SchemaAttribute,
             )
             if schema_item_kind == c.Ldif.SchemaItemKind.ATTRIBUTE
             else self._validate_parsed_schema(
                 source_schema.parse_objectclass(value),
-                flext_ldif.m.Ldif.SchemaObjectClass,
+                m.Ldif.SchemaObjectClass,
             )
         )
         return parse_result.map_error(
@@ -99,22 +98,21 @@ class FlextLdifConversionSchemaEntry(
 
         """
         if schema_item_kind == c.Ldif.SchemaItemKind.ATTRIBUTE:
-            if not isinstance(parsed_item, flext_ldif.m.Ldif.SchemaAttribute):
-                return flext_ldif.r[str].fail(
+            if not isinstance(parsed_item, m.Ldif.SchemaAttribute):
+                return r[str].fail(
                     f"Expected SchemaAttribute for "
                     f"{schema_field_name}, got {type(parsed_item).__name__}",
                 )
             write_result = target_schema.write_attribute(parsed_item)
         else:
-            if not isinstance(parsed_item, flext_ldif.m.Ldif.SchemaObjectClass):
-                return flext_ldif.r[str].fail(
+            if not isinstance(parsed_item, m.Ldif.SchemaObjectClass):
+                return r[str].fail(
                     f"Expected SchemaObjectClass for "
                     f"{schema_field_name}, got {type(parsed_item).__name__}",
                 )
             write_result = target_schema.write_objectclass(parsed_item)
         return (
-            flext_ldif
-            .r[str]
+            r[str]
             .from_result(write_result)
             .map_error(
                 lambda error: error or f"Failed to write converted {schema_field_name}",
@@ -133,18 +131,16 @@ class FlextLdifConversionSchemaEntry(
             The resulting ``p.Result[p.Ldif.Entry]``.
 
         """
-        if entry.attributes is None or not flext_ldif.u.Ldif.detects_schema_entry(
-            entry
-        ):
-            return flext_ldif.r[p.Ldif.Entry].ok(entry)
+        if entry.attributes is None or not u.Ldif.detects_schema_entry(entry):
+            return r[p.Ldif.Entry].ok(entry)
         schema_pair = self._resolve_schema_pair(source_server, target_server)
         if schema_pair.failure:
-            return flext_ldif.r[p.Ldif.Entry].from_failure(schema_pair)
+            return r[p.Ldif.Entry].from_failure(schema_pair)
         source_schema, target_schema = schema_pair.value
         schema_fields = self._schema_fields_to_convert(entry)
         if not schema_fields:
-            return flext_ldif.r[p.Ldif.Entry].ok(entry)
-        converted_fields_result = flext_ldif.r[tuple[str, list[str]]].traverse(
+            return r[p.Ldif.Entry].ok(entry)
+        converted_fields_result = r[tuple[str, list[str]]].traverse(
             schema_fields,
             lambda field: self._convert_one_schema_field(
                 source_schema,
@@ -153,8 +149,8 @@ class FlextLdifConversionSchemaEntry(
             ),
         )
         if converted_fields_result.failure:
-            return flext_ldif.r[p.Ldif.Entry].from_failure(converted_fields_result)
-        return flext_ldif.r[p.Ldif.Entry].ok(
+            return r[p.Ldif.Entry].from_failure(converted_fields_result)
+        return r[p.Ldif.Entry].ok(
             self._entry_with_converted_fields(entry, converted_fields_result.value),
         )
 
@@ -175,9 +171,7 @@ class FlextLdifConversionSchemaEntry(
             role="Source",
         )
         if source_schema_result.failure:
-            return flext_ldif.r[
-                tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]
-            ].from_failure(
+            return r[tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]].from_failure(
                 source_schema_result,
             )
         target_schema_result = self._resolve_schema_server(
@@ -185,12 +179,10 @@ class FlextLdifConversionSchemaEntry(
             role="Target",
         )
         if target_schema_result.failure:
-            return flext_ldif.r[
-                tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]
-            ].from_failure(
+            return r[tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]].from_failure(
                 target_schema_result,
             )
-        return flext_ldif.r[tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]].ok(
+        return r[tuple[p.Ldif.SchemaServer, p.Ldif.SchemaServer]].ok(
             (source_schema_result.value, target_schema_result.value),
         )
 
@@ -230,7 +222,7 @@ class FlextLdifConversionSchemaEntry(
 
         """
         attr_name, schema_item_kind, values = field
-        converted_values = flext_ldif.r[str].traverse(
+        converted_values = r[str].traverse(
             values,
             lambda value: self._convert_schema_entry_value(
                 source_schema,

@@ -9,10 +9,15 @@ from __future__ import annotations
 from collections.abc import MutableMapping, MutableSequence
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import _models, c, p, t
-from flext_ldif._models import FlextLdifModelsDomainEntryControl
-from flext_ldif._utilities import _parser
+from flext_ldif import FlextLdifModels, c, p, r, t
+from flext_ldif._models import (
+    FlextLdifModelsDomainEntryChangeOperationValue,
+    FlextLdifModelsDomainEntryControl,
+)
+from flext_ldif._utilities._parser import (
+    FlextLdifUtilitiesParserMetadata,
+    FlextLdifUtilitiesParserValues,
+)
 
 if TYPE_CHECKING:
     from typing import ClassVar
@@ -136,7 +141,7 @@ class FlextLdifUtilitiesParserRecord:
         }:
             return False
         if key_lower == "newrdn":
-            state.newrdn = _parser.FlextLdifUtilitiesParserValues.decode_value(value)[0]
+            state.newrdn = FlextLdifUtilitiesParserValues.decode_value(value)[0]
             return True
         if key_lower == "deleteoldrdn":
             state.deleteoldrdn = value.strip(c.Ldif.VALUE_FILL).lower() in {
@@ -146,9 +151,7 @@ class FlextLdifUtilitiesParserRecord:
             }
             return True
         if key_lower == "newsuperior":
-            state.newsuperior = (_parser.FlextLdifUtilitiesParserValues).decode_value(
-                value
-            )[0]
+            state.newsuperior = (FlextLdifUtilitiesParserValues).decode_value(value)[0]
             return True
         return False
 
@@ -172,11 +175,9 @@ class FlextLdifUtilitiesParserRecord:
                 state.current_change_operation,
                 state.change_operations,
             )
-            state.current_change_operation = (
-                flext_ldif.FlextLdifModels.Ldif.ChangeOperation(
-                    operation=FlextLdifUtilitiesParserRecord._MODIFY_OPS[key_lower],
-                    attribute=decoded.value,
-                )
+            state.current_change_operation = FlextLdifModels.Ldif.ChangeOperation(
+                operation=FlextLdifUtilitiesParserRecord._MODIFY_OPS[key_lower],
+                attribute=decoded.value,
             )
             return None
         if state.current_change_operation is not None:
@@ -186,7 +187,7 @@ class FlextLdifUtilitiesParserRecord:
                     "values": [
                         *operation.values,
                         (
-                            _models.FlextLdifModelsDomainEntryChangeOperationValue
+                            FlextLdifModelsDomainEntryChangeOperationValue
                         ).ChangeOperationValue(
                             value=decoded.value,
                             value_origin=decoded.value_origin,
@@ -239,13 +240,11 @@ class FlextLdifUtilitiesParserRecord:
         """
         if key_lower == "control":
             state.controls.append(
-                (_parser.FlextLdifUtilitiesParserValues).build_control(
-                    remainder.lstrip()
-                ),
+                (FlextLdifUtilitiesParserValues).build_control(remainder.lstrip()),
             )
             return True
         if key_lower == "dn":
-            decoded_dn, origin, _ = _parser.FlextLdifUtilitiesParserValues.decode_value(
+            decoded_dn, origin, _ = FlextLdifUtilitiesParserValues.decode_value(
                 remainder
             )
             state.dn = decoded_dn
@@ -288,7 +287,7 @@ class FlextLdifUtilitiesParserRecord:
         if cls._apply_special_line(state, key.lower(), remainder):
             return
         decoded = cls._DecodedValue(
-            *_parser.FlextLdifUtilitiesParserValues.decode_value(remainder)
+            *FlextLdifUtilitiesParserValues.decode_value(remainder)
         )
         attribute_name = key
         if state.changetype == c.Ldif.ChangeType.MODIFY:
@@ -308,9 +307,9 @@ class FlextLdifUtilitiesParserRecord:
             The resulting ``FlextLdifModels.Ldif.Entry``.
 
         """
-        return flext_ldif.FlextLdifModels.Ldif.Entry(
-            dn=flext_ldif.FlextLdifModels.Ldif.DN(value=state.dn.strip()),
-            attributes=flext_ldif.FlextLdifModels.Ldif.Attributes.model_validate({
+        return FlextLdifModels.Ldif.Entry(
+            dn=FlextLdifModels.Ldif.DN(value=state.dn.strip()),
+            attributes=FlextLdifModels.Ldif.Attributes.model_validate({
                 "attributes": state.attrs,
                 "attribute_metadata": state.attribute_metadata,
             }),
@@ -322,7 +321,7 @@ class FlextLdifUtilitiesParserRecord:
             deleteoldrdn=state.deleteoldrdn,
             newsuperior=state.newsuperior,
             raw_record_lines=list(state.raw_record_lines),
-            metadata=_parser.FlextLdifUtilitiesParserMetadata.build_rfc_entry_metadata(
+            metadata=FlextLdifUtilitiesParserMetadata.build_rfc_entry_metadata(
                 state.dn.strip(),
                 state.raw_record_lines,
                 state.comments,
@@ -360,7 +359,7 @@ class FlextLdifUtilitiesParserRecord:
             try:
                 FlextLdifUtilitiesParserRecord._parse_data_line(state, line)
             except ValueError as exc:
-                return flext_ldif.r[flext_ldif.FlextLdifModels.Ldif.Entry].fail(
+                return r[FlextLdifModels.Ldif.Entry].fail(
                     str(exc),
                     error_data={c.Ldif.RECORD_LINE_INDEX: index},
                     exception=exc,
@@ -370,14 +369,12 @@ class FlextLdifUtilitiesParserRecord:
             state.change_operations,
         )
         if not state.has_dn:
-            return flext_ldif.r[flext_ldif.FlextLdifModels.Ldif.Entry].fail(
-                "No DN found in entry"
-            )
+            return r[FlextLdifModels.Ldif.Entry].fail("No DN found in entry")
         try:
             entry = FlextLdifUtilitiesParserRecord._build_entry(state)
-            return flext_ldif.r[flext_ldif.FlextLdifModels.Ldif.Entry].ok(entry)
+            return r[FlextLdifModels.Ldif.Entry].ok(entry)
         except ValueError as exc:
-            return flext_ldif.r[flext_ldif.FlextLdifModels.Ldif.Entry].fail(
+            return r[FlextLdifModels.Ldif.Entry].fail(
                 f"Failed to create entry {state.dn}: {exc}", exception=exc
             )
 

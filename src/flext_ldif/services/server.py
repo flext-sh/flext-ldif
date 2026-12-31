@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import m, p, s, t
+from flext_ldif import c, m, p, r, s, t, u
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, MutableSequence
@@ -29,14 +28,12 @@ class FlextLdifServer(s[p.Ldif.Response], m.Ldif.RegistryPortOptions):
 
         """
         if not isinstance(server, p.Ldif.ServerServer):
-            return flext_ldif.r[bool].fail_op(
-                "register LDIF server", "Invalid server capability"
-            )
+            return r[bool].fail_op("register LDIF server", "Invalid server capability")
         try:
-            name = flext_ldif.u.Ldif.normalize_server_type(server.server_type).value
+            name = u.Ldif.normalize_server_type(server.server_type).value
         except ValueError as exc:
-            return flext_ldif.r[bool].fail_op("register LDIF server", exc)
-        return self.registry.register_plugin(flext_ldif.c.Ldif.SERVERS, name, server)
+            return r[bool].fail_op("register LDIF server", exc)
+        return self.registry.register_plugin(c.Ldif.SERVERS, name, server)
 
     def unregister_server(self, server_type: str) -> p.Result[bool]:
         """Remove the actual registry entry so a replacement can be registered.
@@ -47,10 +44,10 @@ class FlextLdifServer(s[p.Ldif.Response], m.Ldif.RegistryPortOptions):
 
         """
         try:
-            name = flext_ldif.u.Ldif.normalize_server_type(server_type).value
+            name = u.Ldif.normalize_server_type(server_type).value
         except ValueError as exc:
-            return flext_ldif.r[bool].fail_op("unregister LDIF server", exc)
-        return self.registry.unregister_plugin(flext_ldif.c.Ldif.SERVERS, name)
+            return r[bool].fail_op("unregister LDIF server", exc)
+        return self.registry.unregister_plugin(c.Ldif.SERVERS, name)
 
     def server(self, server_type: str) -> p.Result[p.Ldif.ServerServer]:
         """Resolve a dialect by canonical name while preserving lookup failures.
@@ -62,18 +59,18 @@ class FlextLdifServer(s[p.Ldif.Response], m.Ldif.RegistryPortOptions):
 
         """
         try:
-            name = flext_ldif.u.Ldif.normalize_server_type(server_type).value
+            name = u.Ldif.normalize_server_type(server_type).value
         except ValueError as exc:
-            return flext_ldif.r[p.Ldif.ServerServer].fail_op("resolve LDIF server", exc)
-        result = self.registry.fetch_plugin(flext_ldif.c.Ldif.SERVERS, name)
+            return r[p.Ldif.ServerServer].fail_op("resolve LDIF server", exc)
+        result = self.registry.fetch_plugin(c.Ldif.SERVERS, name)
         if result.failure:
-            return flext_ldif.r[p.Ldif.ServerServer].from_failure(result)
+            return r[p.Ldif.ServerServer].from_failure(result)
         server = result.value
         if not isinstance(server, p.Ldif.ServerServer):
-            return flext_ldif.r[p.Ldif.ServerServer].fail_op(
+            return r[p.Ldif.ServerServer].fail_op(
                 "resolve LDIF server", "Registered value is not a server capability"
             )
-        return flext_ldif.r[p.Ldif.ServerServer].ok(server)
+        return r[p.Ldif.ServerServer].ok(server)
 
     def resolve_base_server(self, server_type: str) -> p.Result[p.Ldif.ServerServer]:
         """Return the registered original dialect instance."""
@@ -161,7 +158,7 @@ class FlextLdifServer(s[p.Ldif.Response], m.Ldif.RegistryPortOptions):
             registry.
 
         """
-        return self.registry.list_plugins(flext_ldif.c.Ldif.SERVERS).map(sorted)
+        return self.registry.list_plugins(c.Ldif.SERVERS).map(sorted)
 
     def summarize_registry(self) -> p.Result[t.Ldif.MutableMetadataInputMapping]:
         """Report real stored dialects and fail if any stored value is invalid.
@@ -173,15 +170,13 @@ class FlextLdifServer(s[p.Ldif.Response], m.Ldif.RegistryPortOptions):
         """
         names = self.list_registered_servers()
         if names.failure:
-            return flext_ldif.r[t.Ldif.MutableMetadataInputMapping].from_failure(names)
+            return r[t.Ldif.MutableMetadataInputMapping].from_failure(names)
         components: t.JsonDict = {}
         priorities: t.JsonDict = {}
         for name in names.value:
             result = self.server(name)
             if result.failure:
-                return flext_ldif.r[t.Ldif.MutableMetadataInputMapping].from_failure(
-                    result
-                )
+                return r[t.Ldif.MutableMetadataInputMapping].from_failure(result)
             server = result.value
             components[name] = {
                 "schema": type(server.schema_server).__name__,
@@ -189,7 +184,7 @@ class FlextLdifServer(s[p.Ldif.Response], m.Ldif.RegistryPortOptions):
                 "entry": type(server.entry_server).__name__,
             }
             priorities[name] = server.priority
-        return flext_ldif.r[t.Ldif.MutableMetadataInputMapping].ok({
+        return r[t.Ldif.MutableMetadataInputMapping].ok({
             "total_servers": len(names.value),
             "servers_by_server": components,
             "server_priorities": priorities,

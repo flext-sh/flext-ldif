@@ -8,10 +8,13 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import _models
-from flext_ldif.servers import _base
-from flext_ldif.servers._base import FlextLdifServersEntryWriteBodyEmitter
+from flext_ldif import c, r, u
+from flext_ldif._models import FlextLdifModelsDomainEntryStatistics
+from flext_ldif.servers._base import (
+    FlextLdifServersEntryLineEmitter,
+    FlextLdifServersEntryWriteBodyEmitter,
+    FlextLdifServersEntryWriteOptions,
+)
 
 if TYPE_CHECKING:
     from collections.abc import MutableSequence
@@ -32,10 +35,8 @@ class FlextLdifServersEntryWriteContext(FlextLdifServersEntryWriteBodyEmitter):
         self._entry = entry_data
         self._server_type = server_type
         self._format_options = format_options
-        self._options = _base.FlextLdifServersEntryWriteOptions(
-            entry_data, format_options
-        )
-        self._lines = _base.FlextLdifServersEntryLineEmitter(
+        self._options = FlextLdifServersEntryWriteOptions(entry_data, format_options)
+        self._lines = FlextLdifServersEntryLineEmitter(
             entry_data,
             normalize_attribute_names=self._options.normalize_attribute_names,
             use_original_acl_format_as_name=(
@@ -78,15 +79,13 @@ class FlextLdifServersEntryWriteContext(FlextLdifServersEntryWriteBodyEmitter):
         original_strings = entry.metadata.original_strings
         original_ldif_raw = original_strings.get("entry_original_ldif", "")
         try:
-            restored_output: str = flext_ldif.u.str_adapter().validate_python(
-                original_ldif_raw
-            )
-        except flext_ldif.c.ValidationError as exc:
-            return flext_ldif.r[str].fail_op("restore original LDIF text", exc)
+            restored_output: str = u.str_adapter().validate_python(original_ldif_raw)
+        except c.ValidationError as exc:
+            return r[str].fail_op("restore original LDIF text", exc)
         if not restored_output:
-            return flext_ldif.r[str].ok("")
+            return r[str].ok("")
         restored_output += "\n" if not restored_output.endswith("\n") else ""
-        return flext_ldif.r[str].ok(restored_output)
+        return r[str].ok(restored_output)
 
     def emit_entry_header(
         self,
@@ -111,14 +110,12 @@ class FlextLdifServersEntryWriteContext(FlextLdifServersEntryWriteBodyEmitter):
             # base64, by the same rule as every attribute value; a raw UTF-8 DN is
             # misread by any reader not decoding UTF-8 (flext-ct3h1).
             dn_line = self._lines.emit_attribute_line("dn", entry.dn.value)
-            output_lines.extend(
-                flext_ldif.u.Ldif.fold_line(dn_line, width=effective_width)
-            )
+            output_lines.extend(u.Ldif.fold_line(dn_line, width=effective_width))
         else:
-            return flext_ldif.r[str].fail("Entry DN is None")
+            return r[str].fail("Entry DN is None")
         for control in entry.controls:
             output_lines.extend(
-                flext_ldif.u.Ldif.fold_line(
+                u.Ldif.fold_line(
                     self._lines.control_line(control),
                     width=self._lines.effective_line_width,
                 ),
@@ -154,7 +151,7 @@ class FlextLdifServersEntryWriteContext(FlextLdifServersEntryWriteBodyEmitter):
         ):
             return
         statistics = (
-            _models.FlextLdifModelsDomainEntryStatistics.EntryStatistics.model_validate(
+            FlextLdifModelsDomainEntryStatistics.EntryStatistics.model_validate(
                 entry.metadata.processing_stats.model_dump(),
             )
         )

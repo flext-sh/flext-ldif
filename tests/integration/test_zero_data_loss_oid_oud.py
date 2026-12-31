@@ -22,10 +22,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from tests import c, p, t, u
+from tests import c, ldif, m, p, t, tm, u
 
 
 class TestsFlextLdifZeroDataLossOidOud:
@@ -38,7 +37,7 @@ class TestsFlextLdifZeroDataLossOidOud:
         "entrycsn",
     })
 
-    @flext_infra.FlextInfraTestRunner.nodes.fixture
+    @FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def api() -> p.Ldif.LdifClient:
         """Create ldif API instance.
@@ -47,9 +46,9 @@ class TestsFlextLdifZeroDataLossOidOud:
             The resulting ``p.Ldif.LdifClient``.
 
         """
-        return tests.ldif()
+        return ldif()
 
-    @flext_infra.FlextInfraTestRunner.nodes.fixture
+    @FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def oid_fixture() -> str:
         """Load OID entries fixture.
@@ -61,7 +60,7 @@ class TestsFlextLdifZeroDataLossOidOud:
         fixture: str = u.Tests.load(c.Tests.OID, c.Tests.ENTRIES)
         return fixture
 
-    @flext_infra.FlextInfraTestRunner.nodes.fixture
+    @FlextInfraTestRunner.nodes.fixture
     @staticmethod
     def oud_fixture() -> str:
         """Load OUD entries fixture.
@@ -82,19 +81,19 @@ class TestsFlextLdifZeroDataLossOidOud:
         """Input without LDIF records yields a success result with no entries."""
         result = api.parse_ldif("", server_type=c.Tests.OID)
 
-        tests.tm.ok(result)
-        tests.tm.that(result.value.entries, eq=[])
+        tm.ok(result)
+        tm.that(result.value.entries, eq=[])
 
     @staticmethod
     def test_parse_of_non_entry_record_fails_with_its_line(
         api: p.Ldif.LdifClient,
     ) -> None:
         """A record that is no entry is reported, never lost as zero entries."""
-        error = tests.tm.fail(
+        error = tm.fail(
             api.parse_ldif("not a valid ldif record", server_type=c.Tests.OID),
         )
 
-        tests.tm.that(error, has="line 1")
+        tm.that(error, has="line 1")
 
     @staticmethod
     def test_parse_is_idempotent_in_entry_count(
@@ -105,14 +104,14 @@ class TestsFlextLdifZeroDataLossOidOud:
         first = api.parse_ldif(oid_fixture, server_type=c.Tests.OID)
         second = api.parse_ldif(oid_fixture, server_type=c.Tests.OID)
 
-        tests.tm.ok(first)
-        tests.tm.ok(second)
-        tests.tm.that(len(first.value.entries), eq=len(second.value.entries))
+        tm.ok(first)
+        tm.ok(second)
+        tm.that(len(first.value.entries), eq=len(second.value.entries))
 
     # -- original text preservation ---------------------------------------
 
     @staticmethod
-    @flext_infra.FlextInfraTestRunner.nodes.mark.parametrize(
+    @FlextInfraTestRunner.nodes.mark.parametrize(
         "server_type", [c.Tests.OID, c.Tests.OUD]
     )
     def test_parse_preserves_original_ldif_per_entry(
@@ -126,16 +125,16 @@ class TestsFlextLdifZeroDataLossOidOud:
 
         result = api.parse_ldif(fixture, server_type=server_type)
 
-        tests.tm.ok(result)
+        tm.ok(result)
         entries = result.value.entries
-        tests.tm.ok(bool(entries), msg="No entries parsed")
+        tm.ok(bool(entries), msg="No entries parsed")
         for entry in entries:
-            metadata = tests.tm.not_none(entry.metadata)
+            metadata = tm.not_none(entry.metadata)
             original = u.to_str(metadata.original_strings["entry_original_ldif"])
             if not original:
                 msg = f"Entry {entry.dn} lost its original LDIF"
-                tests.tm.reject(msg)
-            tests.tm.that(original.lower(), has="dn:")
+                tm.reject(msg)
+            tm.that(original.lower(), has="dn:")
 
     @staticmethod
     def test_original_strings_records_dn_original_when_dn_differs(
@@ -144,18 +143,18 @@ class TestsFlextLdifZeroDataLossOidOud:
     ) -> None:
         """When a DN has minimal differences, the original DN string is kept."""
         result = api.parse_ldif(oid_fixture, server_type=c.Tests.OID)
-        tests.tm.ok(result)
+        tm.ok(result)
 
         for entry in result.value.entries:
-            metadata = tests.tm.not_none(entry.metadata)
+            metadata = tm.not_none(entry.metadata)
             dn_diff = metadata.minimal_differences.get("dn", {})
             match dn_diff:
                 case Mapping():
                     pass
                 case _:
-                    tests.tm.reject()
+                    tm.reject()
             if bool(dn_diff.get("has_differences", False)):
-                tests.tm.that(metadata.original_strings, has="dn_original")
+                tm.that(metadata.original_strings, has="dn_original")
 
     # -- conversion tracking ----------------------------------------------
 
@@ -175,7 +174,7 @@ sn: Boolean
 orclIsVisible: 1
 """
         result = api.parse_ldif(oid_boolean_entry, server_type=c.Tests.OID)
-        tests.tm.ok(result)
+        tm.ok(result)
 
         tracked_conversions: list[t.JsonMapping] = []
         for entry in result.value.entries:
@@ -184,13 +183,13 @@ orclIsVisible: 1
                 continue
             converted = metadata.extensions[c.Ldif.CONVERTED_ATTRIBUTES]
             if not isinstance(converted, Mapping):
-                tests.tm.reject()
+                tm.reject()
             boolean_conversions = converted[c.Ldif.CONVERSION_BOOLEAN_CONVERSIONS]
             if not isinstance(boolean_conversions, Mapping):
-                tests.tm.reject()
+                tm.reject()
             tracked_conversions.append(boolean_conversions)
 
-        tests.tm.ok(
+        tm.ok(
             bool(tracked_conversions),
             msg="OID boolean fixture must produce boolean conversion metadata",
         )
@@ -199,11 +198,11 @@ orclIsVisible: 1
             for raw in boolean_conversions.values():
                 conversion = raw
                 if not isinstance(conversion, Mapping):
-                    tests.tm.reject()
-                tests.tm.that(conversion, has="original")
-                tests.tm.that(conversion, has="converted")
-                tests.tm.that(conversion.get(c.Ldif.ORIGINAL_FORMAT), eq="1/0")
-                tests.tm.that(conversion.get("converted_format"), eq="TRUE/FALSE")
+                    tm.reject()
+                tm.that(conversion, has="original")
+                tm.that(conversion, has="converted")
+                tm.that(conversion.get(c.Ldif.ORIGINAL_FORMAT), eq="1/0")
+                tm.that(conversion.get("converted_format"), eq="TRUE/FALSE")
 
     @staticmethod
     def test_minimal_differences_carry_original_and_differences(
@@ -212,7 +211,7 @@ orclIsVisible: 1
     ) -> None:
         """Any tracked difference exposes an original value and a diff list."""
         result = api.parse_ldif(oid_fixture, server_type=c.Tests.OID)
-        tests.tm.ok(result)
+        tm.ok(result)
 
         for entry in result.value.entries:
             if entry.metadata is None:
@@ -220,8 +219,8 @@ orclIsVisible: 1
             for raw in entry.metadata.minimal_differences.values():
                 if not (isinstance(raw, dict) and raw.get("has_differences", False)):
                     continue
-                tests.tm.that(raw, has="original")
-                tests.tm.that(raw, has="differences")
+                tm.that(raw, has="original")
+                tm.that(raw, has="differences")
 
     @staticmethod
     def test_conversion_history_is_a_list(
@@ -230,11 +229,11 @@ orclIsVisible: 1
     ) -> None:
         """Every entry exposes conversion history as a list."""
         result = api.parse_ldif(oid_fixture, server_type=c.Tests.OID)
-        tests.tm.ok(result)
+        tm.ok(result)
 
         for entry in result.value.entries:
-            metadata = tests.tm.not_none(entry.metadata)
-            tests.tm.that(metadata.conversion_history, is_=list)
+            metadata = tm.not_none(entry.metadata)
+            tm.that(metadata.conversion_history, is_=list)
 
     @staticmethod
     def test_soft_deleted_attributes_are_preserved(
@@ -243,7 +242,7 @@ orclIsVisible: 1
     ) -> None:
         """Soft-deleted attributes keep their values in removed_attributes."""
         result = api.parse_ldif(oid_fixture, server_type=c.Tests.OID)
-        tests.tm.ok(result)
+        tm.ok(result)
 
         for entry in result.value.entries:
             metadata = entry.metadata
@@ -251,11 +250,11 @@ orclIsVisible: 1
                 continue
             removed = metadata.removed_attributes
             for attr_name in metadata.soft_delete_markers:
-                tests.tm.that(removed, has=attr_name)
+                tm.that(removed, has=attr_name)
                 value = removed[attr_name]
                 if isinstance(value, (str, list, tuple)) and not value:
                     msg = f"Soft-deleted attribute {attr_name} has no preserved values"
-                    tests.tm.reject(msg)
+                    tm.reject(msg)
 
     # -- conversion / round-trip ------------------------------------------
 
@@ -266,22 +265,22 @@ orclIsVisible: 1
     ) -> None:
         """OID -> RFC -> OUD conversion preserves every non-operational attr."""
         oid = api.parse_ldif(oid_fixture, server_type=c.Tests.OID)
-        tests.tm.ok(oid)
+        tm.ok(oid)
 
         rfc = api.write(oid.value.entries, server_type=c.Tests.RFC)
-        tests.tm.ok(rfc)
-        rfc_content = tests.tm.not_none(rfc.value.content)
+        tm.ok(rfc)
+        rfc_content = tm.not_none(rfc.value.content)
 
         oud = api.parse_ldif(rfc_content, server_type=c.Tests.OUD)
-        tests.tm.ok(oud)
+        tm.ok(oud)
 
         oid_entries = oid.value.entries
         oud_entries = oud.value.entries
-        tests.tm.that(len(oid_entries), eq=len(oud_entries))
+        tm.that(len(oid_entries), eq=len(oud_entries))
 
         for original, converted in zip(oid_entries, oud_entries, strict=True):
-            original_attributes = tests.tm.not_none(original.attributes)
-            converted_attributes = tests.tm.not_none(converted.attributes)
+            original_attributes = tm.not_none(original.attributes)
+            converted_attributes = tm.not_none(converted.attributes)
             original_attrs = set(original_attributes.attributes.keys())
             converted_attrs = set(converted_attributes.attributes.keys())
             lost = {
@@ -291,7 +290,7 @@ orclIsVisible: 1
             }
             if lost:
                 msg = f"Data loss detected for {original.dn}: {sorted(lost)}"
-                tests.tm.reject(msg)
+                tm.reject(msg)
 
     @staticmethod
     def test_round_trip_oid_oud_oid_preserves_entry_count_and_original_text(
@@ -300,38 +299,36 @@ orclIsVisible: 1
     ) -> None:
         """OID -> OUD -> OID round-trip keeps entry count and original text."""
         original = api.parse_ldif(oid_fixture, server_type=c.Tests.OID)
-        tests.tm.ok(original)
+        tm.ok(original)
 
         to_oud = api.write(original.value.entries, server_type=c.Tests.OUD)
-        tests.tm.ok(to_oud)
-        oud_content = tests.tm.not_none(to_oud.value.content)
+        tm.ok(to_oud)
+        oud_content = tm.not_none(to_oud.value.content)
 
         reparsed = api.parse_ldif(oud_content, server_type=c.Tests.OUD)
-        tests.tm.ok(reparsed)
+        tm.ok(reparsed)
 
         back_to_oid = api.write(
             reparsed.value.entries,
             server_type=c.Tests.OID,
-            format_options=tests.m.Ldif.WriteFormatOptions(
-                restore_original_format=True
-            ),
+            format_options=m.Ldif.WriteFormatOptions(restore_original_format=True),
         )
-        tests.tm.ok(back_to_oid)
-        oid_content = tests.tm.not_none(back_to_oid.value.content)
+        tm.ok(back_to_oid)
+        oid_content = tm.not_none(back_to_oid.value.content)
 
         roundtrip = api.parse_ldif(oid_content, server_type=c.Tests.OID)
-        tests.tm.ok(roundtrip)
+        tm.ok(roundtrip)
 
         original_entries = original.value.entries
         roundtrip_entries = roundtrip.value.entries
-        tests.tm.that(len(original_entries), eq=len(roundtrip_entries))
+        tm.that(len(original_entries), eq=len(roundtrip_entries))
 
         for orig, final in zip(original_entries, roundtrip_entries, strict=True):
-            metadata = tests.tm.not_none(orig.metadata)
-            tests.tm.not_none(final.metadata)
+            metadata = tm.not_none(orig.metadata)
+            tm.not_none(final.metadata)
             if not u.to_str(metadata.original_strings["entry_original_ldif"]):
                 msg = f"Original text lost for {orig.dn}"
-                tests.tm.reject(msg)
+                tm.reject(msg)
 
     @staticmethod
     def test_restore_original_format_reproduces_original_entry_text(
@@ -340,19 +337,17 @@ orclIsVisible: 1
     ) -> None:
         """restore_original_format writes back each entry's exact original text."""
         parsed = api.parse_ldif(oid_fixture, server_type=c.Tests.OID)
-        tests.tm.ok(parsed)
+        tm.ok(parsed)
 
         written = api.write(
             parsed.value.entries,
             server_type=c.Tests.OID,
-            format_options=tests.m.Ldif.WriteFormatOptions(
-                restore_original_format=True
-            ),
+            format_options=m.Ldif.WriteFormatOptions(restore_original_format=True),
         )
-        tests.tm.ok(written)
-        restored = tests.tm.not_none(written.value.content)
+        tm.ok(written)
+        restored = tm.not_none(written.value.content)
 
         for entry in parsed.value.entries:
-            metadata = tests.tm.not_none(entry.metadata)
+            metadata = tm.not_none(entry.metadata)
             original = u.to_str(metadata.original_strings["entry_original_ldif"])
-            tests.tm.that(restored, has=original.strip())
+            tm.that(restored, has=original.strip())

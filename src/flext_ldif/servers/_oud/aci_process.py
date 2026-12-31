@@ -12,9 +12,11 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import r, t, u
-from flext_ldif.servers import _oud
+from flext_ldif import c, m, r, t, u
+from flext_ldif.servers._oud import (
+    FlextLdifServersOudAcl,
+    FlextLdifServersOudAclMetadata,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -55,7 +57,7 @@ class FlextLdifServersOudAciProcess:
         )
         if acl_result.failure:
             return r[t.Ldif.MutableMetadataInputMapping].from_failure(acl_result)
-        acl_model = flext_ldif.m.Ldif.Acl.model_validate(acl_result.value)
+        acl_model = m.Ldif.Acl.model_validate(acl_result.value)
         metadata = acl_model.metadata
         if not (metadata and metadata.extensions):
             return r[t.Ldif.MutableMetadataInputMapping].ok({})
@@ -94,7 +96,7 @@ class FlextLdifServersOudAciProcess:
                 return r[bool].from_failure(acl_extensions_result)
             acl_extensions = acl_extensions_result.value
             if acl_extensions:
-                _oud.FlextLdifServersOudAclMetadata.process_parsed_acl_extensions(
+                FlextLdifServersOudAclMetadata.process_parsed_acl_extensions(
                     acl_extensions,
                     current_extensions,
                 )
@@ -111,7 +113,7 @@ class FlextLdifServersOudAciProcess:
             The resulting ``p.Result[bool]``.
 
         """
-        has_macros = bool(flext_ldif.c.Ldif.ACI_MACRO_RE.search(aci_value))
+        has_macros = bool(c.Ldif.ACI_MACRO_RE.search(aci_value))
         validation_result = FlextLdifServersOudAciProcess._validate_aci_macros(
             aci_value,
         )
@@ -120,14 +122,14 @@ class FlextLdifServersOudAciProcess:
         normalized_aci = aci_value.strip()
         if not normalized_aci.startswith("aci:"):
             normalized_aci = f"aci: {normalized_aci}"
-        acl_server = _oud.FlextLdifServersOudAcl()
+        acl_server = FlextLdifServersOudAcl()
         parse_result = acl_server.parse_server(normalized_aci)
         if parse_result.success:
             parsed_acl = parse_result.value
             if parsed_acl.metadata and parsed_acl.metadata.extensions:
                 acl_extensions = parsed_acl.metadata.extensions
                 if isinstance(acl_extensions, dict):
-                    _oud.FlextLdifServersOudAclMetadata.extract_acl_metadata_from_dict(
+                    FlextLdifServersOudAclMetadata.extract_acl_metadata_from_dict(
                         acl_extensions,
                         acl_metadata_extensions,
                     )

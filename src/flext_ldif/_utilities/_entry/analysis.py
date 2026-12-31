@@ -11,8 +11,7 @@ from typing import TYPE_CHECKING
 
 from flext_cli import u
 
-import flext_ldif
-from flext_ldif import t
+from flext_ldif import c, t
 
 if TYPE_CHECKING:
     from collections.abc import Callable, MutableSequence
@@ -33,7 +32,7 @@ class FlextLdifUtilitiesEntryAnalysis:
             The resulting ``t.Ldif.MutableMetadataMapping``.
 
         """
-        mk = flext_ldif.c.Ldif
+        mk = c.Ldif
         differences: t.Ldif.MutableMetadataMapping = {
             mk.HAS_DIFFERENCES: False,
             "context": context,
@@ -62,7 +61,7 @@ class FlextLdifUtilitiesEntryAnalysis:
         for attr_name in entry_attrs:
             try:
                 canonical = normalize(attr_name)
-            except flext_ldif.c.EXC_BASIC_TYPE as exc:
+            except c.EXC_BASIC_TYPE as exc:
                 u.fetch_logger(__name__).warning(
                     f"Skipping attribute casing restore for {attr_name!r}: {exc}",
                 )

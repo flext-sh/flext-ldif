@@ -9,8 +9,7 @@ from __future__ import annotations
 from collections.abc import MutableSequence
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import t
+from flext_ldif import c, t
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -43,8 +42,8 @@ class FlextLdifUtilitiesEntryBoolean:
         """
         if isinstance(raw_item, bytes):
             return raw_item.decode(
-                flext_ldif.c.Ldif.DEFAULT_ENCODING,
-                errors=flext_ldif.c.MergeStrategy.REPLACE,
+                c.Ldif.DEFAULT_ENCODING,
+                errors=c.MergeStrategy.REPLACE,
             )
         return raw_item
 
@@ -62,17 +61,17 @@ class FlextLdifUtilitiesEntryBoolean:
             The resulting ``str``.
 
         """
-        rfc_true = flext_ldif.c.ParserBooleanToken.TRUE.upper()
-        rfc_false = flext_ldif.c.ParserBooleanToken.FALSE.upper()
+        rfc_true = c.ParserBooleanToken.TRUE.upper()
+        rfc_false = c.ParserBooleanToken.FALSE.upper()
         match format_pair, normalized_value.upper():
-            case ("0/1", "TRUE/FALSE"), flext_ldif.c.ParserBooleanToken.ONE:
+            case ("0/1", "TRUE/FALSE"), c.ParserBooleanToken.ONE:
                 return rfc_true
-            case ("0/1", "TRUE/FALSE"), flext_ldif.c.ParserBooleanToken.ZERO:
+            case ("0/1", "TRUE/FALSE"), c.ParserBooleanToken.ZERO:
                 return rfc_false
             case ("TRUE/FALSE", "0/1"), token if token == rfc_true:
-                return flext_ldif.c.ParserBooleanToken.ONE
+                return c.ParserBooleanToken.ONE
             case ("TRUE/FALSE", "0/1"), token if token == rfc_false:
-                return flext_ldif.c.ParserBooleanToken.ZERO
+                return c.ParserBooleanToken.ZERO
             case _:
                 return normalized_value
 

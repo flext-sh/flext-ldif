@@ -8,9 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, ClassVar
 
-import flext_ldif
-from flext_ldif import p, u
-from flext_ldif.servers import _oud
+from flext_ldif import c, p, u
+from flext_ldif.servers._oud import FlextLdifConstantsServersOud
 from flext_ldif.servers._rfc import FlextLdifServersRfcAcl
 
 if TYPE_CHECKING:
@@ -59,8 +58,8 @@ class FlextLdifServersOudAclSubject(FlextLdifServersRfcAcl):
             acl_data,
         )
         if not subject_type or subject_type == "self":
-            return f'userdn="{_oud.FlextLdifConstantsServersOud.ACL_SELF_SUBJECT}";)'
-        suffix = _oud.FlextLdifConstantsServersOud.ACL_SUBJECT_ATTR_SUFFIXES.get(
+            return f'userdn="{FlextLdifConstantsServersOud.ACL_SELF_SUBJECT}";)'
+        suffix = FlextLdifConstantsServersOud.ACL_SUBJECT_ATTR_SUFFIXES.get(
             subject_type
         )
         if suffix is not None:
@@ -70,12 +69,10 @@ class FlextLdifServersOudAclSubject(FlextLdifServersRfcAcl):
             if base_dn and subject_value.endswith(base_dn)
             else subject_value
         )
-        bind_operator = (
-            _oud.FlextLdifConstantsServersOud
-        ).ACL_SUBJECT_BIND_OPERATORS.get(
+        bind_operator = (FlextLdifConstantsServersOud).ACL_SUBJECT_BIND_OPERATORS.get(
             subject_type,
-            _oud.FlextLdifConstantsServersOud.ACL_SUBJECT_BIND_OPERATORS[
-                flext_ldif.c.Ldif.AclSubjectType.USER
+            FlextLdifConstantsServersOud.ACL_SUBJECT_BIND_OPERATORS[
+                c.Ldif.AclSubjectType.USER
             ],
         )
         formatted: str = u.Ldif.format_aci_subject(
@@ -105,10 +102,7 @@ class FlextLdifServersOudAclSubject(FlextLdifServersRfcAcl):
             if source_subject_type in attr_subject_types
             else (subject.subject_type if subject else source_subject_type)
         ) or "self"
-        if (
-            subject_type
-            == (_oud.FlextLdifConstantsServersOud).ACL_SUBJECT_TYPE_BIND_RULES
-        ):
+        if subject_type == (FlextLdifConstantsServersOud).ACL_SUBJECT_TYPE_BIND_RULES:
             subject_type = self._resolved_bind_rules_subject_type(
                 subject,
                 source_subject_type,
@@ -118,7 +112,7 @@ class FlextLdifServersOudAclSubject(FlextLdifServersRfcAcl):
         ) or self._extension_get_str(ext, "acl_original_subject_value")
         if not subject_value:
             subject_value = (
-                _oud.FlextLdifConstantsServersOud.ACL_SELF_SUBJECT
+                FlextLdifConstantsServersOud.ACL_SELF_SUBJECT
                 if subject_type == "self"
                 else ""
             )
@@ -144,12 +138,12 @@ class FlextLdifServersOudAclSubject(FlextLdifServersRfcAcl):
                 return "group"
             case _ if (
                 "group=" in subject_value_lower
-                or _oud.FlextLdifConstantsServersOud.ACL_BIND_RULE_TYPE_GROUPDN
+                or FlextLdifConstantsServersOud.ACL_BIND_RULE_TYPE_GROUPDN
                 in subject_value_lower
             ):
                 return "group"
             case _:
-                return _oud.FlextLdifConstantsServersOud.ACL_SUBJECT_TYPE_BIND_RULES
+                return FlextLdifConstantsServersOud.ACL_SUBJECT_TYPE_BIND_RULES
 
 
 __all__: list[str] = ["FlextLdifServersOudAclSubject"]

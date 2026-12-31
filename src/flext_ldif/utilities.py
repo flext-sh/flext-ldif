@@ -17,7 +17,6 @@ from flext_ldif._utilities import (
     FlextLdifUtilitiesDN,
     FlextLdifUtilitiesEntry,
     FlextLdifUtilitiesEvents,
-    FlextLdifUtilitiesLazy,
     FlextLdifUtilitiesMetadata,
     FlextLdifUtilitiesObjectClass,
     FlextLdifUtilitiesOID,
@@ -34,31 +33,35 @@ from flext_ldif._utilities import (
 
 class FlextLdifUtilities(
     FlextCliUtilities,
-    FlextLdifUtilitiesACL,
-    FlextLdifUtilitiesAttribute,
-    FlextLdifUtilitiesCollectionLdif,
-    FlextLdifUtilitiesDispatch,
-    FlextLdifUtilitiesDN,
-    FlextLdifUtilitiesEntry,
-    FlextLdifUtilitiesEvents,
-    FlextLdifUtilitiesServersOud,
-    FlextLdifUtilitiesLazy,
-    FlextLdifUtilitiesMetadata,
-    FlextLdifUtilitiesObjectClass,
-    FlextLdifUtilitiesOID,
-    FlextLdifUtilitiesParser,
-    FlextLdifUtilitiesPipeline,
-    FlextLdifUtilitiesSchema,
-    FlextLdifUtilitiesServer,
-    FlextLdifUtilitiesTransformers,
-    FlextLdifUtilitiesValidation,
-    FlextLdifUtilitiesWriter,
 ):
     """Centralized helpers with domain collection behavior under ``Ldif``.
 
     The root inherits the core ``find`` Result contract. LDIF's optional-item
     ``find`` belongs only to ``Ldif`` and must not enter the root MRO.
     """
+
+    class Ldif(
+        FlextLdifUtilitiesCollectionLdif.Search,
+        FlextLdifUtilitiesACL,
+        FlextLdifUtilitiesAttribute,
+        FlextLdifUtilitiesCollectionLdif,
+        FlextLdifUtilitiesDispatch,
+        FlextLdifUtilitiesDN,
+        FlextLdifUtilitiesEntry,
+        FlextLdifUtilitiesEvents,
+        FlextLdifUtilitiesServersOud,
+        FlextLdifUtilitiesMetadata,
+        FlextLdifUtilitiesObjectClass,
+        FlextLdifUtilitiesOID,
+        FlextLdifUtilitiesParser,
+        FlextLdifUtilitiesPipeline,
+        FlextLdifUtilitiesSchema,
+        FlextLdifUtilitiesServer,
+        FlextLdifUtilitiesTransformers,
+        FlextLdifUtilitiesValidation,
+        FlextLdifUtilitiesWriter,
+    ):
+        """Domain namespace of the package parts."""
 
 
 u = FlextLdifUtilities

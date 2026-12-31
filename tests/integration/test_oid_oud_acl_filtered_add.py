@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import tests
+from tests import tm, u
 
 if TYPE_CHECKING:
     from typing import ClassVar
@@ -68,8 +68,8 @@ class TestsFlextLdifOidOudAclFilteredAdd:
 
         """
         return dict(
-            tests.u.Tests.acis_by_dn(
-                tests.tm.ok(tests.u.Tests.migrate_oid_to_oud(tmp_path, content)),
+            u.Tests.acis_by_dn(
+                tm.ok(u.Tests.migrate_oid_to_oud(tmp_path, content)),
                 "(add)",
             )
         )
@@ -77,16 +77,16 @@ class TestsFlextLdifOidOudAclFilteredAdd:
     def test_filtered_add_lands_on_every_matching_parent(self, tmp_path: Path) -> None:
         """Matching parents and descendants get the add; others get nothing."""
         acis = self._add_acis(tmp_path, self.INPUT)
-        tests.tm.that(acis.get("ou=casa,cn=app,dc=ctbc", []), has=self.GRANT)
-        tests.tm.that(acis.get("ou=neto,ou=casa,cn=app,dc=ctbc", []), has=self.GRANT)
-        tests.tm.that("cn=app,dc=ctbc" in acis, eq=False)
-        tests.tm.that("cn=naocasa,cn=app,dc=ctbc" in acis, eq=False)
+        tm.that(acis.get("ou=casa,cn=app,dc=ctbc", []), has=self.GRANT)
+        tm.that(acis.get("ou=neto,ou=casa,cn=app,dc=ctbc", []), has=self.GRANT)
+        tm.that("cn=app,dc=ctbc" in acis, eq=False)
+        tm.that("cn=naocasa,cn=app,dc=ctbc" in acis, eq=False)
 
     def test_filtered_add_denial_converts_instead_of_failing(
         self, tmp_path: Path
     ) -> None:
         """A noadd under a filter is denied on the matching parents only."""
         acis = self._add_acis(tmp_path, self.INPUT)
-        tests.tm.that(acis.get("cn=grupos,dc=ctbc", []), has=self.DENY_ALL)
-        tests.tm.that(acis.get("cn=aberto,cn=grupos,dc=ctbc", []), has=self.DENY_ALL)
-        tests.tm.that("cn=fechado,cn=grupos,dc=ctbc" in acis, eq=False)
+        tm.that(acis.get("cn=grupos,dc=ctbc", []), has=self.DENY_ALL)
+        tm.that(acis.get("cn=aberto,cn=grupos,dc=ctbc", []), has=self.DENY_ALL)
+        tm.that("cn=fechado,cn=grupos,dc=ctbc" in acis, eq=False)

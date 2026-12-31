@@ -10,8 +10,7 @@ import re
 from collections.abc import MutableSequence
 from typing import TYPE_CHECKING, ClassVar, override
 
-import flext_ldif
-from flext_ldif import c, p, t
+from flext_ldif import c, m, p, r, t, u
 from flext_ldif.servers import FlextLdifServersOpenldap1Entry, FlextLdifServersRfc
 from flext_ldif.servers._rfc import (
     FlextLdifConstantsServersRfc,
@@ -176,7 +175,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
 
             """
             stripped = prefix_re.sub("", definition).strip()
-            metadata = flext_ldif.u.Ldif.server_metadata_for(
+            metadata = u.Ldif.server_metadata_for(
                 FlextLdifServersOpenldap1.Constants.SERVER_TYPE,
             )
             return parse(stripped).map(
@@ -277,7 +276,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
             try:
                 return self._write_openldap1_attribute(attr_data)
             except c.Ldif.EXC_LDIF_PARSE as e:
-                return flext_ldif.r[str].fail_op("OpenLDAP 1.x attribute write", e)
+                return r[str].fail_op("OpenLDAP 1.x attribute write", e)
 
         @override
         def _write_objectclass(
@@ -296,7 +295,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
             try:
                 return self._write_openldap1_objectclass(oc_data)
             except c.Ldif.EXC_LDIF_PARSE as e:
-                return flext_ldif.r[str].fail_op("OpenLDAP 1.x objectClass write", e)
+                return r[str].fail_op("OpenLDAP 1.x objectClass write", e)
 
         @staticmethod
         def _write_openldap1_attribute(
@@ -323,7 +322,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
             if attr_data.single_value or False:
                 attr_str += " SINGLE-VALUE"
             attr_str += " )"
-            return flext_ldif.r[str].ok(attr_str)
+            return r[str].ok(attr_str)
 
         @staticmethod
         def _write_openldap1_objectclass(
@@ -360,7 +359,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
                 may_attrs = " $ ".join(list(may))
                 oc_str += f" MAY ( {may_attrs} )"
             oc_str += " )"
-            return flext_ldif.r[str].ok(oc_str)
+            return r[str].ok(oc_str)
 
     class Acl(FlextLdifServersRfcAcl):
         """OpenLDAP 1.x ACL server (nested)."""
@@ -397,7 +396,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
             try:
                 return self._parse_openldap1_acl(acl_line)
             except c.Ldif.EXC_LDIF_PARSE as e:
-                return flext_ldif.r[p.Ldif.Acl].fail_op("OpenLDAP 1.x ACL parsing", e)
+                return r[p.Ldif.Acl].fail_op("OpenLDAP 1.x ACL parsing", e)
 
         @override
         def _write_acl(self, acl_data: p.Ldif.Acl) -> p.Result[str]:
@@ -413,7 +412,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
             try:
                 return self._write_openldap1_acl(acl_data)
             except c.Ldif.EXC_LDIF_PARSE as e:
-                return flext_ldif.r[str].fail_op("OpenLDAP 1.x ACL write", e)
+                return r[str].fail_op("OpenLDAP 1.x ACL write", e)
 
         def _parse_openldap1_acl(self, acl_line: str) -> p.Result[p.Ldif.Acl]:
             """Parse OpenLDAP 1.x ACL content into the canonical model.
@@ -431,7 +430,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
                 acl_content,
             )
             if not to_match:
-                return flext_ldif.r[p.Ldif.Acl].fail(
+                return r[p.Ldif.Acl].fail(
                     "Invalid OpenLDAP 1.x ACL format: missing 'to' clause",
                 )
             what = to_match.group(1).strip()
@@ -443,26 +442,26 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
             target_dn, target_attrs = self._parse_openldap1_target(what)
             # mro-wgwh.5 (agent: kimi-coder) — model_construct bypass removed: plain
             # mapping validated by the ServerMetadata boundary.
-            acl = flext_ldif.m.Ldif.Acl.model_validate({
+            acl = m.Ldif.Acl.model_validate({
                 "name": FlextLdifServersOpenldap1.Constants.ACL_ATTRIBUTE_NAME,
-                "target": flext_ldif.m.Ldif.AclTarget.model_validate({
+                "target": m.Ldif.AclTarget.model_validate({
                     "target_dn": target_dn,
                     "attributes": target_attrs,
                 }),
-                "subject": flext_ldif.m.Ldif.AclSubject(
+                "subject": m.Ldif.AclSubject(
                     subject_type=self._openldap1_subject_type(first_who),
                     subject_value=first_who,
                 ),
                 "permissions": self._openldap1_permissions(first_access),
-                "metadata": flext_ldif.m.Ldif.ServerMetadata.model_validate(
-                    flext_ldif.u.Ldif.server_metadata_for(
+                "metadata": m.Ldif.ServerMetadata.model_validate(
+                    u.Ldif.server_metadata_for(
                         server_type=self._get_server_type(),
                         extensions={"original_format": acl_line},
                     ),
                 ),
                 "raw_acl": acl_line,
             })
-            return flext_ldif.r[p.Ldif.Acl].ok(acl)
+            return r[p.Ldif.Acl].ok(acl)
 
         @staticmethod
         def _strip_openldap1_acl_prefix(acl_line: str) -> str:
@@ -526,7 +525,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
             read_perm = FlextLdifConstantsServersRfc.PERMISSION_READ
             write_perm = FlextLdifConstantsServersRfc.PERMISSION_WRITE
             auth_perm = FlextLdifServersOpenldap1.Constants.ACL_PERMISSION_AUTH
-            return flext_ldif.m.Ldif.AclPermissions(
+            return m.Ldif.AclPermissions(
                 read=read_perm in first_access or write_perm in first_access,
                 write=write_perm in first_access,
                 add=write_perm in first_access,
@@ -570,7 +569,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
 
             """
             if acl_data.raw_acl:
-                return flext_ldif.r[str].ok(acl_data.raw_acl)
+                return r[str].ok(acl_data.raw_acl)
             what = acl_data.target.target_dn if acl_data.target else "*"
             who = acl_data.subject.subject_value if acl_data.subject else "*"
             acl_str = f"access to {what} by {who}"
@@ -582,7 +581,7 @@ class FlextLdifServersOpenldap1(FlextLdifServersRfc):
                     perms.append(FlextLdifServersOpenldap1.Constants.PERMISSION_WRITE)
                 if perms:
                     acl_str += f" {','.join(perms)}"
-            return flext_ldif.r[str].ok(acl_str)
+            return r[str].ok(acl_str)
 
     class Entry(FlextLdifServersOpenldap1Entry):
         """OpenLDAP 1.x entry server (nested)."""

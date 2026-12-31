@@ -40,24 +40,6 @@ if TYPE_CHECKING:
     from flext_ldif._protocols.domain_schema import FlextLdifProtocolsDomainSchema
     from flext_ldif._protocols.elements import FlextLdifProtocolsElements
     from flext_ldif._protocols.events import FlextLdifProtocolsEvents
-    from flext_ldif._protocols.generated_models_ldif_aclentryconversion import (
-        FlextLdifLdifProtocolsGeneratedModelsAclEntryConversion,
-    )
-    from flext_ldif._protocols.generated_models_ldif_entrydetectionmarkers import (
-        FlextLdifLdifProtocolsGeneratedModelsEntryDetectionMarkers,
-    )
-    from flext_ldif._protocols.generated_models_ldif_entrystatistics import (
-        FlextLdifLdifProtocolsGeneratedModelsEntryStatistics,
-    )
-    from flext_ldif._protocols.generated_models_ldif_schemaelement import (
-        FlextLdifLdifProtocolsGeneratedModelsSchemaElement,
-    )
-    from flext_ldif._protocols.generated_models_ldif_servermetadata import (
-        FlextLdifLdifProtocolsGeneratedModelsServerMetadata,
-    )
-    from flext_ldif._protocols.generated_models_ldif_validationmetadata import (
-        FlextLdifLdifProtocolsGeneratedModelsValidationMetadata,
-    )
     from flext_ldif._protocols.ldap3 import FlextLdifProtocolsLdap3
     from flext_ldif._protocols.processing import FlextLdifProtocolsProcessing
     from flext_ldif._protocols.results import FlextLdifProtocolsResults
@@ -69,24 +51,6 @@ if TYPE_CHECKING:
 
 
 _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
-    "FlextLdifLdifProtocolsGeneratedModelsAclEntryConversion": (
-        ".generated_models_ldif_aclentryconversion"
-    ),
-    "FlextLdifLdifProtocolsGeneratedModelsEntryDetectionMarkers": (
-        ".generated_models_ldif_entrydetectionmarkers"
-    ),
-    "FlextLdifLdifProtocolsGeneratedModelsEntryStatistics": (
-        ".generated_models_ldif_entrystatistics"
-    ),
-    "FlextLdifLdifProtocolsGeneratedModelsSchemaElement": (
-        ".generated_models_ldif_schemaelement"
-    ),
-    "FlextLdifLdifProtocolsGeneratedModelsServerMetadata": (
-        ".generated_models_ldif_servermetadata"
-    ),
-    "FlextLdifLdifProtocolsGeneratedModelsValidationMetadata": (
-        ".generated_models_ldif_validationmetadata"
-    ),
     "FlextLdifProtocolsAclConvert": ".acl_convert",
     "FlextLdifProtocolsBase": ".base",
     "FlextLdifProtocolsClient": ".client",
@@ -113,12 +77,6 @@ _LAZY_IMPORTS: dict[str, str | tuple[str, str]] = {
     "FlextLdifProtocolsValues": ".values",
 }
 __all__ = (
-    "FlextLdifLdifProtocolsGeneratedModelsAclEntryConversion",
-    "FlextLdifLdifProtocolsGeneratedModelsEntryDetectionMarkers",
-    "FlextLdifLdifProtocolsGeneratedModelsEntryStatistics",
-    "FlextLdifLdifProtocolsGeneratedModelsSchemaElement",
-    "FlextLdifLdifProtocolsGeneratedModelsServerMetadata",
-    "FlextLdifLdifProtocolsGeneratedModelsValidationMetadata",
     "FlextLdifProtocolsAclConvert",
     "FlextLdifProtocolsBase",
     "FlextLdifProtocolsClient",

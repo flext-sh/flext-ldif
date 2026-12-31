@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import c, u
+from flext_ldif import c, r, u
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -40,8 +39,8 @@ class FlextLdifServerMethods:
                 kwargs.get(c.ContextScope.OPERATION)
             )
         except c.ValidationError as exc:
-            return flext_ldif.r[str].fail(str(exc), exception=exc)
-        return flext_ldif.r[str].ok(operation_raw)
+            return r[str].fail(str(exc), exception=exc)
+        return r[str].ok(operation_raw)
 
     @staticmethod
     def project_processor_fields[T](

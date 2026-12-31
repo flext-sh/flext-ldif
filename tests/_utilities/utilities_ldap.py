@@ -14,15 +14,14 @@ from importlib.util import find_spec
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import flext_infra
+from flext_infra import FlextInfraTestRunner
 
-import tests
-from tests import c, p
+from tests import c, p, tk
 
 if TYPE_CHECKING:
     from typing import ClassVar, Final
 
-    from flext_tests.docker import FlextTestsDocker
+    from flext_tests import FlextTestsDocker
 
 
 if TYPE_CHECKING:
@@ -66,7 +65,7 @@ class TestsFlextLdifLdapClient:
     @classmethod
     def require_ldap_client(cls) -> ModuleType:
         """Return the LDAP client module, skipping when it is unavailable."""
-        module: ModuleType = flext_infra.FlextInfraTestRunner.nodes.importorskip(
+        module: ModuleType = FlextInfraTestRunner.nodes.importorskip(
             cls._LDAP_CLIENT_MODULE,
             reason=cls._LDAP_CLIENT_MISSING_REASON,
         )
@@ -75,7 +74,7 @@ class TestsFlextLdifLdapClient:
     @classmethod
     def create_ldap_entry_adapter(cls) -> p.Ldap3EntryAdapter:
         """Return an ldap3-to-LDIF entry adapter, skipping when unavailable."""
-        module: ModuleType = flext_infra.FlextInfraTestRunner.nodes.importorskip(
+        module: ModuleType = FlextInfraTestRunner.nodes.importorskip(
             cls._LDAP_ENTRY_ADAPTER_MODULE,
             reason=cls._LDAP_CLIENT_MISSING_REASON,
         )
@@ -97,7 +96,7 @@ class TestsFlextLdifLdapClient:
         )
         if find_spec(cls._LDAP_CLIENT_MODULE) is None:
             return transport
-        client: ModuleType = flext_infra.FlextInfraTestRunner.nodes.importorskip(
+        client: ModuleType = FlextInfraTestRunner.nodes.importorskip(
             cls._LDAP_CLIENT_MODULE,
             reason=cls._LDAP_CLIENT_MISSING_REASON,
         )
@@ -269,7 +268,7 @@ class TestsFlextLdifLdapClient:
             ),
             c.Tests.PROJECT_ROOT,
         )
-        return tests.tk.shared(
+        return tk.shared(
             c.Tests.DOCKER_CONTAINER_NAME,
             repository_root=repository_root,
         )

@@ -6,9 +6,8 @@ SPDX-License-Identifier: MIT
 
 from __future__ import annotations
 
-import flext_ldif
-from flext_ldif import t
-from flext_ldif._utilities import _metadata
+from flext_ldif import c, t
+from flext_ldif._utilities._metadata import FlextLdifUtilitiesMetadataSpacing
 
 
 class FlextLdifUtilitiesMetadataNameDesc:
@@ -28,28 +27,26 @@ class FlextLdifUtilitiesMetadataNameDesc:
             "name_quotes": [],
             "name_spacing_before": "",
         }
-        name_match = flext_ldif.c.Ldif.SCHEMA_NAME_LOOSE_RE.search(definition)
+        name_match = c.Ldif.SCHEMA_NAME_LOOSE_RE.search(definition)
         if name_match is None:
             return details
         has_parens = bool(name_match.group(1))
         name_quote_start = name_match.group(2) or ""
         name_value = name_match.group(3)
         name_quote_end = name_match.group(4) or ""
-        multiple_match = flext_ldif.c.Ldif.SCHEMA_NAME_MULTIPLE_RE.search(definition)
+        multiple_match = c.Ldif.SCHEMA_NAME_MULTIPLE_RE.search(definition)
         name_section = (
             multiple_match.group(0)
             if multiple_match is not None
             else name_match.group(0)
         )
         if multiple_match or (has_parens and " " in name_value):
-            all_name_matches = flext_ldif.c.Ldif.QUOTED_NAME_TRIPLE_RE.findall(
-                name_section
-            )
+            all_name_matches = c.Ldif.QUOTED_NAME_TRIPLE_RE.findall(name_section)
             details.update({
                 "name_format": "multiple",
                 "name_values": [match[1] for match in all_name_matches],
                 "name_quotes": [match[0] for match in all_name_matches],
-                "name_spacing_between": flext_ldif.c.Ldif.QUOTED_SPACE_QUOTE_RE.findall(
+                "name_spacing_between": c.Ldif.QUOTED_SPACE_QUOTE_RE.findall(
                     name_section,
                 ),
             })
@@ -62,7 +59,7 @@ class FlextLdifUtilitiesMetadataNameDesc:
         name_pos = definition.find("NAME")
         if name_pos >= 0:
             details["name_spacing_before"] = (
-                _metadata.FlextLdifUtilitiesMetadataSpacing
+                FlextLdifUtilitiesMetadataSpacing
             ).spacing_before(definition, name_pos)
         return details
 
@@ -75,7 +72,7 @@ class FlextLdifUtilitiesMetadataNameDesc:
 
         """
         details: t.MutableFeatureFlagMapping = {}
-        desc_match = flext_ldif.c.Ldif.SCHEMA_DESC_LOOSE_RE.search(definition)
+        desc_match = c.Ldif.SCHEMA_DESC_LOOSE_RE.search(definition)
         if desc_match:
             details["desc_presence"] = True
             details["desc_quotes"] = desc_match.group(1) or desc_match.group(3) or ""
@@ -83,7 +80,7 @@ class FlextLdifUtilitiesMetadataNameDesc:
             desc_pos = definition.find("DESC")
             if desc_pos >= 0:
                 details["desc_spacing_before"] = (
-                    _metadata.FlextLdifUtilitiesMetadataSpacing.spacing_before(
+                    FlextLdifUtilitiesMetadataSpacing.spacing_before(
                         definition, desc_pos
                     )
                 )

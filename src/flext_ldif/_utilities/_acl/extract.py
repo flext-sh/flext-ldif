@@ -11,8 +11,7 @@ from typing import TYPE_CHECKING
 
 from flext_cli import r
 
-import flext_ldif
-from flext_ldif import t
+from flext_ldif import c, t
 
 if TYPE_CHECKING:
     from flext_ldif import p
@@ -60,7 +59,7 @@ class FlextLdifUtilitiesACLExtract:
         """
         if not content or not pattern:
             return None
-        match = flext_ldif.c.Ldif.compile_pattern(pattern).search(content)
+        match = c.Ldif.compile_pattern(pattern).search(content)
         if not match:
             return None
         extraction = FlextLdifUtilitiesACLExtract._extract_from_match(match, group)
@@ -91,9 +90,7 @@ class FlextLdifUtilitiesACLExtract:
         if not content or not allow_deny_pattern:
             return []
         permissions: MutableSequence[str] = []
-        matches = flext_ldif.c.Ldif.compile_pattern(
-            allow_deny_pattern, ignorecase=True
-        ).finditer(
+        matches = c.Ldif.compile_pattern(allow_deny_pattern, ignorecase=True).finditer(
             content,
         )
         min_groups_for_action = 1
@@ -145,9 +142,7 @@ class FlextLdifUtilitiesACLExtract:
         patterns = bind_patterns or default_patterns
         all_bind_rules: MutableSequence[t.MutableStrMapping] = []
         for bind_type, pattern in dict(patterns).items():
-            matches = flext_ldif.c.Ldif.compile_pattern(
-                pattern, ignorecase=True
-            ).findall(content)
+            matches = c.Ldif.compile_pattern(pattern, ignorecase=True).findall(content)
             all_bind_rules.extend([
                 {"type": bind_type, "value": match} for match in matches
             ])

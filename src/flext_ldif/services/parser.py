@@ -9,8 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import p
+from flext_ldif import c, p, r
 from flext_ldif.services import FlextLdifServer
 
 if TYPE_CHECKING:
@@ -55,14 +54,14 @@ class FlextLdifParser(FlextLdifServer):
         """
         resolved_path = Path(path)
         if not resolved_path.exists():
-            return flext_ldif.r[p.Ldif.ParseResponse].fail_op(
+            return r[p.Ldif.ParseResponse].fail_op(
                 "resolve ldif path",
                 f"File not found: {path}",
             )
         try:
             content = resolved_path.read_text(encoding=encoding)
-        except flext_ldif.c.EXC_OS_DECODING as error:
-            return flext_ldif.r[p.Ldif.ParseResponse].fail_op("read ldif file", error)
+        except c.EXC_OS_DECODING as error:
+            return r[p.Ldif.ParseResponse].fail_op("read ldif file", error)
         return self.parse_string(content, server_type=server_type)
 
     def parse_string(
@@ -83,13 +82,13 @@ class FlextLdifParser(FlextLdifServer):
         )
         server_result = self.server(effective_server_type)
         if server_result.failure:
-            return flext_ldif.r[p.Ldif.ParseResponse].from_failure(server_result)
+            return r[p.Ldif.ParseResponse].from_failure(server_result)
         server = server_result.value
         parse_result = server.parse_ldif(content)
         if parse_result.failure:
-            return flext_ldif.r[p.Ldif.ParseResponse].from_failure(parse_result)
+            return r[p.Ldif.ParseResponse].from_failure(parse_result)
         model_resp = parse_result.value
-        return flext_ldif.r[p.Ldif.ParseResponse].ok(model_resp)
+        return r[p.Ldif.ParseResponse].ok(model_resp)
 
 
 __all__: list[str] = ["FlextLdifParser"]

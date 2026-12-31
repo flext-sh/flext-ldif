@@ -8,8 +8,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import flext_ldif
-from flext_ldif import _models
+from flext_ldif import FlextLdifModels, c
+from flext_ldif._models import FlextLdifModelsDomainEntryStatistics
 
 if TYPE_CHECKING:
     from flext_ldif import p
@@ -38,7 +38,7 @@ class FlextLdifUtilitiesMetadataEntryStats:
         updated_stats = (
             processing_stats
             if processing_stats is not None
-            else _models.FlextLdifModelsDomainEntryStatistics.EntryStatistics(
+            else FlextLdifModelsDomainEntryStatistics.EntryStatistics(
                 attributes_added=[],
                 attributes_removed=[],
                 attributes_modified=[],
@@ -64,8 +64,8 @@ class FlextLdifUtilitiesMetadataEntryStats:
             updated_stats = updated_stats.mark_rejected(rejection_category, reason)
         entry_metadata = entry.metadata
         if entry_metadata is None:
-            entry_metadata = flext_ldif.FlextLdifModels.Ldif.ServerMetadata(
-                server_type=flext_ldif.c.Ldif.ServerTypes.RFC,
+            entry_metadata = FlextLdifModels.Ldif.ServerMetadata(
+                server_type=c.Ldif.ServerTypes.RFC,
             )
         return entry.model_copy(
             update={

@@ -17,8 +17,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping, MutableSequence
 
-import examples
-from examples import p, t
+from examples import ldif, m, p, r, t
 
 
 class ExamplesFlextLdifValidationAnalysis:
@@ -34,7 +33,7 @@ class ExamplesFlextLdifValidationAnalysis:
             The resulting ``p.Result[p.Ldif.ValidationResult]``.
 
         """
-        return examples.r[p.Ldif.ValidationResult].ok(validation_result)
+        return r[p.Ldif.ValidationResult].ok(validation_result)
 
     @staticmethod
     def _generate_test_dataset(
@@ -47,7 +46,7 @@ class ExamplesFlextLdifValidationAnalysis:
             The resulting ``MutableSequence[p.Ldif.Entry]``.
 
         """
-        api = examples.ldif()
+        api = ldif()
         entries: MutableSequence[p.Ldif.Entry] = []
         error_mod = int(1 / error_rate) if error_rate > 0 else 0
         for i in range(count):
@@ -75,23 +74,23 @@ class ExamplesFlextLdifValidationAnalysis:
             The resulting ``p.Result[p.Ldif.ValidationResult]``.
 
         """
-        api = examples.ldif()
+        api = ldif()
         entries = ExamplesFlextLdifValidationAnalysis._generate_test_dataset(
             100, error_rate=0.1
         )
         validate_result = api.validate_entries(entries)
         total_entries = len(entries)
         if validate_result.failure:
-            validation_result = examples.m.Ldif.ValidationResult(
+            validation_result = m.Ldif.ValidationResult(
                 valid=False,
                 total_entries=total_entries,
                 valid_entries=0,
                 invalid_entries=total_entries,
                 errors=[str(validate_result.error)],
             )
-            return examples.r[p.Ldif.ValidationResult].ok(validation_result)
+            return r[p.Ldif.ValidationResult].ok(validation_result)
         vr = validate_result.unwrap()
-        validation_result = examples.m.Ldif.ValidationResult(
+        validation_result = m.Ldif.ValidationResult(
             valid=vr.valid,
             total_entries=total_entries,
             valid_entries=total_entries if vr.valid else 0,
@@ -110,18 +109,18 @@ class ExamplesFlextLdifValidationAnalysis:
             The resulting ``p.Result[Mapping[str, t.Numeric]]``.
 
         """
-        api = examples.ldif()
+        api = ldif()
         entries = ExamplesFlextLdifValidationAnalysis._generate_test_dataset(
             500, error_rate=0.05
         )
         validate_result = api.validate_entries(entries)
         if validate_result.failure:
-            return examples.r[Mapping[str, t.Numeric]].fail(validate_result.error)
+            return r[Mapping[str, t.Numeric]].fail(validate_result.error)
         total_entries = len(entries)
         valid_result = validate_result.unwrap()
         valid_entries = valid_result.valid_entries
         invalid_entries = valid_result.invalid_entries
-        return examples.r[Mapping[str, t.Numeric]].ok({
+        return r[Mapping[str, t.Numeric]].ok({
             "total_entries": total_entries,
             "valid_entries": valid_entries,
             "invalid_entries": invalid_entries,

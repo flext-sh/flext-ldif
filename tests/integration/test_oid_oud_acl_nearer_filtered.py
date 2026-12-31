@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-import tests
+from tests import tm, u
 
 if TYPE_CHECKING:
     from typing import ClassVar
@@ -74,17 +74,17 @@ class TestsFlextLdifOidOudAclNearerFiltered:
             Success, the failure text, and the ``aci`` values per output DN.
 
         """
-        result = tests.u.Tests.migrate_oid_to_oud(tmp_path, content)
+        result = u.Tests.migrate_oid_to_oud(tmp_path, content)
         if result.failure:
             return False, result.error or "", {}
-        return True, "", dict(tests.u.Tests.acis_by_dn(result.value))
+        return True, "", dict(u.Tests.acis_by_dn(result.value))
 
     def test_nearer_filter_splits_the_denial(self, tmp_path: Path) -> None:
         """The EP denial is whole outside the filter and group-aware inside it."""
         ok, error, acis_by_dn = self._migrate(tmp_path, self.INPUT)
-        tests.tm.that(error, eq="")
-        tests.tm.that(ok, eq=True)
-        tests.tm.that(
+        tm.that(error, eq="")
+        tm.that(ok, eq=True)
+        tm.that(
             acis_by_dn["cn=ep,cn=oc,dc=ctbc"],
             eq=[
                 (
@@ -119,8 +119,8 @@ class TestsFlextLdifOidOudAclNearerFiltered:
     def test_anchor_excludes_the_grant_node(self, tmp_path: Path) -> None:
         """The denial that encloses the grant node excludes it by target."""
         ok, _, acis_by_dn = self._migrate(tmp_path, self.INPUT)
-        tests.tm.that(ok, eq=True)
-        tests.tm.that(
+        tm.that(ok, eq=True)
+        tm.that(
             acis_by_dn["cn=oc,dc=ctbc"],
             has=(
                 '(target!="ldap:///cn=ep,cn=oc,dc=ctbc")(targetattr="*")'
@@ -134,6 +134,6 @@ class TestsFlextLdifOidOudAclNearerFiltered:
     ) -> None:
         """An entry-level filtered grant has no measured split and is refused."""
         ok, error, acis_by_dn = self._migrate(tmp_path, self.ENTRY_INPUT)
-        tests.tm.that(ok, eq=False)
-        tests.tm.that(acis_by_dn, eq={})
-        tests.tm.that(error, has="filtered entry-level grant of write")
+        tm.that(ok, eq=False)
+        tm.that(acis_by_dn, eq={})
+        tm.that(error, has="filtered entry-level grant of write")

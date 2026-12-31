@@ -12,8 +12,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import examples
-from examples import create_entry_or_none, p, t
+from examples import create_entry_or_none, ldif, p, r, t, u
 from examples.schema_building import intelligent_schema_building
 
 
@@ -70,7 +69,7 @@ class ExamplesFlextLdifSchemaPipeline:
             The resulting ``p.Result[t.JsonMapping]``.
 
         """
-        api = examples.ldif()
+        api = ldif()
         test_entries = ExamplesFlextLdifSchemaPipeline._pipeline_test_entries()
         validated_pipeline = (
             intelligent_schema_building()
@@ -82,11 +81,11 @@ class ExamplesFlextLdifSchemaPipeline:
                     .map_error(lambda error: f"Schema validation failed: {error}")
                     .flat_map(
                         lambda schema_report: (
-                            examples.r[tuple[list[p.Ldif.Entry], int]].fail(
+                            r[tuple[list[p.Ldif.Entry], int]].fail(
                                 f"Schema entries invalid: {schema_report.errors}",
                             )
                             if not schema_report.valid
-                            else examples.r[tuple[list[p.Ldif.Entry], int]].ok((
+                            else r[tuple[list[p.Ldif.Entry], int]].ok((
                                 list(schema_entries),
                                 schema_report.valid_entries,
                             ))
@@ -101,11 +100,11 @@ class ExamplesFlextLdifSchemaPipeline:
                     .map_error(lambda error: f"Entry validation failed: {error}")
                     .flat_map(
                         lambda entry_report: (
-                            examples.r[tuple[list[p.Ldif.Entry], int, int]].fail(
+                            r[tuple[list[p.Ldif.Entry], int, int]].fail(
                                 f"Test entries invalid: {entry_report.errors}",
                             )
                             if not entry_report.valid
-                            else examples.r[tuple[list[p.Ldif.Entry], int, int]].ok((
+                            else r[tuple[list[p.Ldif.Entry], int, int]].ok((
                                 schema_data[0],
                                 schema_data[1],
                                 entry_report.valid_entries,
@@ -116,7 +115,7 @@ class ExamplesFlextLdifSchemaPipeline:
             )
         )
         if validated_pipeline.failure:
-            return examples.r[t.JsonMapping].from_failure(validated_pipeline)
+            return r[t.JsonMapping].from_failure(validated_pipeline)
 
         schema_entries, schema_valid_entries, entry_valid_entries = (
             validated_pipeline.unwrap()
@@ -128,8 +127,8 @@ class ExamplesFlextLdifSchemaPipeline:
         schema_write = api.write_ldif_file(list(schema_entries), schema_file)
         entries_file = output_dir / "entries.ldif"
         entries_write = api.write_ldif_file(test_entries, entries_file)
-        return examples.r[t.JsonMapping].ok(
-            examples.u.json_mapping_adapter().validate_python({
+        return r[t.JsonMapping].ok(
+            u.json_mapping_adapter().validate_python({
                 "schema_entries": len(schema_entries),
                 "schema_valid": schema_valid_entries,
                 "test_entries": len(test_entries),
