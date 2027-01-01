@@ -15,17 +15,18 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from flext_infra import FlextInfraTestRunner
+from ldap3 import ALL_ATTRIBUTES, MOCK_SYNC, Connection, Server
+from ldap3.core.exceptions import LDAPException
 
 from tests import c, p, tk
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+    from types import ModuleType
     from typing import ClassVar, Final
 
     from flext_tests import FlextTestsDocker
-
-
-if TYPE_CHECKING:
-    from types import ModuleType
+    from ldap3 import Entry
 
 
 class TestsFlextLdifLdapClient:
@@ -81,27 +82,36 @@ class TestsFlextLdifLdapClient:
         adapter: p.Ldap3EntryAdapter = module.FlextLdapEntryAdapter()
         return adapter
 
-    @classmethod
-    def ldap_connectivity_errors(cls) -> tuple[type[BaseException], ...]:
+    @staticmethod
+    def ldap_connectivity_errors() -> tuple[type[Exception], ...]:
         """Exception types signalling that the LDAP server is unreachable.
 
         Returns:
-            The resulting ``tuple[type[BaseException], ...]``.
+            The native protocol failure and every operating-system failure.
 
         """
-        transport: tuple[type[BaseException], ...] = (
-            ConnectionError,
-            TimeoutError,
-            OSError,
-        )
-        if find_spec(cls._LDAP_CLIENT_MODULE) is None:
-            return transport
-        client: ModuleType = FlextInfraTestRunner.nodes.importorskip(
-            cls._LDAP_CLIENT_MODULE,
-            reason=cls._LDAP_CLIENT_MISSING_REASON,
-        )
-        protocol_error: type[BaseException] = client.t.Ldap.LDAPException
-        return (protocol_error, *transport)
+        return (LDAPException, OSError)
+
+    @staticmethod
+    def native_ldap3_entry(
+        entry_dn: str,
+        attributes: Mapping[str, Sequence[str]],
+    ) -> p.Ldif.Ldap3Entry:
+        """Read one entry back from the in-memory directory of ldap3.
+
+        The annotation of ``entry`` makes the type checker compare the native
+        class with the contract; ``Connection.entries`` alone is untyped.
+
+        Returns:
+            The native entry through its structural contract.
+
+        """
+        connection = Connection(Server("in-memory"), client_strategy=MOCK_SYNC)
+        connection.strategy.add_entry(entry_dn, dict(attributes))
+        connection.bind()
+        connection.search(entry_dn, "(objectClass=*)", attributes=ALL_ATTRIBUTES)
+        entry: Entry = connection.entries[0]
+        return entry
 
     @classmethod
     def create_server_from_url(
