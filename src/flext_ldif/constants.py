@@ -16,9 +16,9 @@ from flext_ldif._constants import (
     FlextLdifConstantsBaseParts,
     FlextLdifConstantsEnums,
     FlextLdifConstantsServersBase,
-    FlextLdifConstantsServersOid,
-    FlextLdifConstantsServersOud,
-    FlextLdifConstantsServersRfc,
+    FlextLdifConstantsServersOidBase,
+    FlextLdifConstantsServersOudBase,
+    FlextLdifConstantsServersRfcBase,
     FlextLdifConstantsStrEnums,
 )
 
@@ -33,9 +33,9 @@ class FlextLdifConstants(FlextCliConstants):
         FlextLdifConstantsBase,
         FlextLdifConstantsBaseParts,
         FlextLdifConstantsServersBase,
-        FlextLdifConstantsServersOid,
-        FlextLdifConstantsServersOud,
-        FlextLdifConstantsServersRfc,
+        FlextLdifConstantsServersOidBase,
+        FlextLdifConstantsServersOudBase,
+        FlextLdifConstantsServersRfcBase,
         FlextLdifConstantsStrEnums,
     ):
         """LDIF domain constants namespace."""

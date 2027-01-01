@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 from flext_ldif._constants import (
     FlextLdifConstantsBase,
     FlextLdifConstantsEnums,
-    FlextLdifConstantsServersRfc,
+    FlextLdifConstantsServersRfcBase,
 )
 
 if TYPE_CHECKING:
@@ -28,7 +28,7 @@ if TYPE_CHECKING:
     from flext_ldif import t
 
 
-class FlextLdifConstantsServersOud:
+class FlextLdifConstantsServersOudBase:
     """Oracle Unified Directory (OUD) server-profile constants."""
 
     DEFAULT_SSL_PORT: ClassVar[int] = 1636
@@ -78,7 +78,7 @@ class FlextLdifConstantsServersOud:
     """OUD ACI permission tokens mapped to their ``AclPermissions`` field names."""
 
     SUPPORTED_PERMISSIONS: ClassVar[frozenset[str]] = (
-        FlextLdifConstantsServersRfc.SUPPORTED_PERMISSIONS
+        FlextLdifConstantsServersRfcBase.SUPPORTED_PERMISSIONS
         | frozenset([PERMISSION_SELFWRITE, PERMISSION_PROXY, PERMISSION_ALL])
     )
 
@@ -229,7 +229,7 @@ class FlextLdifConstantsServersOud:
     ])
 
     PRESERVE_ON_MIGRATION: ClassVar[frozenset[str]] = (
-        FlextLdifConstantsServersRfc.PRESERVE_ON_MIGRATION
+        FlextLdifConstantsServersRfcBase.PRESERVE_ON_MIGRATION
         | frozenset(["pwdChangedTime"])
     )
 
@@ -391,4 +391,4 @@ class FlextLdifConstantsServersOud:
     })
 
 
-__all__: list[str] = ["FlextLdifConstantsServersOud"]
+__all__: list[str] = ["FlextLdifConstantsServersOudBase"]
