@@ -49,6 +49,7 @@ class FlextLdifProtocolsLdap3:
         def __getitem__(
             self,
             attribute_name: str,
+            /,
         ) -> FlextLdifProtocolsLdap3.Ldap3Attribute:
             """Return one ldap3 attribute object by attribute name."""
             ...
